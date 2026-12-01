@@ -7,6 +7,7 @@ docs/_local/
 # Bronze/Silver 原始与中间数据：默认不入库，靠 GitHub Actions 每日重建
 data/bronze/
 data/silver/
+data/equibles_private/
 # Gold 层（洞察/简评）默认入库，便于版本对比；如不需要，取消下一行注释
 # data/gold/
 

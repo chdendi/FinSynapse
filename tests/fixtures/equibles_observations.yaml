@@ -1,0 +1,23 @@
+# Synthetic responses matching the documented Equibles observations schema.
+interactions:
+  - request:
+      method: GET
+      uri: https://api.equibles.com/v1/fred/series/CPIAUCSL/observations?startDate=2026-01-01&endDate=2026-11-23&limit=500
+      body: null
+      headers: {}
+    response:
+      status: {code: 200, message: OK}
+      headers: {Content-Type: [application/json]}
+      body:
+        string: '{"series":{"id":"CPIAUCSL","units":"Index 1982-1984=100"},"data":[{"date":"2026-10-01","value":334.2}],"meta":{"limit":500,"offset":0,"count":1,"hasMore":true}}'
+  - request:
+      method: GET
+      uri: https://api.equibles.com/v1/fred/series/CPIAUCSL/observations?startDate=2026-01-01&endDate=2026-11-23&limit=500&offset=1
+      body: null
+      headers: {}
+    response:
+      status: {code: 200, message: OK}
+      headers: {Content-Type: [application/json]}
+      body:
+        string: '{"series":{"id":"CPIAUCSL","units":"Index 1982-1984=100"},"data":[{"date":"2026-09-01","value":333.4}],"meta":{"limit":500,"offset":1,"count":1,"hasMore":false}}'
+version: 1

@@ -81,6 +81,28 @@ sources:
       us_effr: { usage: collected_only, market: us, description: Effective Federal Funds Rate, EFFR }
       us_sofr: { usage: collected_only, market: us, description: Secured Overnight Financing Rate, SOFR }
 
+  equibles:
+    tier: public_vendor
+    access: free_api_key
+    provider: src/finsynapse/providers/equibles.py
+    status: collected_only
+    notes: Private research snapshots in data/bronze/equibles. Preserve upstream publication dates and units.
+    datasets:
+      macro_observations: US headline/core CPI, unemployment, federal funds rate, GDP and 10Y Treasury yield, plus Canadian CPI and policy rate.
+      economic_calendar: Medium- and high-importance US and Canadian releases, next 30 days.
+      cot_history: CFTC weekly positioning history for WTI crude oil and gold.
+      cot_latest: Latest open interest and net positioning across tracked CFTC contracts.
+      latest_prices: Latest closes, daily change, and trailing 52-week closing range for the watchlist.
+      daily_prices: Daily OHLC, adjusted closes and volume by ticker.
+      financial_statements: Latest filed income statement, balance sheet, and cash flow with line-level provenance.
+      sec_filings: Up to 100 recent SEC filings per ticker.
+      analyst_estimates: Up to 100 observations per ticker from the latest verified consensus snapshot.
+      management_guidance: Forecast ranges and actuals from up to four recent releases per ticker.
+      insider_transactions: Up to 100 recent SEC Form 4 and 5 transactions per ticker.
+      institutional_ownership: Up to eight quarters of SEC Form 13F ownership per ticker.
+      short_interest: FINRA settlement history, short position, and days to cover.
+      rest_catalog: All documented REST GET routes, with quota-bounded rotation and individual archive requests.
+
   treasury_real_yield:
     tier: official_public
     access: keyless_free

@@ -4,10 +4,13 @@ from datetime import date, timedelta
 
 import typer
 
+from finsynapse.ingest.equibles_commands import app as equibles_app
 from finsynapse.providers.akshare_cn import run as run_akshare_cn
 from finsynapse.providers.akshare_flow import run as run_akshare_flow
 from finsynapse.providers.akshare_hk import run as run_akshare_hk
 from finsynapse.providers.base import FetchRange
+from finsynapse.providers.equibles import DAILY_LOOKBACK_DAYS as EQUIBLES_LOOKBACK_DAYS
+from finsynapse.providers.equibles import run as run_equibles
 from finsynapse.providers.fred import run as run_fred
 from finsynapse.providers.hkma import run as run_hkma_monetary_base
 from finsynapse.providers.hsi_monthly_valuation import run as run_hsi_monthly_valuation
@@ -32,6 +35,7 @@ app.add_typer(dashboard_app, name="dashboard")
 app.add_typer(notify_app, name="notify")
 app.add_typer(report_app, name="report")
 app.add_typer(warehouse_app, name="warehouse")
+ingest_app.add_typer(equibles_app, name="equibles")
 
 
 SOURCES = {
@@ -48,6 +52,7 @@ SOURCES = {
     "akshare_cn": run_akshare_cn,
     "akshare_hk": run_akshare_hk,
     "akshare_flow": run_akshare_flow,
+    "equibles": run_equibles,
 }
 
 MANUAL_INGEST_SOURCES: dict[str, str] = {}
@@ -67,16 +72,21 @@ def ingest_run(
     fr = FetchRange(start=start_date, end=end_date)
 
     typer.echo(f"[ingest] source={source} range={start_date}..{end_date}")
-    df, path = SOURCES[source](fr)
-    typer.echo(f"[ingest] wrote {len(df):,} rows -> {path}")
-    typer.echo(df.groupby("indicator")["value"].agg(["count", "min", "max"]).to_string())
+    result, path = SOURCES[source](fr)
+    if isinstance(result, dict):
+        typer.echo(f"[ingest] wrote {sum(result.values()):,} rows -> {path}")
+        for dataset, count in result.items():
+            typer.echo(f"  {dataset}: {count:,} rows")
+    else:
+        typer.echo(f"[ingest] wrote {len(result):,} rows -> {path}")
+        typer.echo(result.groupby("indicator")["value"].agg(["count", "min", "max"]).to_string())
 
 
 @ingest_app.command("all")
 def ingest_all(
     lookback_days: int = typer.Option(5500, "--lookback-days", help="Days of history (default 15Y)"),
 ) -> None:
-    """Run every source we have configured. FRED is skipped if no API key set."""
+    """Run configured sources. Skip sources whose API key is absent."""
     from finsynapse.config import settings
 
     end_date = date.today()
@@ -87,9 +97,14 @@ def ingest_all(
     succeeded = 0
     skipped = 0
     failed = 0
+    missing_keys = {}
+    if not settings.fred_api_key:
+        missing_keys["fred"] = "FRED_API_KEY"
+    if not settings.equibles_api_key.get_secret_value().strip():
+        missing_keys["equibles"] = "EQUIBLES_API_KEY"
     for name, fn in SOURCES.items():
-        if name == "fred" and not settings.fred_api_key:
-            typer.secho(f"  - {name}: SKIPPED (FRED_API_KEY not set)", fg=typer.colors.YELLOW)
+        if name in missing_keys:
+            typer.secho(f"  - {name}: SKIPPED ({missing_keys[name]} not set)", fg=typer.colors.YELLOW)
             skipped += 1
             continue
         if name in MANUAL_INGEST_SOURCES:
@@ -97,8 +112,14 @@ def ingest_all(
             skipped += 1
             continue
         try:
-            df, path = fn(fr)
-            typer.secho(f"  ✓ {name}: {len(df):,} rows -> {path}", fg=typer.colors.GREEN)
+            source_range = fr
+            if name == "equibles":
+                source_range = FetchRange(
+                    start=max(start_date, end_date - timedelta(days=EQUIBLES_LOOKBACK_DAYS)), end=end_date
+                )
+            result, path = fn(source_range)
+            rows = sum(result.values()) if isinstance(result, dict) else len(result)
+            typer.secho(f"  ✓ {name}: {rows:,} rows -> {path}", fg=typer.colors.GREEN)
             succeeded += 1
         except Exception as exc:
             typer.secho(f"  ✗ {name}: {type(exc).__name__}: {exc}", fg=typer.colors.RED)
