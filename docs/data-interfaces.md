@@ -22,7 +22,7 @@
 | 沪深融资和流通市值 | 上交所 `queryMargin.do`、`commonQuery.do`，深交所 `ShowReport/data`。#377 深交所一个历史日期连接失败，最新匹配日为 11 月 30 日。已核实的旧数据继续按原日期保留。 |
 | 沪深 300 估值 | AkShare 的乐咕乐股估值接口。整体和成分股中位数均取得 12 月 1 日。历史分位覆盖另行判断。 |
 | CPI、非农、首发和修订 | BLS `publicAPI/v2/timeseries/data`，FRED/ALFRED 的 `series/vintagedates`、`series/observations`。BLS 公开读取，ALFRED 使用仓库的 FRED 密钥。 |
-| 国债收益率、财政资金与美元宏观 | 美国财政部年度利率 CSV、FiscalData DTS、FRED API 与 FRED Graph CSV。#377 成功。 |
+| 国债收益率、财政资金与美元宏观 | 美国财政部年度利率 CSV、FiscalData DTS、FRED API 与 FRED Graph CSV。#377 成功。后续运行中 Graph CSV 曾超时，美国经济页现独立限时采集并保留上一次成功的数据。 |
 | 港股资金和估值 | HKMA 货币基础 API、恒生月报 PDF、Yahoo 的 EWH。PDF 单独限时处理。 |
 | 港股 HIBOR 与 VHSI | 原 AkShare 任务连接中断。HIBOR 接 HKMA 官方历史定盘价和每日流动性报告，两个指标独立采集。VHSI 优先东方财富，失败时用新浪同指数收盘价。新浪实测可取 12 月 1 日收盘，历史覆盖比东方财富短。 |
 | 美国估值 | Multpl 的 CAPE 与滚动 P/E 均无法连通。分开尝试两张表。CAPE 缺失时用 Yale Shiller 同口径序列并保留来源。滚动 P/E 仍缺少已验证的替代接口，依赖它的 ERP 也可能缺失。 |
