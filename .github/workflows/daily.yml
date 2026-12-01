@@ -71,6 +71,7 @@ jobs:
         run: timeout --kill-after=5s 120s uv run finsynapse ingest run --source hsi_monthly_valuation --lookback-days 65
 
       - name: Collect optional Equibles research
+        id: equibles-ingest
         continue-on-error: true
         env:
           EQUIBLES_API_KEY: ${{ secrets.EQUIBLES_API_KEY }}
@@ -82,7 +83,7 @@ jobs:
 
       - name: Rotate extended Equibles coverage
         continue-on-error: true
-        if: github.event.schedule == '0 22 * * *' || github.event_name == 'workflow_dispatch'
+        if: steps.equibles-ingest.outcome == 'success' && (github.event.schedule == '0 22 * * *' || github.event_name == 'workflow_dispatch')
         env:
           EQUIBLES_API_KEY: ${{ secrets.EQUIBLES_API_KEY }}
           EQUIBLES_TICKERS: ${{ vars.EQUIBLES_TICKERS }}
