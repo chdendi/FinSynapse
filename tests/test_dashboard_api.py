@@ -175,6 +175,15 @@ def test_indicator_staleness_uses_last_valid_observation_and_its_source(tmp_path
     assert (m2["value"], m2["last_seen"], m2["days_stale"], m2["source"]) == (8.1, "2026-04-29", 1, "akshare")
 
 
+def test_forward_filled_percentile_does_not_advance_source_date(tmp_path: Path):
+    data = _sample_dashboard_data(tmp_path)
+    data.percentile.loc[len(data.percentile)] = ["2026-04-30", "cn_m2_yoy", 8.1, 36.0, 41.0]
+    write_all(data, tmp_path / "dist")
+    payload = json.loads((tmp_path / "dist" / "api" / "indicators_latest.json").read_text())
+    m2 = next(row for row in payload["indicators"] if row["indicator"] == "cn_m2_yoy")
+    assert (m2["last_seen"], m2["days_stale"], m2["percentile_10y"], m2["source"]) == ("2026-04-29", 1, 40.0, "akshare")
+
+
 def test_divergence_latest_payload(tmp_path: Path):
     data = _sample_dashboard_data(tmp_path)
     write_all(data, tmp_path / "dist")

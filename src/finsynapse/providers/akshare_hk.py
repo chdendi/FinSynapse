@@ -15,6 +15,7 @@ Why HIBOR (vs just borrowing US real yield + DXY for HK liquidity):
 
 from __future__ import annotations
 
+import logging
 from datetime import date
 
 import akshare as ak
@@ -22,12 +23,44 @@ import pandas as pd
 
 from finsynapse.providers.akshare_cn import _pick_col
 from finsynapse.providers.base import FetchRange, Provider
+from finsynapse.providers.retry import create_session
+
+logger = logging.getLogger(__name__)
 
 
 def _hibor_all() -> pd.DataFrame:
-    """HIBOR all tenors daily fixings (wide format, columns like '1M-定价').
-    Intentionally NOT lru_cache'd — AkShare publishes daily; a long-running
-    process must re-fetch to pick up new rows."""
+    base = "https://api.hkma.gov.hk/public/market-data-and-statistics"
+    endpoints = (
+        (
+            "monthly-statistical-bulletin/er-ir/hk-interbank-ir-daily",
+            {"segment": "hibor.fixing", "pagesize": 10000},
+            "end_of_day",
+            "ir_1m",
+        ),
+        (
+            "daily-monetary-statistics/daily-figures-interbank-liquidity",
+            {"pagesize": 100},
+            "end_of_date",
+            "hibor_fixing_1m",
+        ),
+    )
+    frames = []
+    with create_session(total_retries=0) as session:
+        for endpoint, params, day, rate in endpoints:
+            try:
+                response = session.get(f"{base}/{endpoint}", params=params, timeout=(5, 18))
+                response.raise_for_status()
+                payload = response.json()
+                if payload["header"]["success"] is not True:
+                    raise ValueError("HKMA reported an error")
+                frame = pd.DataFrame(payload["result"]["records"])[[day, rate]]
+                frame = frame.rename(columns={day: "日期", rate: "1M-定价"}).dropna()
+                if not frame.empty:
+                    frames.append(frame.assign(source_symbol=f"HKMA/{endpoint}/{rate}"))
+            except (KeyError, ValueError, OSError) as exc:
+                logger.warning("HKMA %s unavailable: %s", endpoint, type(exc).__name__)
+    if frames:
+        return pd.concat(frames, ignore_index=True).drop_duplicates("日期", keep="last")
     return ak.macro_china_hk_market_info()
 
 
@@ -52,36 +85,43 @@ class AkShareHkProvider(Provider):
     layer = "macro"
 
     def fetch(self, fetch_range: FetchRange) -> pd.DataFrame:
-        hibor = _hibor_all().copy()
-        hibor["日期"] = pd.to_datetime(hibor["日期"]).dt.date
-        # 1M tenor is the standard HIBOR reference for funding cost. Shorter
-        # tenors (O/N, 1W) are noisier; longer (3M, 6M) lag too much.
-        # AkShare column rename defense — same pattern as akshare_cn SHIBOR.
-        hibor_1m_col = _pick_col(hibor, ("1M-定价", "1M", "1月-定价"), "macro_china_hk_market_info")
-        hibor_long = pd.DataFrame(
-            {
-                "date": hibor["日期"],
-                "value": pd.to_numeric(hibor[hibor_1m_col], errors="coerce"),
-                "indicator": "hk_hibor_1m",
-                "source_symbol": f"macro_china_hk_market_info/{hibor_1m_col}",
-            }
-        ).dropna(subset=["value"])
-        vhsi = _vhsi_daily().copy()
-        close_col = _pick_col(vhsi, ("latest", "close", "收盘", "最新价"), "stock_hk_index_daily_em/VHSI")
-        vhsi_long = pd.DataFrame(
-            {
-                "date": pd.to_datetime(vhsi["date"]).dt.date,
-                "value": pd.to_numeric(vhsi[close_col], errors="coerce"),
-                "indicator": "hk_vhsi",
-                "source_symbol": f"stock_hk_index_daily_em/VHSI/{close_col}",
-            }
-        ).dropna(subset=["value"])
-        out = pd.concat(
-            [
-                _slice_dates(hibor_long, fetch_range.start, fetch_range.end),
-                _slice_dates(vhsi_long, fetch_range.start, fetch_range.end),
-            ],
-            ignore_index=True,
+        frames = []
+        try:
+            hibor = _hibor_all().copy()
+            hibor["日期"] = pd.to_datetime(hibor["日期"]).dt.date
+            # 1M tenor is the standard HIBOR reference for funding cost. Shorter
+            # tenors (O/N, 1W) are noisier; longer (3M, 6M) lag too much.
+            # AkShare column rename defense — same pattern as akshare_cn SHIBOR.
+            hibor_1m_col = _pick_col(hibor, ("1M-定价", "1M", "1月-定价"), "macro_china_hk_market_info")
+            hibor_long = pd.DataFrame(
+                {
+                    "date": hibor["日期"],
+                    "value": pd.to_numeric(hibor[hibor_1m_col], errors="coerce"),
+                    "indicator": "hk_hibor_1m",
+                    "source_symbol": hibor.get("source_symbol", f"macro_china_hk_market_info/{hibor_1m_col}"),
+                }
+            ).dropna(subset=["value"])
+            frames.append(hibor_long)
+        except Exception as exc:
+            logger.warning("HIBOR unavailable: %s", type(exc).__name__)
+        try:
+            vhsi = _vhsi_daily().copy()
+            close_col = _pick_col(vhsi, ("latest", "close", "收盘", "最新价"), "stock_hk_index_daily_em/VHSI")
+            vhsi_long = pd.DataFrame(
+                {
+                    "date": pd.to_datetime(vhsi["date"]).dt.date,
+                    "value": pd.to_numeric(vhsi[close_col], errors="coerce"),
+                    "indicator": "hk_vhsi",
+                    "source_symbol": f"stock_hk_index_daily_em/VHSI/{close_col}",
+                }
+            ).dropna(subset=["value"])
+            frames.append(vhsi_long)
+        except Exception as exc:
+            logger.warning("VHSI unavailable: %s", type(exc).__name__)
+        out = (
+            _slice_dates(pd.concat(frames, ignore_index=True), fetch_range.start, fetch_range.end)
+            if frames
+            else pd.DataFrame()
         )
         if out.empty:
             raise RuntimeError(f"akshare_hk returned 0 rows in range {fetch_range.start}..{fetch_range.end}")
