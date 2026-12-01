@@ -140,33 +140,6 @@ jobs:
           uv run finsynapse ingest us-economy
           uv run finsynapse transform us-economy
 
-      - name: Append silver data to persistent warehouse
-        # The warehouse DuckDB file persists in the `warehouse-data` orphan
-        # branch. Each run fetches the latest DB, appends today's silver,
-        # and pushes back. force_orphan=true keeps the branch lightweight
-        # (one commit = one DB file) while the DB itself accumulates all
-        # historical rows internally.  Skip gracefully on first-ever run.
-        run: |
-          mkdir -p data/warehouse
-          git fetch origin warehouse-data 2>/dev/null || true
-          if git show origin/warehouse-data:finsynapse.duckdb > data/warehouse/finsynapse.duckdb 2>/dev/null; then
-            echo "[warehouse] restored existing DB from warehouse-data branch"
-          else
-            echo "[warehouse] no existing warehouse DB — will create new one"
-          fi
-          uv run finsynapse warehouse append
-
-      - name: Push warehouse DB to data branch
-        # Only push if the DB file actually changed (new rows appended).
-        continue-on-error: true
-        uses: peaceiris/actions-gh-pages@v4
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./data/warehouse
-          publish_branch: warehouse-data
-          force_orphan: true
-          commit_message: "warehouse: append $(date -u +%Y-%m-%d)"
-
       - name: Restore last ETF snapshot
         uses: actions/cache@v5
         with:
@@ -236,20 +209,6 @@ jobs:
           echo "[brief] push still failing after 3 attempts — giving up"
           exit 1
 
-      - name: Push state-change notifications (skipped if no secrets)
-        env:
-          BARK_DEVICE_KEY: ${{ secrets.BARK_DEVICE_KEY }}
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: uv run finsynapse notify check
-
-      - name: Upload silver as artifact (30-day retention)
-        uses: actions/upload-artifact@v7
-        with:
-          name: silver-${{ github.run_id }}
-          path: data/silver/
-          retention-days: 30
-
       - name: Deploy dashboard to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4
         with:
@@ -259,6 +218,56 @@ jobs:
           commit_message: "publish dashboard ${{ github.run_number }}"
           # Don't keep history bloated — squash to one commit per push.
           force_orphan: true
+
+      - name: Push state-change notifications (skipped if no secrets)
+        continue-on-error: true
+        env:
+          BARK_DEVICE_KEY: ${{ secrets.BARK_DEVICE_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: uv run finsynapse notify check
+
+      - name: Upload silver as artifact (30-day retention)
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: silver-${{ github.run_id }}
+          path: data/silver/
+          retention-days: 30
+
+      - name: Append silver data to persistent warehouse
+        id: warehouse
+        continue-on-error: true
+        run: |
+          mkdir -p data/warehouse
+          database=data/warehouse/finsynapse.duckdb
+          if git ls-remote --exit-code origin refs/heads/warehouse-data >/dev/null; then
+            git fetch --depth=1 origin refs/heads/warehouse-data
+            staged=$(mktemp)
+            trap 'rm -f "$staged"' EXIT
+            git show FETCH_HEAD:finsynapse.duckdb > "$staged"
+            test -s "$staged"
+            mv "$staged" "$database"
+          else
+            code=$?
+            if [[ "$code" -ne 2 ]]; then
+              exit "$code"
+            fi
+          fi
+          uv run finsynapse warehouse append
+          echo 'ready=true' >> "$GITHUB_OUTPUT"
+
+      - name: Push warehouse DB to data branch
+        if: steps.warehouse.outputs.ready == 'true'
+        continue-on-error: true
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./data/warehouse
+          publish_branch: warehouse-data
+          force_orphan: true
+          commit_message: "warehouse: append ${{ github.run_number }}"
+
 
   update-alert:
     name: Update daily CI alert
