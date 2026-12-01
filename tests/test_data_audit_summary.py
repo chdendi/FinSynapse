@@ -12,12 +12,14 @@ def test_data_audit_summary_includes_pr_relevant_evidence():
     summary = build_summary(CATALOG_PATH, MANIFEST_PATH)
 
     assert "## Data Audit Summary" in summary
-    assert "Official public sources: 6" in summary
+    assert "Official public sources: 8" in summary
     assert "Academic public sources: 1 (yale_shiller)" in summary
     assert "treasury_yield_curve" in summary
     assert "treasury_dts" in summary
     assert "hkma_monetary_base" in summary
     assert "hsi_monthly_valuation" in summary
+    assert "market_observations" in summary
+    assert "alfred_release_vintages" in summary
     assert "us2y_yield" in summary
     assert "us_t10y2y" in summary
     assert "us_t10y3m" in summary
