@@ -46,15 +46,23 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
 
       - name: Ingest core sources (bronze)
-        timeout-minutes: 18
+        timeout-minutes: 12
         env:
-          # FRED key is the only ingest secret. AkShare, yfinance, multpl,
-          # Treasury rates/FiscalData, and HKMA need no auth. The DeepSeek key
-          # is passed only to the brief-generation step below.
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
-          EQUIBLES_API_KEY: ${{ secrets.EQUIBLES_API_KEY }}
-          EQUIBLES_TICKERS: ${{ vars.EQUIBLES_TICKERS }}
-        run: uv run finsynapse ingest all --lookback-days 5500 --skip-source hsi_monthly_valuation
+        run: |
+          timeout --kill-after=10s 690s uv run finsynapse ingest all --lookback-days 5500 \
+            --skip-source hsi_monthly_valuation --skip-source equibles \
+            --skip-source treasury_real_yield --skip-source treasury_yield_curve
+
+      - name: Refresh Treasury curve sources
+        shell: bash
+        run: |
+          timeout --kill-after=5s 420s uv run finsynapse ingest run --source treasury_real_yield --lookback-days 5500 &
+          real_pid=$!
+          timeout --kill-after=5s 420s uv run finsynapse ingest run --source treasury_yield_curve --lookback-days 5500 &
+          nominal_pid=$!
+          wait "$real_pid" || echo "::warning::Treasury real yield refresh failed"
+          wait "$nominal_pid" || echo "::warning::Treasury nominal yield refresh failed"
 
       - name: Refresh recent Hang Seng valuation disclosures
         # The archive scan belongs in a separate backfill. EWH remains
@@ -62,14 +70,27 @@ jobs:
         continue-on-error: true
         run: timeout --kill-after=5s 120s uv run finsynapse ingest run --source hsi_monthly_valuation --lookback-days 65
 
-      - name: Rotate extended Equibles coverage
-        if: github.event.schedule == '0 22 * * *' || github.event_name == 'workflow_dispatch'
+      - name: Collect optional Equibles research
+        id: equibles-ingest
+        continue-on-error: true
         env:
           EQUIBLES_API_KEY: ${{ secrets.EQUIBLES_API_KEY }}
           EQUIBLES_TICKERS: ${{ vars.EQUIBLES_TICKERS }}
-        run: uv run finsynapse ingest equibles rotate --budget 10
+        run: |
+          if [[ -n "$EQUIBLES_API_KEY" ]]; then
+            timeout --kill-after=5s 120s uv run finsynapse ingest run --source equibles --lookback-days 365
+          fi
+
+      - name: Rotate extended Equibles coverage
+        continue-on-error: true
+        if: steps.equibles-ingest.outcome == 'success' && (github.event.schedule == '0 22 * * *' || github.event_name == 'workflow_dispatch')
+        env:
+          EQUIBLES_API_KEY: ${{ secrets.EQUIBLES_API_KEY }}
+          EQUIBLES_TICKERS: ${{ vars.EQUIBLES_TICKERS }}
+        run: timeout --kill-after=5s 120s uv run finsynapse ingest equibles rotate --budget 10
 
       - name: Clean Equibles US economy observations
+        continue-on-error: true
         shell: bash
         run: |
           if compgen -G 'data/bronze/equibles/????-??-??.json' >/dev/null; then
@@ -77,6 +98,7 @@ jobs:
           fi
 
       - name: Encrypt Equibles research snapshots
+        continue-on-error: true
         id: equibles-archive
         shell: bash
         env:
@@ -95,6 +117,7 @@ jobs:
           echo 'ready=true' >> "$GITHUB_OUTPUT"
 
       - name: Upload encrypted Equibles research snapshots
+        continue-on-error: true
         if: steps.equibles-archive.outputs.ready == 'true'
         uses: actions/upload-artifact@v7
         with:
