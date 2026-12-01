@@ -102,14 +102,15 @@
 
 <!-- Top nav -->
 <nav class="sticky top-0 z-40 glass-strong border-b border-white/40">
-  <div class="max-w-[1280px] mx-auto px-6 h-16 flex items-center justify-between">
+  <div class="max-w-[1280px] mx-auto px-3 sm:px-6 h-16 flex items-center justify-between">
     <div class="flex items-center gap-3">
       <span class="text-xl">🌡️</span>
       <span class="text-lg font-extrabold tracking-tight">FinSynapse</span>
       <span class="hidden sm:inline-block text-xs uppercase tracking-widest text-ink-muted ml-2">{{ tx.page_title.split('—')[1] if '—' in tx.page_title else tx.page_title }}</span>
     </div>
-    <div class="flex items-center gap-2">
-      <a href="{{ archive_href }}" class="px-3 py-1.5 rounded-full text-sm font-medium text-ink-soft hover:bg-white/60 transition-colors">📚 {{ tx.nav_brief_archive.replace('📚 ', '') }}</a>
+    <div class="flex items-center gap-0 sm:gap-2">
+      <a href="{{ us_economy_href }}" class="px-1.5 sm:px-3 py-1.5 rounded-full text-sm font-medium text-ink-soft hover:bg-white/60 transition-colors">{{ us_economy_title }}</a>
+      <a href="{{ archive_href }}" class="px-1.5 sm:px-3 py-1.5 rounded-full text-sm font-medium text-ink-soft hover:bg-white/60 transition-colors"><span class="hidden sm:inline">📚 </span>{{ tx.nav_brief_archive.replace('📚 ', '') }}</a>
       <a href="{{ alt_lang_href }}" title="{{ tx.lang_toggle_hint }}" class="px-3 py-1.5 rounded-full text-sm font-semibold bg-white/60 hover:bg-white border border-white/60 transition-colors">{{ tx.lang_toggle_label }}</a>
     </div>
   </div>

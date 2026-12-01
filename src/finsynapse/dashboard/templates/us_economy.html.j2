@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ copy.title }} · FinSynapse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif&display=swap" rel="stylesheet">
+{% if view %}<script src="plotly.min.js" defer charset="utf-8"></script>{% endif %}
+{% include '_clarity.html.j2' %}
+<style>
+  :root { color-scheme: light; --bg:#f4f3ed; --paper:#fcfbf6; --ink:#1e2d2a; --muted:#54645e; --line:#d7ddd1; --focus:#256054; --warn:#8b501d; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 "DM Sans",system-ui,sans-serif; }
+  a { color:var(--focus); text-underline-offset:.2em; }
+  nav { min-height:64px; border-bottom:1px solid var(--line); background:var(--paper); }
+  nav > div, main { width:min(1152px, calc(100% - 40px)); margin:auto; }
+  nav > div { display:flex; align-items:center; gap:16px; min-height:64px; justify-content:space-between; }
+  nav strong { font-size:1.12rem; color:var(--ink); }
+  nav div span { display:flex; gap:20px; }
+  header { padding:44px 0 24px; border-bottom:1px solid var(--line); }
+  h1,h2,h3,p { margin:0; }
+  h1 { font-family:"Instrument Serif","Songti SC",Georgia,serif; font-weight:400; font-size:clamp(2.65rem,7.5vw,5.2rem); line-height:1.07; letter-spacing:-.035em; }
+  h2 { margin:0 0 12px; font-size:1.22rem; }
+  header p, .period, .muted { color:var(--muted); }
+  header p { margin-top:12px; font-size:.88rem; }
+  section { padding:25px 0 12px; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 166px),1fr)); gap:10px; }
+  .card { padding:15px; border:1px solid var(--line); border-top:2px solid var(--focus); border-radius:7px; background:var(--paper); min-width:0; }
+  .card h3 { font-size:.88rem; font-weight:600; }
+  .value { font-size:clamp(1.35rem,3vw,1.85rem); font-weight:700; font-variant-numeric:tabular-nums; line-height:1.15; margin:12px 0 8px; overflow-wrap:anywhere; }
+  .unit,.period { font-size:.78rem; font-weight:500; }
+  .warn { color:var(--warn); }
+  .chart-pane { padding:16px; background:var(--paper); border:1px solid var(--line); border-radius:8px; margin-bottom:40px; }
+  .chart-controls { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  select { max-width:100%; padding:.44em .6em; color:var(--ink); background:var(--paper); border:1px solid var(--focus); border-radius:5px; font:inherit; }
+  #trend { width:100%; height:350px; }
+  #trend-status { padding:12px 0; }
+  .meta-key { display:inline-block; min-width:6ch; }
+  @media(max-width:560px) { nav > div,main { width:calc(100% - 26px); } nav div span { gap:13px; } header { padding-top:30px; } #trend { height:290px; } }
+</style>
+</head>
+<body>
+<nav aria-label="{{ copy.navigation }}">
+  <div><a href="{{ dashboard_href }}"><strong>FinSynapse</strong></a><span><a href="{{ dashboard_href }}">{{ copy.home }}</a><a href="{{ alt_href }}" lang="{{ copy.alt_lang }}">{{ copy.alt }}</a></span></div>
+</nav>
+<main>
+  <header>
+    <h1>{{ copy.title }}</h1>
+    {% if view %}<p>{{ copy.observed }} · {{ copy.retrieved }} <time datetime="{{ view.as_of }}">{{ view.as_of[:10] }} UTC</time></p>{% endif %}
+  </header>
+  {% if view %}
+  {% for group in view.groups.values() %}
+  <section>
+    <h2>{{ group.label[lang] }}</h2>
+    <div class="cards">
+    {% for m in group.metrics %}
+      <article class="card">
+        <h3>{{ m.label[lang] }}</h3>
+        <p class="value">{% if m.value is not none %}{{ '{:,.2f}'.format(m.value) }} <span class="unit">{{ m.unit }}</span>{% else %}—{% endif %}</p>
+        <p class="period">{% if m.as_of %}<time datetime="{{ m.as_of }}">{{ format_period(m.as_of, m.frequency) }}</time>{% else %}{{ copy.unavailable }}{% endif %}
+          {% if m.stale and m.as_of %}<span class="warn"> · {{ copy.stale }}</span>{% endif %}
+        </p>
+        <a class="period" href="https://fred.stlouisfed.org/series/{{ m.series }}">{{ m.series }}</a>
+      </article>
+    {% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+  <section>
+    <h2>{{ copy.history }}</h2>
+    <div class="chart-pane">
+      <div class="chart-controls">
+        <label for="indicator">{{ copy.metric }}</label>
+        <select id="indicator">
+          {% for group in view.groups.values() -%}
+          <optgroup label="{{ group.label[lang] }}">
+            {% for m in group.metrics -%}
+            <option value="{{ m.id }}">{{ m.label[lang] }}</option>
+            {%- endfor %}
+          </optgroup>
+          {%- endfor %}
+        </select>
+      </div>
+      <p class="muted" id="trend-status" aria-live="polite">{{ copy.loading }}</p>
+      <div id="trend" role="region" aria-label="{{ copy.history }}"></div>
+      <noscript>{{ copy.chart_js }}</noscript>
+    </div>
+  </section>
+  <script type="application/json" id="economy-data">{{ view | tojson }}</script>
+  <script>
+  window.addEventListener('DOMContentLoaded', () => {
+    const groups = JSON.parse(document.getElementById('economy-data').textContent).groups;
+    const metrics = Object.values(groups).flatMap(group => group.metrics);
+    const select = document.getElementById('indicator');
+    const status = document.getElementById('trend-status');
+    const labels = {{ copy | tojson }};
+    const lang = {{ lang | tojson }};
+    function update() {
+      const m = metrics.find(item => item.id === select.value);
+      const plotted = m.history.some(point => point[1] !== null);
+      if (!window.Plotly || !plotted) {
+        status.textContent = window.Plotly ? labels.unavailable : labels.chart_unavailable;
+        if (window.Plotly) Plotly.purge('trend');
+        return;
+      }
+      status.textContent = m.label[lang] + ' · ' + m.unit + ' · ' + m.series;
+      Plotly.react('trend', [{
+        type: 'scatter', mode: 'lines', x: m.history.map(p => p[0]), y: m.history.map(p => p[1]),
+        connectgaps: false, line: {color: '#256054', width: 2.4},
+        hovertemplate: '%{x|%Y-%m-%d}<br>%{y:.2f}<extra></extra>'
+      }], {
+        margin: {l: 58, r: 18, t: 12, b: 46}, plot_bgcolor: '#fcfbf6', paper_bgcolor: '#fcfbf6',
+        xaxis: {type: 'date', gridcolor: '#e1e4da'}, yaxis: {gridcolor: '#e1e4da', zerolinecolor: '#a7b7ad'}
+      }, {responsive: true, displaylogo: false});
+    }
+    select.addEventListener('change', update);
+    update();
+  });
+  </script>
+  {% else %}
+  <section><p>{{ copy.empty }}</p></section>
+  {% endif %}
+</main>
+</body>
+</html>

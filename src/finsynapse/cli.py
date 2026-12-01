@@ -195,6 +195,24 @@ def transform_run(
                 typer.echo(today_div[["date", "pair_name", "strength", "description"]].to_string(index=False))
 
 
+@ingest_app.command("us-economy")
+def ingest_us_economy() -> None:
+    """Archive official FRED CSV data for the US economy page."""
+    from finsynapse.providers.us_economy import fetch
+
+    typer.echo(f"[US economy] archived -> {fetch()}")
+
+
+@transform_app.command("us-economy")
+def transform_us_economy(equibles: bool = typer.Option(False, "--equibles")) -> None:
+    """Build public US economy data or clean the private Equibles snapshot."""
+    from finsynapse.transform import us_economy
+
+    paths = (us_economy.private(),) if equibles else us_economy.public()
+    for path in paths:
+        typer.echo(f"[US economy] wrote -> {path}")
+
+
 @dashboard_app.command("serve")
 def dashboard_serve(
     port: int = typer.Option(8501, "--port", "-p"),
