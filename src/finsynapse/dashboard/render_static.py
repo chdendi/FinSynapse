@@ -4,6 +4,7 @@ import json
 import os
 import shutil
 from datetime import UTC, datetime
+from importlib.resources import files
 from pathlib import Path
 from types import SimpleNamespace
 from zoneinfo import ZoneInfo
@@ -13,7 +14,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from markupsafe import Markup
 from plotly.utils import PlotlyJSONEncoder
 
-from finsynapse.dashboard import charts
+from finsynapse.dashboard import charts, us_economy
 from finsynapse.dashboard.api import write_all as _write_api_endpoints
 from finsynapse.dashboard.data import MARKETS, DashboardData, load
 from finsynapse.dashboard.historical_events import event_label
@@ -146,6 +147,8 @@ def _render_one(
         alt_lang_href=alt_href,
         archive_href=archive_href,
         glossary_href=glossary_href,
+        us_economy_href=us_economy.FILENAMES[lang],
+        us_economy_title=us_economy.COPY[lang]["title"],
         repo_url=REPO_URL,
         clarity_project_id=_clarity_id(),
         page_type="dashboard",
@@ -397,6 +400,29 @@ def render(out_dir: Path | str = "dist", data: DashboardData | None = None) -> l
         written.append(target)
 
     written.extend(_render_glossary_pages(env, out_dir, data, weights))
+    template = env.get_template("us_economy.html.j2")
+    economy = us_economy.load()
+    if economy:
+        plotly_asset = out_dir / "plotly.min.js"
+        plotly_asset.write_bytes(files("plotly").joinpath("package_data", "plotly.min.js").read_bytes())
+        written.append(plotly_asset)
+    for lang in SUPPORTED:
+        alt_lang = next(other for other in SUPPORTED if other != lang)
+        target = out_dir / us_economy.FILENAMES[lang]
+        target.write_text(
+            template.render(
+                lang=lang,
+                copy=us_economy.COPY[lang],
+                view=economy,
+                dashboard_href=LANG_FILENAME[lang],
+                alt_href=us_economy.FILENAMES[alt_lang],
+                format_period=us_economy.format_period,
+                clarity_project_id=_clarity_id(),
+                page_type="us_economy",
+            ),
+            encoding="utf-8",
+        )
+        written.append(target)
     written.extend(_render_brief_pages(env, out_dir, briefs))
     written.extend(_render_archive_index(env, out_dir, briefs, asof_str))
     written.extend(_write_api_endpoints(data, out_dir, generated_at_utc=generated_at["utc"]))

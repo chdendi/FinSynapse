@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from pydantic import Field
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -17,6 +17,8 @@ class Settings(BaseSettings):
     data_dir: Path = Field(default=Path("data"))
 
     fred_api_key: str | None = Field(default=None, alias="FRED_API_KEY")
+    equibles_api_key: SecretStr = Field(default=SecretStr(""), alias="EQUIBLES_API_KEY")
+    equibles_tickers: str = Field(default="", alias="EQUIBLES_TICKERS")
     deepseek_api_key: str | None = Field(default=None, alias="DEEPSEEK_API_KEY")
     anthropic_api_key: str | None = Field(default=None, alias="ANTHROPIC_API_KEY")
     ollama_base_url: str = Field(default="http://localhost:11434", alias="OLLAMA_BASE_URL")

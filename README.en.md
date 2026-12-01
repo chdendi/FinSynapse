@@ -348,6 +348,8 @@ On main, `daily.yml` creates one automatic alert issue (labels `ci-failure`, `au
 | Secret | Required? | Purpose |
 |---|---|---|
 | `FRED_API_KEY` | recommended | US real yield (DFII10) + HY credit spread (BAMLH0A0HYM2, FRED returns 3Y rolling only) + financial conditions (NFCI, full history) + yield curve (T10Y3M, not weighted yet; also keyless Treasury cross-check) + Baa/10Y credit-spread candidate (BAA10Y, not weighted yet) + ON RRP / reserve-balances / overnight-rate liquidity candidates (RRPONTSYD / WRESBAL / EFFR / SOFR, not weighted yet) |
+| `EQUIBLES_API_KEY` | optional | Scheduled US and Canadian macro data, CFTC positioning, and US stock research data |
+| `EQUIBLES_ARTIFACT_PASSPHRASE` | optional | Encrypt and retain Equibles snapshots for retrieval from Actions |
 | `DEEPSEEK_API_KEY` | optional | Daily brief in CI; falls back to template if absent |
 | `BARK_DEVICE_KEY` | optional | iOS push |
 | `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` | optional | Telegram push |
@@ -355,6 +357,22 @@ On main, `daily.yml` creates one automatic alert issue (labels `ci-failure`, `au
 🚫 **`ANTHROPIC_API_KEY` and any premium paid LLM key NEVER enter CI.** All paid LLM calls run locally to keep costs bounded and keys off the CI surface.
 
 ---
+
+### 6.5 Equibles research data
+
+The full REST catalog is available through `finsynapse ingest equibles catalog`. See the [data inventory and US economy pipeline](./docs/equibles-us-economy.md) for collection and display details.
+
+Macro coverage includes US CPI, core CPI, unemployment, the federal funds rate, GDP, and the 10-year Treasury yield, plus Canadian CPI and the policy rate, major US and Canadian releases over the next 30 days, and CFTC positioning. Stock coverage includes daily prices and volume, latest closes, financial statements, SEC filings, analyst consensus, management guidance, insider transactions, 13F ownership, and FINRA short interest. [Equibles data coverage](https://equibles.com/docs/data)
+
+The default watchlist is `AAPL,MSFT,NVDA`. Override it with the `EQUIBLES_TICKERS` Actions variable or use the same setting and API key in the local `.env` file.
+
+```bash
+uv run finsynapse ingest run --source equibles --lookback-days 365
+```
+
+Snapshots are written to `data/bronze/equibles/YYYY-MM-DD.json`. `ingest all` limits Equibles history to 365 days. The `--end` option sets the history window and calendar start. Latest prices, statements, and consensus snapshots reflect the time of collection. A default run uses about 43 requests and each additional ticker usually adds 10. Free accounts share 100 daily requests between REST and MCP and receive US daily bars four hours after the close. [Plans & limits](https://equibles.com/docs/rate-limits)
+
+The snapshots are for private research. Set a separate strong `EQUIBLES_ARTIFACT_PASSPHRASE` to retain encrypted snapshots in Actions for 30 days. Unzip the downloaded artifact, run `gpg --output equibles.tar.gz --decrypt equibles.tar.gz.gpg`, then run `tar -xzf equibles.tar.gz`. [Data terms](https://equibles.com/legal/terms)
 
 ## 7. Local development
 

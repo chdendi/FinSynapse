@@ -16,13 +16,14 @@ from urllib3.util.retry import Retry
 
 @lru_cache(maxsize=1)
 def _default_session() -> requests.Session:
-    return _create_session()
+    return create_session()
 
 
-def _create_session(
+def create_session(
     total_retries: int = 3,
     backoff_factor: float = 1.0,
     status_forcelist: tuple[int, ...] = (429, 500, 502, 503, 504),
+    respect_retry_after_header: bool = True,
 ) -> requests.Session:
     # Restrict retries to idempotent methods. The shared session is a global
     # singleton, so a future caller doing POST/PUT must opt in explicitly.
@@ -30,6 +31,7 @@ def _create_session(
         total=total_retries,
         backoff_factor=backoff_factor,
         status_forcelist=status_forcelist,
+        respect_retry_after_header=respect_retry_after_header,
         allowed_methods=frozenset(["GET", "HEAD", "OPTIONS"]),
     )
     adapter = HTTPAdapter(max_retries=retry_strategy)
