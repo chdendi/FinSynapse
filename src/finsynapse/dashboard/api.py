@@ -151,16 +151,17 @@ def _build_indicators_latest(data: DashboardData) -> dict[str, Any]:
     observed = pct.dropna(subset=["value", "date"])
     observed = observed[~observed["value"].isin([float("inf"), -float("inf")])]
     snap = observed.sort_values(["indicator", "date"]).drop_duplicates(subset="indicator", keep="last")
-    sources: dict[tuple[str, pd.Timestamp], str | None] = {}
-    if not data.macro.empty and {"indicator", "date", "source"}.issubset(data.macro.columns):
-        macro = data.macro[["indicator", "date", "source"]].copy()
+    snap = snap.assign(source=None)
+    if not data.macro.empty and {"indicator", "date", "source", "value"}.issubset(data.macro.columns):
+        macro = data.macro[["indicator", "date", "source", "value"]].dropna(subset=["value", "date"]).copy()
+        macro = macro[~macro["value"].isin([float("inf"), -float("inf")])]
         macro["date"] = pd.to_datetime(macro["date"])
-        sources = {
-            (indicator, observed_date): None if pd.isna(source) else str(source)
-            for indicator, observed_date, source in macro.itertuples(index=False, name=None)
-        }
+        macro = macro.sort_values(["indicator", "date"]).drop_duplicates("indicator", keep="last")
+        ranked = observed.drop_duplicates(["indicator", "date"], keep="last")
+        matched = macro.merge(ranked.drop(columns="value"), on=["indicator", "date"], how="left")
+        snap = pd.concat([snap[~snap["indicator"].isin(macro["indicator"])], matched], ignore_index=True)
     indicators: list[dict[str, Any]] = []
-    for _, row in snap.iterrows():
+    for _, row in snap.sort_values("indicator").iterrows():
         last_seen = pd.to_datetime(row["date"]).normalize()
         indicators.append(
             {
@@ -170,7 +171,7 @@ def _build_indicators_latest(data: DashboardData) -> dict[str, Any]:
                 "percentile_10y": _safe_float(row.get("pct_10y")),
                 "last_seen": last_seen.strftime("%Y-%m-%d"),
                 "days_stale": max(0, int((api_asof - last_seen).days)),
-                "source": sources.get((str(row["indicator"]), row["date"])),
+                "source": None if pd.isna(row["source"]) else str(row["source"]),
             }
         )
     return {
