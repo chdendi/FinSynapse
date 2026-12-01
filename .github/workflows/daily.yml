@@ -54,7 +54,8 @@ jobs:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
           EQUIBLES_API_KEY: ${{ secrets.EQUIBLES_API_KEY }}
           EQUIBLES_TICKERS: ${{ vars.EQUIBLES_TICKERS }}
-        run: uv run finsynapse ingest all --lookback-days 5500 --skip-source hsi_monthly_valuation
+        # Let the command exit with a failure before the runner cancels it.
+        run: timeout --kill-after=10s 1050s uv run finsynapse ingest all --lookback-days 5500 --skip-source hsi_monthly_valuation
 
       - name: Refresh recent Hang Seng valuation disclosures
         # The archive scan belongs in a separate backfill. EWH remains
