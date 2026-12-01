@@ -148,17 +148,16 @@ def _build_indicators_latest(data: DashboardData) -> dict[str, Any]:
     raw_asof = pct["date"].max()
     api_asof = data.effective_asof()
     api_asof = api_asof.normalize() if api_asof is not None else raw_asof.normalize()
-    snap = (
-        pct.sort_values(["indicator", "date"]).drop_duplicates(subset="indicator", keep="last").sort_values("indicator")
-    )
-    sources: dict[str, str | None] = {}
+    observed = pct.dropna(subset=["value", "date"])
+    observed = observed[~observed["value"].isin([float("inf"), -float("inf")])]
+    snap = observed.sort_values(["indicator", "date"]).drop_duplicates(subset="indicator", keep="last")
+    sources: dict[tuple[str, pd.Timestamp], str | None] = {}
     if not data.macro.empty and {"indicator", "date", "source"}.issubset(data.macro.columns):
         macro = data.macro[["indicator", "date", "source"]].copy()
         macro["date"] = pd.to_datetime(macro["date"])
-        source_rows = macro.sort_values(["indicator", "date"]).drop_duplicates(subset="indicator", keep="last")
         sources = {
-            str(row["indicator"]): None if pd.isna(row["source"]) else str(row["source"])
-            for _, row in source_rows.iterrows()
+            (indicator, observed_date): None if pd.isna(source) else str(source)
+            for indicator, observed_date, source in macro.itertuples(index=False, name=None)
         }
     indicators: list[dict[str, Any]] = []
     for _, row in snap.iterrows():
@@ -171,7 +170,7 @@ def _build_indicators_latest(data: DashboardData) -> dict[str, Any]:
                 "percentile_10y": _safe_float(row.get("pct_10y")),
                 "last_seen": last_seen.strftime("%Y-%m-%d"),
                 "days_stale": max(0, int((api_asof - last_seen).days)),
-                "source": sources.get(str(row["indicator"])),
+                "source": sources.get((str(row["indicator"]), row["date"])),
             }
         )
     return {

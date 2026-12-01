@@ -103,6 +103,12 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+      - name: Collect long-term market observations
+        continue-on-error: true
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+        run: timeout --kill-after=5s 100s uv run finsynapse ingest market-observations
+
       - name: Transform bronze -> silver (incl. temperature, divergence, health)
         run: uv run finsynapse transform run --layer all
 
@@ -137,6 +143,17 @@ jobs:
           publish_branch: warehouse-data
           force_orphan: true
           commit_message: "warehouse: append $(date -u +%Y-%m-%d)"
+
+      - name: Restore last ETF snapshot
+        uses: actions/cache@v5
+        with:
+          path: data/silver/cn_etf_latest.json
+          key: cn-etf-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: cn-etf-v1-
+
+      - name: Refresh A-share broad-market ETF snapshot
+        continue-on-error: true
+        run: uv run finsynapse ingest cn-etf
 
       - name: Generate daily macro brief (LLM narrative or deterministic template)
         # Try DeepSeek directly; a missing key or API error falls back to the

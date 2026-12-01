@@ -343,6 +343,12 @@ On main, `daily.yml` creates one automatic alert issue (labels `ci-failure`, `au
 - `data/gold/brief/*.md` is committed → narratives are diffable / `git blame`-able over time
 - silver is also uploaded as a **30-day artifact** (`silver-<run_id>.zip`) for emergency replay or local reproduction
 
+**Broad-market ETF activity** below the thermometer tracks six A-share ETFs (510300, 510500, 512100, 563360, 159915, and 588000). It shows daily returns, turnover relative to the prior 20 sessions, reported share changes, and estimated subscriptions and redemptions, with separate quote and disclosure dates. [ETFTrack](https://dog.etftrack.cc.cd/)
+
+Daily refreshes `data/silver/cn_etf_latest.json` before rendering and caches the latest usable snapshot. To refresh locally, run `uv run finsynapse ingest cn-etf` followed by `uv run finsynapse dashboard render`.
+
+Long-term market observations cover A-share margin financing, CSI 300 valuation breadth, US CPI and payroll vintages, and matched equity and currency moves. [Methodology and sources](./docs/market-observations.md)
+
 ### 6.4 Secrets policy
 
 | Secret | Required? | Purpose |

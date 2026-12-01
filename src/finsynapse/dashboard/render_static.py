@@ -14,7 +14,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from markupsafe import Markup
 from plotly.utils import PlotlyJSONEncoder
 
-from finsynapse.dashboard import charts, us_economy
+from finsynapse.dashboard import charts, cn_etf, market_observations, us_economy
 from finsynapse.dashboard.api import write_all as _write_api_endpoints
 from finsynapse.dashboard.data import MARKETS, DashboardData, load
 from finsynapse.dashboard.historical_events import event_label
@@ -32,6 +32,7 @@ from finsynapse.dashboard.view_models import (
     _build_market_cards,
     _market_history_stats,
 )
+from finsynapse.providers import cn_etf as etftrack
 from finsynapse.report.brief import BriefMeta, list_briefs, load_latest_narrative
 from finsynapse.transform.temperature import WeightsConfig
 
@@ -75,6 +76,7 @@ def _render_one(
     archive_href: str,
     glossary_href: str,
     generated_at: dict[str, str],
+    etf_snapshot: dict,
 ) -> str:
     latest = data.latest_per_market()
     history_market = next(iter(latest), MARKETS[0])
@@ -167,6 +169,9 @@ def _render_one(
         narrative_asof=narrative_asof,
         market_cards=market_cards,
         market_asof_status=market_asof_status,
+        etf=cn_etf.build_view(etf_snapshot, lang),
+        etf_source_url=etftrack.SOURCE_URL,
+        observations=market_observations.build_rows(data.macro, lang),
         divergence_cards=divergence_cards,
         key_takeaways=key_takeaways,
         health_summary=health_summary,
@@ -378,6 +383,7 @@ def render(out_dir: Path | str = "dist", data: DashboardData | None = None) -> l
     weights = WeightsConfig.load()
     asof_str = data.effective_asof().date().isoformat()
     generated_at = _build_generated_at()
+    etf_snapshot = etftrack.load(data.silver_dir)
 
     written: list[Path] = []
     for lang in SUPPORTED:
@@ -395,7 +401,7 @@ def render(out_dir: Path | str = "dist", data: DashboardData | None = None) -> l
 
         archive_href = ARCHIVE_FILENAME[lang]
         glossary_href = GLOSSARY_FILENAME[lang]
-        html = _render_one(env, data, lang, alt_href, archive_href, glossary_href, generated_at)
+        html = _render_one(env, data, lang, alt_href, archive_href, glossary_href, generated_at, etf_snapshot)
         target.write_text(html, encoding="utf-8")
         written.append(target)
 

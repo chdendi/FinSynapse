@@ -1,11 +1,39 @@
 from __future__ import annotations
 
+from pathlib import Path
+
 import pandas as pd
 import streamlit as st
 
-from finsynapse.dashboard import charts
+from finsynapse.dashboard import charts, cn_etf, market_observations
 from finsynapse.dashboard.data import MARKETS, load
 from finsynapse.dashboard.i18n import DEFAULT_LANG, SUPPORTED, t, translate_div
+from finsynapse.providers import cn_etf as etftrack
+
+
+def _render_etf_section(silver_dir: Path, lang: str) -> None:
+    st.subheader(t("section_cn_etf", lang))
+    view = cn_etf.build_view(etftrack.load(silver_dir), lang)
+    if view is None:
+        st.info(t("etf_no_data", lang))
+        return
+
+    for col, item in zip(st.columns(2), view["summary"], strict=True):
+        value = item["text"]
+        if value != "—":
+            value = f"{value} {t('etf_amount_unit', lang)}"
+        col.metric(item["label"], value)
+        col.caption(item["status"])
+    rows = [
+        [group, f"{row['index']} / {row['code']}", *(cell["text"] for cell in row["values"])]
+        for group, funds in view["groups"].items()
+        for row in funds
+    ]
+    columns = [t("etf_group", lang), f"{t('etf_index', lang)} / ETF", *view["headings"]]
+    st.dataframe(pd.DataFrame(rows, columns=columns), width="stretch", hide_index=True)
+    st.caption(
+        f"{t('etf_method', lang)} {t('etf_source', lang)} · {t('etf_source_detail', lang)} · [ETFTrack]({etftrack.SOURCE_URL})"
+    )
 
 
 def main() -> None:
@@ -59,6 +87,18 @@ def main() -> None:
             if row.get("data_quality", "ok") != "ok":
                 st.warning(f"{t('data_quality_label', lang)}: {row['data_quality']}")
 
+    st.divider()
+    _render_etf_section(data.silver_dir, lang)
+    if observations := market_observations.build_rows(data.macro, lang):
+        st.subheader(t("section_observations", lang))
+        columns = {
+            "label": t("observations_metric", lang),
+            "date": t("observations_date", lang),
+            "value": t("observations_latest", lang),
+            "previous": t("observations_previous", lang),
+        }
+        st.dataframe(pd.DataFrame(observations).rename(columns=columns), width="stretch", hide_index=True)
+        st.caption(t("observations_notes", lang))
     st.divider()
 
     # --- 10Y temperature time series per market ----------------------------

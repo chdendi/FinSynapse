@@ -311,6 +311,39 @@
     </div>
   </section>
 
+  {% include "cn_etf.html.j2" %}
+
+  {% if observations %}
+  <section aria-labelledby="market-observations-title">
+    <h2 id="market-observations-title" class="text-xl font-bold mb-4">{{ tx.section_observations }}</h2>
+    <div class="glass rounded-2xl overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm tabular-nums">
+          <thead class="border-b border-white/70 bg-white/40 text-xs text-ink-soft">
+            <tr>
+              <th scope="col" class="px-4 py-3 text-left">{{ tx.observations_metric }}</th>
+              <th scope="col" class="px-4 py-3 text-right whitespace-nowrap">{{ tx.observations_date }}</th>
+              <th scope="col" class="px-4 py-3 text-right whitespace-nowrap">{{ tx.observations_latest }}</th>
+              <th scope="col" class="px-4 py-3 text-right whitespace-nowrap">{{ tx.observations_previous }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in observations %}
+            <tr class="border-b border-white/60">
+              <th scope="row" class="px-4 py-2 text-left font-medium">{{ row.label }}</th>
+              <td class="px-4 py-2 text-right whitespace-nowrap">{{ row.date }}</td>
+              <td class="px-4 py-2 text-right whitespace-nowrap">{{ row.value }}</td>
+              <td class="px-4 py-2 text-right whitespace-nowrap">{{ row.previous }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="p-4 text-xs text-ink-soft">{{ tx.observations_notes }}</p>
+    </div>
+  </section>
+  {% endif %}
+
   {# ============================================================
      Section: 2-up — cross-market radar + long-term trend
      Plotly figures (transparent paper bg) sit in glass cards.
