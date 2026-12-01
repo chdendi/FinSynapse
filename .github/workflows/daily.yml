@@ -143,9 +143,11 @@ jobs:
       - name: Transform bronze -> silver (incl. temperature, divergence, health)
         run: uv run finsynapse transform run --layer all
 
-      - name: Rebuild investment-index backtest cases
+      - name: Refresh investment-index backtest
         continue-on-error: true
-        run: uv run finsynapse investment-index build
+        run: |
+          uv run finsynapse investment-index build
+          uv run finsynapse investment-index evaluate --out data/silver/investment_index_eval.json
 
       - name: Build public US economy data from FRED
         run: |

@@ -20,7 +20,7 @@ import pandas as pd
 
 from finsynapse import config as _cfg
 
-ALGO_VERSION = "2.1"
+ALGO_VERSION = "2.2"
 
 WEIGHTS_SNAPSHOT_DIR_NAME = "weights_snapshots"
 

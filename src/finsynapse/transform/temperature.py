@@ -91,20 +91,20 @@ class WeightsConfig:
                     f"weights.yaml block '{block_name}' sums to {total} (expected 1.0). "
                     f"Each indicator_weights sub-block must be normalized."
                 )
-        seen_windows: dict[str, str] = {}
+        seen_windows: dict[tuple[str, str], str] = {}
         for block in self.indicator_weights.values():
             for indicator, spec in block.items():
-                w = spec.get("window")
-                if not w:
-                    continue
-                prev = seen_windows.get(indicator)
-                if prev and prev != w:
-                    raise ValueError(
-                        f"weights.yaml indicator '{indicator}' has inconsistent "
-                        f"`window:` overrides ({prev} vs {w}). Make them match or "
-                        f"remove one."
-                    )
-                seen_windows[indicator] = w
+                for setting in ("window", "warmup_window"):
+                    window = spec.get(setting)
+                    if not window:
+                        continue
+                    key = (indicator, setting)
+                    previous = seen_windows.setdefault(key, window)
+                    if previous != window:
+                        raise ValueError(
+                            f"weights.yaml indicator '{indicator}' has inconsistent "
+                            f"`{setting}:` overrides ({previous} vs {window}). Make them match or remove one."
+                        )
 
     @classmethod
     def load(cls, path: Path | None = None) -> WeightsConfig:
@@ -119,6 +119,12 @@ class WeightsConfig:
             if spec and spec.get("window"):
                 return spec["window"]
         return self.percentile_window
+
+    def warmup_window_for(self, indicator: str) -> str | None:
+        for block in self.indicator_weights.values():
+            if window := block.get(indicator, {}).get("warmup_window"):
+                return window
+        return None
 
 
 def _sub_temperature(
@@ -199,7 +205,7 @@ def _sub_temperature(
 
 
 def _build_pct_wide(percentile_long: pd.DataFrame, cfg: WeightsConfig, force_window: str | None = None) -> pd.DataFrame:
-    """Build wide percentile frame. If force_window is set, all indicators use that window column."""
+    """Use the configured warmup only until the first primary value is available."""
     pl = percentile_long.copy()
     pl["date"] = pd.to_datetime(pl["date"])
     series_by_ind: dict[str, pd.Series] = {}
@@ -207,8 +213,10 @@ def _build_pct_wide(percentile_long: pd.DataFrame, cfg: WeightsConfig, force_win
         col = force_window or cfg.window_for(str(indicator))
         if col not in group.columns:
             continue
-        s = group.set_index("date")[col].sort_index()
-        s = s[~s.index.duplicated(keep="last")]
+        rows = group.drop_duplicates("date", keep="last").set_index("date").sort_index()
+        s = rows[col]
+        if force_window is None and (warmup := cfg.warmup_window_for(str(indicator))) in rows.columns:
+            s = s.where(s.notna().cummax(), rows[warmup])
         series_by_ind[str(indicator)] = s
     if not series_by_ind:
         return pd.DataFrame()

@@ -19,7 +19,7 @@
 
 ## 样本数据与 daily
 
-daily 在生成 silver 行情后重建 `data/silver/investment_index_cases.parquet`，文件随 `silver-<run_id>` artifact 保存。构建依赖 silver 行情，使用本地文件即可执行。
+daily 在生成 silver 行情和温度后重建 `data/silver/investment_index_cases.parquet`，并用本轮温度信号生成 `data/silver/investment_index_eval.json`。两个文件随 `silver-<run_id>` artifact 保存，使用本地 silver 文件即可复跑。
 
 | 字段 | 含义 |
 | --- | --- |
@@ -42,6 +42,8 @@ daily 在生成 silver 行情后重建 `data/silver/investment_index_cases.parqu
 
 策略的历史预测应使用信号时点可获得的输入。目标分由后续行情生成，只用于离线评估。现有冻结快照可能包含事后修订的宏观数据，且逐日持有窗口相互重叠，结果用于比较策略的样本内排序能力。
 
+港股估值代理 EWH 的股息率在 10 年窗口尚未生成分位时，使用同日已有的 5 年窗口分位。10 年窗口首次可用后，遇到后续缺值继续使用既有的短期缺值处理规则。冻结样本中补齐的 299 个基准信号日为 2012-07-09 至 2013-10-08。
+
 ## 本地复跑
 
 在仓库根目录运行以下命令。使用 `--out` 将固定样本写到单独路径。
@@ -62,4 +64,9 @@ uv run finsynapse investment-index evaluate \
 
 评估独立策略时，把 `--weights config/weights.yaml` 换为 `--predictions <path>`。CSV 或 Parquet 的列为 `market,date,investment_index`。有旧版策略的同格式输出时可传给 `--baseline`。省略 `--weights` 和 `--predictions` 时，直接评价 silver 中已生成的温度信号。
 
-已有本地 daily silver 时，`uv run finsynapse investment-index build` 使用和 daily 相同的默认路径重建。回归用例覆盖入场日期、持有期、峰谷回撤、样本成熟、配对覆盖和重跑替换。
+已有本地 daily silver 时，运行与 daily 相同的两条命令即可重建样本和报告。
+
+```bash
+uv run finsynapse investment-index build
+uv run finsynapse investment-index evaluate --out data/silver/investment_index_eval.json
+```
