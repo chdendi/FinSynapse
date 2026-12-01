@@ -5,6 +5,7 @@ from typing import Annotated
 
 import typer
 
+from finsynapse.eval.investment_index_cli import app as investment_index_app
 from finsynapse.ingest.equibles_commands import app as equibles_app
 from finsynapse.providers.akshare_cn import run as run_akshare_cn
 from finsynapse.providers.akshare_flow import run as run_akshare_flow
@@ -36,6 +37,7 @@ app.add_typer(dashboard_app, name="dashboard")
 app.add_typer(notify_app, name="notify")
 app.add_typer(report_app, name="report")
 app.add_typer(warehouse_app, name="warehouse")
+app.add_typer(investment_index_app, name="investment-index")
 ingest_app.add_typer(equibles_app, name="equibles")
 
 

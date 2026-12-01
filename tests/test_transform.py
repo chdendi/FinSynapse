@@ -155,6 +155,30 @@ def test_temperature_renormalizes_when_one_sub_unavailable(tmp_path):
     assert pd.isna(us["liquidity"])
 
 
+def test_hk_valuation_uses_shorter_percentile_only_during_warmup():
+    cfg = WeightsConfig.load()
+    dates = pd.bdate_range("2012-07-09", periods=9)
+    pct = pd.DataFrame(
+        {
+            "date": dates,
+            "indicator": "hk_ewh_yield_ttm",
+            "pct_1y": 40.0,
+            "pct_5y": 20.0,
+            "pct_10y": [np.nan, np.nan, 65.0, np.nan, np.nan, np.nan, np.nan, np.nan, 55.0],
+        }
+    )
+
+    full = compute_temperature(pct, cfg).set_index("date")
+    before_primary = compute_temperature(pct.iloc[:2], cfg).set_index("date")
+    assert full.loc[dates[0], "overall"] == pytest.approx(80)
+    assert before_primary["overall"].tolist() == full.loc[dates[:2], "overall"].tolist()
+    assert pd.isna(full.loc[dates[0], "overall_long"])
+    assert full.loc[dates[0], "overall_short"] == pytest.approx(60)
+    assert full.loc[dates[2], "overall"] == pytest.approx(35)
+    assert dates[7] not in full.index
+    assert full.loc[dates[8], "overall"] == pytest.approx(45)
+
+
 def test_hk_publishable_during_cn_holiday_when_only_sentiment_missing():
     """HK rows whose only NaN sub-temp is sentiment AND fall on a CN-mainland-
     closed date must be marked is_publishable=True. Non-CN-closed dates with

@@ -143,6 +143,12 @@ jobs:
       - name: Transform bronze -> silver (incl. temperature, divergence, health)
         run: uv run finsynapse transform run --layer all
 
+      - name: Refresh investment-index backtest
+        continue-on-error: true
+        run: |
+          uv run finsynapse investment-index build
+          uv run finsynapse investment-index evaluate --out data/silver/investment_index_eval.json
+
       - name: Restore last public US economy dataset
         uses: actions/cache@v5
         continue-on-error: true
@@ -251,6 +257,7 @@ jobs:
           name: silver-${{ github.run_id }}
           path: data/silver/
           retention-days: 30
+          overwrite: true
 
       - name: Append silver data to persistent warehouse
         id: warehouse

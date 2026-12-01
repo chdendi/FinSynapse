@@ -315,14 +315,17 @@ CI 默认用 `deepseek-flash`；可在 GitHub 仓库 Settings → Secrets and va
 
 更改 `config/weights.yaml` 或 `src/finsynapse/transform/` 下任何文件时，**必须先通过本地 gate 验证**，防止退化上线。
 
+策略改动以投资指数的 `rank_ic` 为主评估指标。目标分由未来年化收益与最大回撤共同决定。daily 重建样本，CI 用固定数据比较策略。公式、样本和本地复跑方法见 [投资指数回测技术方案](./docs/investment-index-backtest.md)。
+
 **机械流程**：
 
 1. **grid_search**（如改 sub_weight）：`uv run python scripts/grid_search_weights.py` 生成候选权重
-2. **suite**：`uv run python -m finsynapse.eval.suite --silver tests/fixtures/eval_silver_2026Q1 --weights config/weights.yaml --out /tmp/latest.json`
-3. **gate 本地 PASS**：`uv run python -m finsynapse.eval.gate --champion eval/champion.json --challenger /tmp/latest.json`
-4. **开 PR**：正常提 PR
-5. **CI eval-gate PASS**：PR diff 触及 eval-relevant 路径时自动跑 gate
-6. **merge → promote**：merge 到 main 后在 main 分支上执行：
+2. **投资指数回测**：在同一份固定样本上评估候选和基准，查看 `rank_ic` 及配对覆盖率
+3. **suite**：`uv run python -m finsynapse.eval.suite --silver tests/fixtures/eval_silver_2026Q1 --weights config/weights.yaml --out /tmp/latest.json`
+4. **gate 本地 PASS**：`uv run python -m finsynapse.eval.gate --champion eval/champion.json --challenger /tmp/latest.json`
+5. **开 PR**：正常提 PR
+6. **CI eval-gate PASS**：PR diff 触及 eval-relevant 路径时自动跑 gate
+7. **merge → promote**：merge 到 main 后在 main 分支上执行：
 
 ```bash
 uv run python scripts/promote_champion.py \

@@ -1,0 +1,6 @@
+# Fixed historical outcome for strategy comparisons. Bump label_version when
+# changing the outcome definition, and evaluate both strategies on the new cases.
+label_version: v1
+holding_sessions: 252
+drawdown_penalty: 0.5
+utility_at_90: 0.20
