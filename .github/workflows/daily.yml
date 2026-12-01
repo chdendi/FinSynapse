@@ -143,6 +143,10 @@ jobs:
       - name: Transform bronze -> silver (incl. temperature, divergence, health)
         run: uv run finsynapse transform run --layer all
 
+      - name: Rebuild investment-index backtest cases
+        continue-on-error: true
+        run: uv run finsynapse investment-index build
+
       - name: Build public US economy data from FRED
         run: |
           uv run finsynapse ingest us-economy
@@ -242,6 +246,7 @@ jobs:
           name: silver-${{ github.run_id }}
           path: data/silver/
           retention-days: 30
+          overwrite: true
 
       - name: Append silver data to persistent warehouse
         id: warehouse

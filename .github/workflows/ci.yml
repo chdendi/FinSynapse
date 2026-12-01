@@ -155,6 +155,8 @@ jobs:
           filters: |
             eval-trigger:
               - 'config/weights.yaml'
+              - 'config/investment_index.yaml'
+              - 'src/finsynapse/cli.py'
               - 'src/finsynapse/transform/**'
               - 'src/finsynapse/eval/**'
               - 'scripts/validation_lib.py'
@@ -170,6 +172,22 @@ jobs:
       - name: Install deps
         if: steps.paths.outputs.eval-trigger == 'true'
         run: uv sync --frozen --all-extras
+
+      - name: Measure investment-index predictions on fixed cases
+        if: steps.paths.outputs.eval-trigger == 'true'
+        run: |
+          fixture=tests/fixtures/eval_silver_2026Q1
+          cases="$RUNNER_TEMP/investment_index_cases.parquet"
+          uv run finsynapse investment-index build --silver-dir "$fixture" --out "$cases"
+          uv run finsynapse investment-index evaluate --cases "$cases" --silver-dir "$fixture" \
+            --weights config/weights.yaml --baseline "$fixture/temperature_daily.parquet" \
+            --out "$RUNNER_TEMP/investment_index_eval.json"
+          {
+            echo '### Investment-index backtest'
+            echo '```json'
+            cat "$RUNNER_TEMP/investment_index_eval.json"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Run benchmark suite
         if: steps.paths.outputs.eval-trigger == 'true'
