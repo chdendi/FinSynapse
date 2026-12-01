@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date, timedelta
+from typing import Annotated
 
 import typer
 
@@ -85,9 +86,16 @@ def ingest_run(
 @ingest_app.command("all")
 def ingest_all(
     lookback_days: int = typer.Option(5500, "--lookback-days", help="Days of history (default 15Y)"),
+    skip_source: Annotated[
+        list[str] | None, typer.Option("--skip-source", help="Exclude a source from this run")
+    ] = None,
 ) -> None:
     """Run configured sources. Skip sources whose API key is absent."""
     from finsynapse.config import settings
+
+    excluded = set(skip_source or [])
+    if unknown := excluded - SOURCES.keys():
+        raise typer.BadParameter(f"unknown sources: {', '.join(sorted(unknown))}", param_hint="--skip-source")
 
     end_date = date.today()
     start_date = end_date - timedelta(days=lookback_days)
@@ -103,6 +111,10 @@ def ingest_all(
     if not settings.equibles_api_key.get_secret_value().strip():
         missing_keys["equibles"] = "EQUIBLES_API_KEY"
     for name, fn in SOURCES.items():
+        if name in excluded:
+            typer.echo(f"  - {name}: SKIPPED (collected separately)")
+            skipped += 1
+            continue
         if name in missing_keys:
             typer.secho(f"  - {name}: SKIPPED ({missing_keys[name]} not set)", fg=typer.colors.YELLOW)
             skipped += 1

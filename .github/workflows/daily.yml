@@ -24,7 +24,7 @@ concurrency:
 jobs:
   build-and-publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     permissions:
       # Required by:
       #   - "Commit generated brief back to main" — push to main
@@ -45,7 +45,8 @@ jobs:
       - name: Install system deps (poppler for HSI PDF parsing)
         run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
 
-      - name: Ingest all sources (bronze)
+      - name: Ingest core sources (bronze)
+        timeout-minutes: 18
         env:
           # FRED key is the only ingest secret. AkShare, yfinance, multpl,
           # Treasury rates/FiscalData, and HKMA need no auth. The DeepSeek key
@@ -53,7 +54,13 @@ jobs:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
           EQUIBLES_API_KEY: ${{ secrets.EQUIBLES_API_KEY }}
           EQUIBLES_TICKERS: ${{ vars.EQUIBLES_TICKERS }}
-        run: uv run finsynapse ingest all --lookback-days 5500
+        run: uv run finsynapse ingest all --lookback-days 5500 --skip-source hsi_monthly_valuation
+
+      - name: Refresh recent Hang Seng valuation disclosures
+        # The archive scan belongs in a separate backfill. EWH remains
+        # available in the valuation block if the monthly PDF is delayed.
+        continue-on-error: true
+        run: timeout --kill-after=5s 120s uv run finsynapse ingest run --source hsi_monthly_valuation --lookback-days 65
 
       - name: Rotate extended Equibles coverage
         if: github.event.schedule == '0 22 * * *' || github.event_name == 'workflow_dispatch'
