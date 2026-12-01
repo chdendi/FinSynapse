@@ -71,7 +71,13 @@ def _vhsi_daily() -> pd.DataFrame:
     yfinance `^VHSI` currently returns quote-not-found. We keep the canonical
     indicator as `hk_vhsi` so the temperature layer does not change.
     """
-    return ak.stock_hk_index_daily_em(symbol="VHSI")
+    try:
+        data = ak.stock_hk_index_daily_em(symbol="VHSI")
+        if not data.empty:
+            return data
+    except (OSError, ValueError, KeyError) as exc:
+        logger.warning("Eastmoney VHSI unavailable: %s", type(exc).__name__)
+    return ak.stock_hk_index_daily_sina(symbol="VHSI").assign(source_symbol="Sina/VHSI/close")
 
 
 def _slice_dates(df: pd.DataFrame, start: date, end: date) -> pd.DataFrame:
@@ -112,7 +118,7 @@ class AkShareHkProvider(Provider):
                     "date": pd.to_datetime(vhsi["date"]).dt.date,
                     "value": pd.to_numeric(vhsi[close_col], errors="coerce"),
                     "indicator": "hk_vhsi",
-                    "source_symbol": f"stock_hk_index_daily_em/VHSI/{close_col}",
+                    "source_symbol": vhsi.get("source_symbol", f"stock_hk_index_daily_em/VHSI/{close_col}"),
                 }
             ).dropna(subset=["value"])
             frames.append(vhsi_long)

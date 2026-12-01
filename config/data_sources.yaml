@@ -211,7 +211,7 @@ sources:
     access: keyless_free
     provider: src/finsynapse/providers/akshare_hk.py
     status: active
-    notes: HIBOR uses the HKMA official historical and daily endpoints with AkShare fallback. VHSI uses AkShare Eastmoney independently.
+    notes: HIBOR uses the HKMA official historical and daily endpoints with AkShare fallback. VHSI uses AkShare Eastmoney independently, with Sina daily close fallback.
     indicators:
       hk_hibor_1m: { usage: weighted, market: hk, description: HIBOR 1M fixing }
       hk_vhsi: { usage: weighted, market: hk, description: HSI Volatility Index }

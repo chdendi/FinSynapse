@@ -24,7 +24,7 @@
 | CPI、非农、首发和修订 | BLS `publicAPI/v2/timeseries/data`，FRED/ALFRED 的 `series/vintagedates`、`series/observations`。BLS 公开读取，ALFRED 使用仓库的 FRED 密钥。 |
 | 国债收益率、财政资金与美元宏观 | 美国财政部年度利率 CSV、FiscalData DTS、FRED API 与 FRED Graph CSV。#377 成功。 |
 | 港股资金和估值 | HKMA 货币基础 API、恒生月报 PDF、Yahoo 的 EWH。PDF 单独限时处理。 |
-| 港股 HIBOR 与 VHSI | 原 AkShare 任务连接中断。HIBOR 接 HKMA 官方历史定盘价和每日流动性报告，两个指标独立采集。VHSI 仍取东方财富行情，其失败会单独标出。 |
+| 港股 HIBOR 与 VHSI | 原 AkShare 任务连接中断。HIBOR 接 HKMA 官方历史定盘价和每日流动性报告，两个指标独立采集。VHSI 优先东方财富，失败时用新浪同指数收盘价。新浪实测可取 12 月 1 日收盘，历史覆盖比东方财富短。 |
 | 美国估值 | Multpl 的 CAPE 与滚动 P/E 均无法连通。分开尝试两张表。CAPE 缺失时用 Yale Shiller 同口径序列并保留来源。滚动 P/E 仍缺少已验证的替代接口，依赖它的 ERP 也可能缺失。 |
 | Equibles 研究数据 | 现有密钥返回 HTTP 401。处理需要更新 GitHub 的 `EQUIBLES_API_KEY` secret。公开日报独立发布。 |
 
