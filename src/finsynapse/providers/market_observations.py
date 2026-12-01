@@ -6,6 +6,8 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta
 from itertools import pairwise
 from math import isfinite
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from zoneinfo import ZoneInfo
 
 import pandas as pd
@@ -263,6 +265,27 @@ def run() -> tuple[int, str]:
     today = datetime.now(ZoneInfo("Asia/Shanghai")).date()
     provider = MarketObservationsProvider()
     frame = provider.fetch(FetchRange(today - timedelta(days=750), today))
+    cache = config.settings.bronze_dir / provider.layer / provider.name / "financing.csv"
+    sources = []
+    for path in (Path("data/reference/cn_financing.csv"), cache):
+        if path.is_file():
+            saved = pd.read_csv(path)
+            saved["date"] = pd.to_datetime(saved["date"]).dt.date
+            sources.append(saved)
+    if not frame.empty:
+        sources.append(frame[frame["indicator"].str.startswith("cn_financing")])
+        frame = frame[~frame["indicator"].str.startswith("cn_financing")]
+    if sources:
+        financing = pd.concat(sources, ignore_index=True).drop_duplicates(["date", "indicator"], keep="last")
+        first_date = today - timedelta(days=750)
+        financing = financing[financing["date"].between(first_date, today)]
+        if not financing.empty:
+            cache.parent.mkdir(parents=True, exist_ok=True)
+            with TemporaryDirectory(dir=cache.parent) as staging:
+                staged = Path(staging) / cache.name
+                financing.to_csv(staged, index=False)
+                staged.replace(cache)
+        frame = pd.concat([frame, financing], ignore_index=True)
     if frame.empty:
         raise RuntimeError("No usable market observations")
     return len(frame), str(provider.write_bronze(frame, today))

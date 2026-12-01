@@ -125,6 +125,13 @@ def check(macro_long: pd.DataFrame) -> tuple[pd.DataFrame, list[HealthIssue]]:
             "us_on_rrp",
             "us_tga_deposits",
             "us_tga_withdrawals",
+            "cn_financing_change_5d",
+            "us_cpi_mom_observed",
+            "us_cpi_first_print",
+            "us_cpi_prior_revision",
+            "us_payroll_change_observed",
+            "us_payroll_first_print",
+            "us_payroll_prior_revision",
         }:
             zero_mask = g["value"] == 0
             for _, row in g[zero_mask].iterrows():
