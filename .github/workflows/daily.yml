@@ -149,9 +149,18 @@ jobs:
           uv run finsynapse investment-index build
           uv run finsynapse investment-index evaluate --out data/silver/investment_index_eval.json
 
+      - name: Restore last public US economy dataset
+        uses: actions/cache@v5
+        continue-on-error: true
+        with:
+          path: data/silver/us_economy
+          key: us-economy-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: us-economy-v1-
+
       - name: Build public US economy data from FRED
+        continue-on-error: true
         run: |
-          uv run finsynapse ingest us-economy
+          timeout --kill-after=5s 115s uv run finsynapse ingest us-economy
           uv run finsynapse transform us-economy
 
       - name: Restore last ETF snapshot

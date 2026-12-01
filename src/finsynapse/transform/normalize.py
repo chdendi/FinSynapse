@@ -38,6 +38,10 @@ def collect_bronze(bronze_dir: Path | None = None) -> pd.DataFrame:
         .drop_duplicates(subset=["date", "indicator"], keep="last")
         .reset_index(drop=True)
     )
+    if not (combined["indicator"].eq("us_cape") & combined["value"].notna()).any():
+        fallback = combined[combined["indicator"].eq("us_cape_shiller") & combined["value"].notna()]
+        if not fallback.empty:
+            combined = pd.concat([combined, fallback.assign(indicator="us_cape")], ignore_index=True)
     return combined[CANONICAL_COLUMNS]
 
 

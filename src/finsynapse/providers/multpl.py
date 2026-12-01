@@ -1,10 +1,12 @@
 from __future__ import annotations
 
+import logging
 import re
 from dataclasses import dataclass
 from datetime import date
 
 import pandas as pd
+import requests
 from bs4 import BeautifulSoup
 
 from finsynapse.providers.base import FetchRange, Provider
@@ -27,6 +29,7 @@ TABLES: tuple[MultplTable, ...] = (
 
 UA = {"User-Agent": "Mozilla/5.0 (FinSynapse data fetch)"}
 BASE = "https://www.multpl.com"
+logger = logging.getLogger(__name__)
 
 
 class MultplProvider(Provider):
@@ -36,12 +39,16 @@ class MultplProvider(Provider):
     def fetch(self, fetch_range: FetchRange) -> pd.DataFrame:
         frames: list[pd.DataFrame] = []
         for table in TABLES:
-            df = self._fetch_one(table)
+            try:
+                df = self._fetch_one(table)
+            except (requests.RequestException, RuntimeError) as exc:
+                logger.warning("Multpl %s unavailable: %s", table.slug, type(exc).__name__)
+                continue
             df = df[(df["date"] >= pd.Timestamp(fetch_range.start)) & (df["date"] <= pd.Timestamp(fetch_range.end))]
             frames.append(df)
-        out = pd.concat(frames, ignore_index=True)
-        if out.empty:
+        if not frames or all(frame.empty for frame in frames):
             raise RuntimeError(f"multpl returned 0 rows in range {fetch_range.start}..{fetch_range.end}")
+        out = pd.concat(frames, ignore_index=True)
         out["date"] = out["date"].dt.date
         return out.sort_values(["indicator", "date"]).reset_index(drop=True)
 
