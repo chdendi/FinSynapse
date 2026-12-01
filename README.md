@@ -379,6 +379,8 @@ Gate 按当前 champion 记录的事件计算双方的命中率。新增事件�
 | Secret | 必需？ | 用途 |
 |---|---|---|
 | `FRED_API_KEY` | 推荐 | US 实际利率（DFII10）+ HY 信用利差（BAMLH0A0HYM2，FRED 仅 3Y 滚动）+ 金融条件指数（NFCI 全历史）+ 收益率曲线（T10Y3M，暂不加权；同时有 keyless Treasury 交叉校验）+ Baa/10Y 信用利差候选（BAA10Y，暂不加权）+ ON RRP / reserve balances / overnight rates 流动性候选（RRPONTSYD / WRESBAL / EFFR / SOFR，暂不加权） |
+| `EQUIBLES_API_KEY` | 可选 | 定时采集美国和加拿大宏观指标、CFTC 持仓和美股个股研究数据 |
+| `EQUIBLES_ARTIFACT_PASSPHRASE` | 可选 | 加密保留 Equibles 快照，供本人从 Actions 下载 |
 | `DEEPSEEK_API_KEY` | 可选 | CI 里跑日报；不填用模板兜底 |
 | `BARK_DEVICE_KEY` | 可选 | iOS 推送 |
 | `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` | 可选 | TG 推送 |
@@ -386,6 +388,22 @@ Gate 按当前 champion 记录的事件计算双方的命中率。新增事件�
 🚫 **`ANTHROPIC_API_KEY` 与任何高价付费 LLM key 永不入 CI**。所有付费 LLM 调用一律本地跑，避免成本失控与 key 暴露。
 
 ---
+
+### 6.5 Equibles 研究数据
+
+[完整 REST 目录、Raw 数据和美国经济页说明](./docs/equibles-us-economy.md)
+
+宏观含美国 CPI、核心 CPI、失业率、联邦基金利率、GDP、10 年期国债收益率，加拿大 CPI 和政策利率，美加未来 30 天的主要经济发布，以及 CFTC 黄金、WTI 原油历史持仓和跨合约最新持仓。个股含日线 OHLCV 与复权收盘、最新收盘快照、三张财报、SEC 公告、分析师一致预期、管理层指引、内部人交易、13F 持仓和 FINRA 空头持仓。[Equibles 数据目录](https://equibles.com/docs/data)
+
+Actions 默认跟踪 `AAPL,MSFT,NVDA`，可用仓库变量 `EQUIBLES_TICKERS` 修改。本地可在 `.env` 设置同名变量和 API Key 后运行：
+
+```bash
+uv run finsynapse ingest run --source equibles --lookback-days 365
+```
+
+结果写入 `data/bronze/equibles/YYYY-MM-DD.json`。`ingest all` 最多回看 365 天。`--end` 只改变历史窗口和发布日历的起点，财报、共识、最新行情等快照以实际采集时间为准。默认每次约 43 次请求，增加一只股票通常多 10 次。Free 档每日 100 次额度与 MCP 共用，美股当日日线在收盘 4 小时后发布。[配额和更新时间](https://equibles.com/docs/rate-limits)
+
+Equibles 快照供私下研究使用。若要从 Actions 取回结果，用独立的强密码设置 `EQUIBLES_ARTIFACT_PASSPHRASE`，工作流会上传保留 30 天的加密产物。解压 Actions 下载的 ZIP 后，运行 `gpg --output equibles.tar.gz --decrypt equibles.tar.gz.gpg`，再运行 `tar -xzf equibles.tar.gz`。[数据使用条款](https://equibles.com/legal/terms)
 
 ## 7. 本地开发
 
