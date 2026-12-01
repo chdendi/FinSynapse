@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 import pandas as pd
 
 from finsynapse.dashboard.data import MARKETS, load
+from finsynapse.providers import cn_etf
 
 
 @dataclass
@@ -19,6 +20,7 @@ class FactPack:
     health_warn_count: int = 0
     health_fail_count: int = 0
     notable_indicators: list[dict] = field(default_factory=list)
+    etf_snapshot: dict = field(default_factory=dict)
 
 
 def _zone(v: float | None) -> str:
@@ -44,6 +46,7 @@ def assemble_facts() -> FactPack:
     asof_dates = [pd.to_datetime(row["date"]) for row in latest.values()]
     asof = (max(asof_dates) if asof_dates else data.asof()).date().isoformat()
     fp = FactPack(asof=asof)
+    fp.etf_snapshot = cn_etf.load(data.silver_dir)
 
     for market in MARKETS:
         if market not in latest:

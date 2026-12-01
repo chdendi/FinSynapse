@@ -374,6 +374,12 @@ Gate 按当前 champion 记录的事件计算双方的命中率。新增事件�
 - `data/gold/brief/*.md` 入库 → 历史可比对、可 git blame 追溯叙事变化
 - silver 同时上传成 **30 天 artifact**（`silver-<run_id>.zip`），应急回放或本地复现用
 
+温度计下方的 **宽基 ETF 动向** 跟踪六只 A 股样本（510300、510500、512100、563360、159915、588000）。分别标明收盘行情与份额日期，展示日涨跌、成交额、较前 20 个交易日均额的倍数、份额变化和估算净申赎。该板块为独立的市场观察。 [ETFTrack](https://dog.etftrack.cc.cd/)
+
+Daily 在每次渲染前刷新 `data/silver/cn_etf_latest.json`，并缓存最近可用的快照。本地用 `uv run finsynapse ingest cn-etf` 刷新，再运行 `uv run finsynapse dashboard render`。
+
+长期市场观察包含沪深融资强度、沪深 300 整体与成分估值、美国 CPI 与非农数据及各自首发和修订、股汇同窗表现。 [数据口径与来源](./docs/market-observations.md)
+
 ### 6.4 Secrets 红线
 
 | Secret | 必需？ | 用途 |

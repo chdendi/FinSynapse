@@ -112,6 +112,13 @@ class AkShareCnProvider(Provider):
             }
         ).dropna(subset=["value"])
         records.append(_slice_dates(pe_long, fetch_range.start, fetch_range.end))
+        if "滚动市盈率中位数" in pe:
+            median_pe = pe_long.assign(
+                value=pd.to_numeric(pe["滚动市盈率中位数"], errors="coerce"),
+                indicator="csi300_median_pe_ttm",
+                source_symbol="stock_index_pe_lg/沪深300/滚动市盈率中位数",
+            ).dropna(subset=["value"])
+            records.append(_slice_dates(median_pe, fetch_range.start, fetch_range.end))
 
         pb = _csi300_pb()
         pb_long = pd.DataFrame(

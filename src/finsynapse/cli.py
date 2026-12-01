@@ -215,6 +215,28 @@ def ingest_us_economy() -> None:
     typer.echo(f"[US economy] archived -> {fetch()}")
 
 
+@ingest_app.command("cn-etf")
+def ingest_cn_etf() -> None:
+    """Refresh the dashboard's A-share broad-market ETF snapshot."""
+    from finsynapse.providers.cn_etf import fetch
+
+    try:
+        path = fetch()
+    except RuntimeError as exc:
+        typer.echo(f"[CN ETF] {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+    typer.echo(f"[CN ETF] snapshot -> {path}")
+
+
+@ingest_app.command("market-observations")
+def ingest_market_observations() -> None:
+    """Collect exchange financing and BLS macro observations."""
+    from finsynapse.providers.market_observations import run
+
+    count, path = run()
+    typer.echo(f"[observations] {count} rows -> {path}")
+
+
 @transform_app.command("us-economy")
 def transform_us_economy(equibles: bool = typer.Option(False, "--equibles")) -> None:
     """Build public US economy data or clean the private Equibles snapshot."""

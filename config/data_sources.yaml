@@ -39,6 +39,15 @@ sources:
     indicators:
       hk_ewh_yield_ttm: { usage: weighted, market: hk, description: EWH trailing-12-month dividend yield }
 
+  etftrack:
+    tier: public_vendor
+    access: keyless_free
+    provider: src/finsynapse/providers/cn_etf.py
+    status: active
+    notes: Bilingual dashboard context sourced from ETFTrack snapshots of Tencent quotes and SSE/SZSE disclosures. Preserve separate quote and disclosure dates.
+    datasets:
+      cn_etf_latest: A-share close returns, turnover vs. the prior 20 sessions, reported share counts and changes, and estimated net subscriptions for six fixed ETFs.
+
   multpl:
     tier: public_vendor
     access: keyless_free
@@ -164,12 +173,38 @@ sources:
     notes: AkShare wrappers over public China market and macro endpoints; upstream column names drift.
     indicators:
       csi300_pe_ttm: { usage: weighted, market: cn, description: CSI 300 TTM PE }
+      csi300_median_pe_ttm: { usage: context, market: cn, description: Vendor historical CSI 300 constituent median TTM PE }
       csi300_pb: { usage: weighted, market: cn, description: CSI 300 PB }
       cn_m2_yoy: { usage: weighted, market: cn, description: China M2 YoY growth }
       cn_a_turnover_5d: { usage: weighted, market: cn, description: SSE plus SZSE index volume 5d mean }
       cn_social_financing_12m: { usage: weighted, market: cn, description: Social financing 12-month rolling sum }
       cn_margin_balance: { usage: weighted, market: cn, description: SH plus SZ margin balance }
       cn_dr007: { usage: weighted, market: cn, description: SHIBOR-1W used as DR007 proxy }
+
+  market_observations:
+    tier: official_public
+    access: keyless_free
+    provider: src/finsynapse/providers/market_observations.py
+    status: active
+    notes: Exchange financing and float market value matched on the trading date. US monthly changes are calculated from the currently published BLS vintage.
+    indicators:
+      cn_financing_balance: { usage: context, market: cn, description: SSE and SZSE financing balance in CNY 100m }
+      cn_financing_change_5d: { usage: context, market: cn, description: SSE and SZSE financing balance change over five reported trading sessions in CNY 100m }
+      cn_financing_to_float_pct: { usage: context, market: cn, description: SSE and SZSE financing balance divided by A-share float market value in percent }
+      us_cpi_mom_observed: { usage: context, market: us, description: BLS headline CPI seasonally adjusted monthly change from current vintage }
+      us_payroll_change_observed: { usage: context, market: us, description: BLS total nonfarm payroll monthly change in thousands from current vintage }
+
+  alfred_release_vintages:
+    tier: official_public
+    access: free_api_key
+    provider: src/finsynapse/providers/market_observations.py
+    status: active
+    notes: First available ALFRED vintage adding a calendar month, and revisions to the prior month against the previous vintage.
+    indicators:
+      us_cpi_first_print: { usage: context, market: us, description: CPI m/m from first release vintage }
+      us_cpi_prior_revision: { usage: context, market: us, description: Prior CPI m/m change revised at the release, in percentage points }
+      us_payroll_first_print: { usage: context, market: us, description: Nonfarm jobs added in first vintage, thousands }
+      us_payroll_prior_revision: { usage: context, market: us, description: Prior payroll increment revision at release, thousands }
 
   akshare_hk:
     tier: public_vendor

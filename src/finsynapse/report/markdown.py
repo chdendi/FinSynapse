@@ -10,6 +10,7 @@ from pathlib import Path
 from finsynapse import config as _cfg
 from finsynapse.dashboard.data import MARKETS
 from finsynapse.dashboard.i18n import translate_div
+from finsynapse.providers.cn_etf import SAMPLE, SOURCE_URL
 from finsynapse.report.facts import FactPack, _zone, _zone_emoji
 from finsynapse.report.llm import LLMResult
 
@@ -64,6 +65,36 @@ def _fmt_signed(v: float | None, suffix: str = "°") -> str:
     if v is None:
         return "—"
     return f"{v:+.1f}{suffix}"
+
+
+def _etf_observation(snapshot: dict) -> list[str]:
+    lines = []
+    quotes = snapshot.get("quotes", {})
+    if quotes:
+        rows = quotes["rows"].values()
+        up = sum(row["change_pct"] > 0 for row in rows)
+        down = sum(row["change_pct"] < 0 for row in rows)
+        ratios = [row["turnover_multiple"] for row in rows if row["turnover_multiple"] is not None]
+        turnover = (
+            f"有 {sum(ratio > 1 for ratio in ratios)}/{len(ratios)} 只成交额高于各自前 20 日均额。" if ratios else ""
+        )
+        lines.append(
+            f"- **{quotes['date']} 收盘** · 样本覆盖 {len(rows)}/{len(SAMPLE)}，{up} 只上涨、{down} 只下跌。{turnover}"
+        )
+    flows = snapshot.get("flows", {})
+    if flows:
+        amounts = [row["net_flow_yi"] for row in flows["rows"].values() if row["net_flow_yi"] is not None]
+        if amounts:
+            subscriptions = sum(amount > 0 for amount in amounts)
+            redemptions = sum(amount < 0 for amount in amounts)
+            total = f"，样本合计 {sum(amounts):+,.2f} 亿元" if len(amounts) == len(SAMPLE) else ""
+            lines.append(
+                f"- **{flows['date']} 份额** · 估算覆盖 {len(amounts)}/{len(SAMPLE)}，"
+                f"{subscriptions} 只净申购、{redemptions} 只净赎回{total}。"
+            )
+    if lines:
+        lines.extend(["", f"净申赎按披露的份额变化和同日价格估算。 [ETFTrack]({SOURCE_URL})"])
+    return lines
 
 
 def render_markdown(facts: FactPack, narrative: str, llm: LLMResult) -> str:
@@ -161,6 +192,9 @@ def render_markdown(facts: FactPack, narrative: str, llm: LLMResult) -> str:
         lines.append(f"- fail: **{facts.health_fail_count}** 条；warn: **{facts.health_warn_count}** 条")
         lines.append("- 详见 `data/silver/health_log.parquet`")
         lines.append("")
+
+    if etf := _etf_observation(facts.etf_snapshot):
+        lines.extend(["## A 股宽基 ETF 观察", "", *etf, ""])
 
     if llm.error:
         lines.append("---")
