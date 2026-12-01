@@ -126,6 +126,14 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+      - name: Restore last confirmed financing observations
+        uses: actions/cache@v5
+        continue-on-error: true
+        with:
+          path: data/bronze/macro/market_observations/financing.csv
+          key: cn-financing-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: cn-financing-v1-
+
       - name: Collect long-term market observations
         continue-on-error: true
         env:

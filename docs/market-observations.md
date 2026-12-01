@@ -17,4 +17,6 @@
 
 Daily 会在转换前采集融资数据和 BLS 序列。指数估值沿用现有 AkShare 采集。日常融资采集回看最近七个上交所融资报告日期，比例取最新可匹配日期。成功发布的观测随现有 warehouse 逐日积累。
 
+当 Actions 的网络无法访问交易所时，采用上一次确认的融资记录，保留原观测日。首次缓存可从 2026 年 11 月 30 日本地对照沪深披露生成的快照恢复。 [融资参考快照](../data/reference/cn_financing.csv)
+
 目前已有趋势、首发和前值修订。发布前共识、指数盈利预期修正仍需有使用权限的历史数据和可得时间。未来用同一发布时点的预期和首发值计算预期差，价格反应按实际发布时间对齐。 [ALFRED 非农就业](https://alfred.stlouisfed.org/series?seid=PAYEMS) · [ALFRED CPI](https://alfred.stlouisfed.org/series?seid=CPIAUCSL)

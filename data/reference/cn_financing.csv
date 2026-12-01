@@ -1,0 +1,11 @@
+date,indicator,value,source_symbol
+2026-11-20,cn_financing_balance,21437.91038403,SSE+SZSE/CNY 100m
+2026-11-23,cn_financing_balance,21348.07062961,SSE+SZSE/CNY 100m
+2026-11-24,cn_financing_balance,21350.26603899,SSE+SZSE/CNY 100m
+2026-11-25,cn_financing_balance,21142.84697095,SSE+SZSE/CNY 100m
+2026-11-26,cn_financing_balance,20985.91420322,SSE+SZSE/CNY 100m
+2026-11-27,cn_financing_balance,21071.11770027,SSE+SZSE/CNY 100m
+2026-11-30,cn_financing_balance,21640.943712189997,SSE+SZSE/CNY 100m
+2026-11-27,cn_financing_change_5d,-366.79268376000255,SSE+SZSE/CNY 100m
+2026-11-30,cn_financing_change_5d,292.8730825799976,SSE+SZSE/CNY 100m
+2026-11-30,cn_financing_to_float_pct,2.4201349976295674,SSE+SZSE/percent

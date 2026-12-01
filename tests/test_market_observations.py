@@ -1,8 +1,10 @@
-from datetime import date
+from datetime import date, datetime
 
+import pandas as pd
 import pytest
 
 from finsynapse.providers import market_observations as observations
+from finsynapse.transform.health_check import check
 
 
 def test_financing_matches_exchange_dates_and_converts_units(monkeypatch):
@@ -69,3 +71,26 @@ def test_release_uses_earliest_vintage_and_compares_prior_to_previous_vintage(mo
         "us_payroll_first_print": 165,
         "us_payroll_prior_revision": 31,
     }
+
+
+def test_financing_falls_back_without_advancing_observation_dates(tmp_data_dir, monkeypatch):
+    class CloseClock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return cls(2026, 12, 1, 22, tzinfo=tz)
+
+    monkeypatch.setattr(observations, "datetime", CloseClock)
+    monkeypatch.setattr(observations.MarketObservationsProvider, "fetch", lambda *_: pd.DataFrame())
+    _, path = observations.run()
+    data = pd.read_parquet(path)
+    ratio = data[data["indicator"] == "cn_financing_to_float_pct"].iloc[-1]
+    assert ratio["date"] == date(2026, 11, 30)
+    assert ratio["value"] == pytest.approx(2.420135)
+    assert (tmp_data_dir / "bronze/macro/market_observations/financing.csv").is_file()
+
+
+def test_zero_revision_is_valid():
+    data = pd.DataFrame([{"date": date(2026, 11, 10), "indicator": "us_cpi_prior_revision", "value": 0.0}])
+    accepted, issues = check(data)
+    assert len(accepted) == 1
+    assert not any(issue.rule == "zero" for issue in issues)
