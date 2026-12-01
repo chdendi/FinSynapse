@@ -51,10 +51,58 @@ jobs:
           # Treasury rates/FiscalData, and HKMA need no auth. The DeepSeek key
           # is passed only to the brief-generation step below.
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          EQUIBLES_API_KEY: ${{ secrets.EQUIBLES_API_KEY }}
+          EQUIBLES_TICKERS: ${{ vars.EQUIBLES_TICKERS }}
         run: uv run finsynapse ingest all --lookback-days 5500
+
+      - name: Rotate extended Equibles coverage
+        if: github.event.schedule == '0 22 * * *' || github.event_name == 'workflow_dispatch'
+        env:
+          EQUIBLES_API_KEY: ${{ secrets.EQUIBLES_API_KEY }}
+          EQUIBLES_TICKERS: ${{ vars.EQUIBLES_TICKERS }}
+        run: uv run finsynapse ingest equibles rotate --budget 10
+
+      - name: Clean Equibles US economy observations
+        shell: bash
+        run: |
+          if compgen -G 'data/bronze/equibles/????-??-??.json' >/dev/null; then
+            uv run finsynapse transform us-economy --equibles
+          fi
+
+      - name: Encrypt Equibles research snapshots
+        id: equibles-archive
+        shell: bash
+        env:
+          EQUIBLES_ARTIFACT_PASSPHRASE: ${{ secrets.EQUIBLES_ARTIFACT_PASSPHRASE }}
+        run: |
+          if [[ -z "$EQUIBLES_ARTIFACT_PASSPHRASE" ]] || [[ ! -d data/bronze/equibles ]]; then
+            exit 0
+          fi
+          paths=(-C "$PWD/data/bronze" equibles)
+          if [[ -d data/equibles_private ]]; then
+            paths+=(-C "$PWD/data" equibles_private)
+          fi
+          tar -czf - "${paths[@]}" | gpg --batch --pinentry-mode loopback --no-symkey-cache \
+            --cipher-algo AES256 --passphrase-fd 3 --symmetric \
+            --output "$RUNNER_TEMP/equibles.tar.gz.gpg" 3<<<"$EQUIBLES_ARTIFACT_PASSPHRASE"
+          echo 'ready=true' >> "$GITHUB_OUTPUT"
+
+      - name: Upload encrypted Equibles research snapshots
+        if: steps.equibles-archive.outputs.ready == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: equibles-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/equibles.tar.gz.gpg
+          if-no-files-found: error
+          retention-days: 30
 
       - name: Transform bronze -> silver (incl. temperature, divergence, health)
         run: uv run finsynapse transform run --layer all
+
+      - name: Build public US economy data from FRED
+        run: |
+          uv run finsynapse ingest us-economy
+          uv run finsynapse transform us-economy
 
       - name: Append silver data to persistent warehouse
         # The warehouse DuckDB file persists in the `warehouse-data` orphan
