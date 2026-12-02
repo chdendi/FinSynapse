@@ -30,11 +30,10 @@ def collect_bronze(bronze_dir: Path | None = None) -> pd.DataFrame:
 
     combined = pd.concat(frames, ignore_index=True)
     combined["date"] = pd.to_datetime(combined["date"]).dt.date
-    # Same (date, indicator) may appear from multiple bronze fetches; keep
-    # the latest non-null. For ties we keep the row from the lexically last
-    # source — deterministic, easy to override later if a priority is needed.
+    # Prefer official CSI closes over the overlapping Yahoo proxy.
     combined = (
-        combined.sort_values(["date", "indicator", "source"])
+        combined.assign(_official_csi=combined["source"].eq("csindex") & combined["indicator"].eq("csi300"))
+        .sort_values(["date", "indicator", "_official_csi", "source"], kind="stable")
         .drop_duplicates(subset=["date", "indicator"], keep="last")
         .reset_index(drop=True)
     )
@@ -83,7 +82,12 @@ def derive_indicators(macro_long: pd.DataFrame) -> pd.DataFrame:
     derived: list[pd.DataFrame] = []
 
     if {"us_pe_ttm", "us10y_real_yield"}.issubset(wide_ffill.columns):
-        pe_safe = wide_ffill["us_pe_ttm"].where(wide_ffill["us_pe_ttm"] > 0)
+        # Monthly source dates can fall on weekends. Carry their values into
+        # the next business day while keeping the existing business-day limit.
+        pe = wide["us_pe_ttm"].dropna()
+        pe.index = pe.index.map(pd.offsets.BDay().rollforward)
+        pe = pe[~pe.index.duplicated(keep="last")].reindex(bday_idx).ffill(limit=DERIVE_FFILL_LIMIT_BDAYS)
+        pe_safe = pe.where(pe > 0)
         ey = 100.0 / pe_safe
         erp = (ey - wide_ffill["us10y_real_yield"]).dropna()
         if not erp.empty:

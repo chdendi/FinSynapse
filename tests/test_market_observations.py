@@ -1,4 +1,4 @@
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 
 import pandas as pd
 import pytest
@@ -48,6 +48,12 @@ def test_bls_changes_skip_missing_reference_month(monkeypatch):
 
 
 def test_release_uses_earliest_vintage_and_compares_prior_to_previous_vintage(monkeypatch):
+    class ReleaseClock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return cls(2026, 12, 2, 3, tzinfo=UTC).astimezone(tz)
+
+    monkeypatch.setattr(observations, "datetime", ReleaseClock)
     snapshots = {
         "2026-11-07": [1000, 1060, 1200],
         "2026-11-06": [1000, 1060, 1225],
@@ -56,6 +62,7 @@ def test_release_uses_earliest_vintage_and_compares_prior_to_previous_vintage(mo
 
     def response(_, url, params):
         if url.endswith("/vintagedates"):
+            assert params["realtime_end"] == "2026-12-01"
             return {"vintage_dates": list(snapshots) if params["series_id"] == "PAYEMS" else []}
         values = snapshots[params["realtime_start"]]
         return {
@@ -65,7 +72,7 @@ def test_release_uses_earliest_vintage_and_compares_prior_to_previous_vintage(mo
         }
 
     monkeypatch.setattr(observations, "_json", response)
-    rows = observations._released(None, date(2026, 12, 1), "test")
+    rows = observations._released(None, date(2026, 12, 2), "test")
     assert {row["date"] for row in rows} == {date(2026, 11, 6)}
     assert {row["indicator"]: row["value"] for row in rows} == {
         "us_payroll_first_print": 165,

@@ -11,6 +11,7 @@ from finsynapse.providers.akshare_cn import run as run_akshare_cn
 from finsynapse.providers.akshare_flow import run as run_akshare_flow
 from finsynapse.providers.akshare_hk import run as run_akshare_hk
 from finsynapse.providers.base import FetchRange
+from finsynapse.providers.csindex import run as run_csindex
 from finsynapse.providers.equibles import DAILY_LOOKBACK_DAYS as EQUIBLES_LOOKBACK_DAYS
 from finsynapse.providers.equibles import run as run_equibles
 from finsynapse.providers.fred import run as run_fred
@@ -43,6 +44,7 @@ ingest_app.add_typer(equibles_app, name="equibles")
 
 SOURCES = {
     "yfinance_macro": run_yfinance_macro,
+    "csindex": run_csindex,
     "yfinance_hk": run_yfinance_hk,
     "multpl": run_multpl,
     "yale_shiller": run_yale_shiller,

@@ -30,6 +30,15 @@ sources:
       csi300: { usage: forward_return_index, market: cn, description: CSI 300 index close }
       gold_futures: { usage: context, market: global, description: COMEX gold futures }
 
+  csindex:
+    tier: official_public
+    access: keyless_free
+    provider: src/finsynapse/providers/csindex.py
+    status: active
+    notes: Official unadjusted price-index closes for CSI 300; used for the investment-index cases.
+    indicators:
+      csi300: { usage: forward_return_index, market: cn, description: CSI 300 price index close }
+
   yfinance_hk:
     tier: public_vendor
     access: keyless_free
@@ -53,7 +62,7 @@ sources:
     access: keyless_free
     provider: src/finsynapse/providers/multpl.py
     status: active
-    notes: Long US valuation history. Tables are collected independently. Yale Shiller CAPE is used when the Multpl CAPE series is unavailable.
+    notes: Long US valuation history. Tables are collected independently. Rolling PE uses archived Multpl observations for missing dates; Yale Shiller CAPE is used when the Multpl CAPE series is unavailable.
     indicators:
       us_cape: { usage: weighted, market: us, description: Shiller CAPE }
       us_pe_ttm: { usage: weighted, market: us, description: S&P 500 TTM PE }

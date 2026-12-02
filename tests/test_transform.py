@@ -513,6 +513,21 @@ def test_derive_indicators_computes_us_erp_with_monthly_pe_ffill():
     assert (out[out["indicator"] == "us_erp"]["source"] == "derived").all()
 
 
+def test_weekend_pe_applies_on_the_next_business_day():
+    macro = pd.DataFrame(
+        [
+            (date(2026, 10, 30), "us_pe_ttm", 20.0),
+            (date(2026, 10, 30), "us10y_real_yield", 2.0),
+            (date(2026, 11, 1), "us_pe_ttm", 25.0),
+            (date(2026, 11, 2), "us10y_real_yield", 2.0),
+        ],
+        columns=["date", "indicator", "value"],
+    ).assign(source="test")
+    out = derive_indicators(macro)
+    erp = out.loc[out["indicator"].eq("us_erp")].set_index("date")["value"]
+    assert erp.to_dict() == {date(2026, 10, 30): 3.0, date(2026, 11, 2): 2.0}
+
+
 def test_derive_indicators_guards_against_non_positive_pe():
     """If multpl returns PE=0 (parse error) or PE<0 (historical 2009Q1
     negative-EPS scenario), ERP must NOT produce inf or sign-flipped values
