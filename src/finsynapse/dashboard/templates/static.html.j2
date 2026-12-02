@@ -94,95 +94,28 @@
   @media (prefers-reduced-transparency: reduce) {
     .glass, .glass-strong { backdrop-filter: none; -webkit-backdrop-filter: none; background: #fff; }
   }
+{% include 'market_desk.css.j2' %}
 </style>
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
 {% include '_clarity.html.j2' %}
 </head>
 <body class="min-h-screen pb-20 text-ink">
 
-<!-- Top nav -->
-<nav class="sticky top-0 z-40 glass-strong border-b border-white/40">
-  <div class="max-w-[1280px] mx-auto px-3 sm:px-6 h-16 flex items-center justify-between">
-    <div class="flex items-center gap-3">
-      <span class="text-xl">🌡️</span>
-      <span class="text-lg font-extrabold tracking-tight">FinSynapse</span>
-      <span class="hidden sm:inline-block text-xs uppercase tracking-widest text-ink-muted ml-2">{{ tx.page_title.split('—')[1] if '—' in tx.page_title else tx.page_title }}</span>
-    </div>
-    <div class="flex items-center gap-0 sm:gap-2">
-      <a href="{{ us_economy_href }}" class="px-1.5 sm:px-3 py-1.5 rounded-full text-sm font-medium text-ink-soft hover:bg-white/60 transition-colors">{{ us_economy_title }}</a>
-      <a href="{{ archive_href }}" class="px-1.5 sm:px-3 py-1.5 rounded-full text-sm font-medium text-ink-soft hover:bg-white/60 transition-colors"><span class="hidden sm:inline">📚 </span>{{ tx.nav_brief_archive.replace('📚 ', '') }}</a>
-      <a href="{{ alt_lang_href }}" title="{{ tx.lang_toggle_hint }}" class="px-3 py-1.5 rounded-full text-sm font-semibold bg-white/60 hover:bg-white border border-white/60 transition-colors">{{ tx.lang_toggle_label }}</a>
-    </div>
-  </div>
-</nav>
+<main id="main">
+  {% include "market_desk.html.j2" %}
 
-<main class="max-w-[1280px] mx-auto px-6 mt-10 space-y-10">
-
-  <!-- Page hero -->
-  <header class="flex flex-col md:flex-row md:items-end justify-between gap-4">
-    <div>
-      <h1 class="text-4xl md:text-5xl font-bold tracking-tight">{{ tx.page_title }}</h1>
-      <p class="mt-2 text-ink-soft text-base">
-        {{ tx.page_generated_at }} <span class="font-semibold text-ink">{{ generated_at.bjt }}</span>
-        · {{ tx.data_meta_suffix }} <code class="font-mono text-xs px-1.5 py-0.5 rounded bg-white/60 border border-white/60">config/weights.yaml</code>
-      </p>
-      <div class="mt-3 flex flex-wrap gap-2 text-xs text-ink-soft">
-        {% for item in market_asof_status %}
-        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/50 border border-white/60">
-          <span class="font-semibold text-ink">{{ item.label }}</span>
-          <span class="material-symbols-outlined text-sm opacity-60">calendar_today</span>
-          <span>{{ tx.data_as_of }} {{ item.asof or '—' }}</span>
-          {% if item.latest_complete_date and item.latest_complete_date != item.asof %}
-          <span class="text-ink-muted">· {{ tx.market_complete_through }} {{ item.latest_complete_date }}</span>
-          {% endif %}
-        </span>
-        {% endfor %}
-      </div>
-    </div>
-    <a href="{{ glossary_href }}"
-       title="{{ tx.glossary_body | striptags }}"
-       class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full glass text-sm font-medium hover:bg-white/70 transition">
-      <span class="material-symbols-outlined text-base">help</span>
-      {{ tx.glossary_what_is_temp }}
-      <span class="material-symbols-outlined text-sm opacity-70">arrow_outward</span>
-    </a>
+  <div id="market-evidence" class="max-w-[1280px] mx-auto px-4 sm:px-6 mt-8 space-y-10">
+  <header class="border-b border-black/10 pb-4">
+    <h2 class="text-2xl font-bold">{{ tx.desk_details }}</h2>
+    <p class="mt-1 text-xs text-ink-soft">
+      {{ tx.page_generated_at }} {{ generated_at.bjt }} · <a href="{{ glossary_href }}" class="underline">{{ tx.desk_scale }}</a>
+    </p>
   </header>
 
-  {# ============================================================
-     Section: Today's takeaways  (suggestion C)
-     Three deterministic bullets answering "what should I notice today?"
-     ============================================================ #}
-  {% if key_takeaways %}
-  <section>
-    <div class="flex items-center justify-between mb-4">
-      <div>
-        <h2 class="text-xl font-bold flex items-center gap-2">
-          <span class="material-symbols-outlined accent-coral">bolt</span>
-          {{ tx.section_takeaways }}
-        </h2>
-        <p class="text-sm text-ink-muted mt-1">{{ tx.takeaways_subtitle }}</p>
-      </div>
-    </div>
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-      {% for t in key_takeaways %}
-      <div class="glass rounded-2xl p-5 flex gap-3 ring-accent-{{ t.accent }}">
-        <div class="shrink-0 w-10 h-10 rounded-full bg-accent-{{ t.accent }}/15 flex items-center justify-center accent-{{ t.accent }}">
-          <span class="material-symbols-outlined">{{ t.icon }}</span>
-        </div>
-        <div class="min-w-0">
-          <div class="font-semibold text-base leading-snug">{{ t.headline }}</div>
-          <div class="text-sm text-ink-soft mt-1 leading-relaxed">{{ t.detail | safe }}</div>
-        </div>
-      </div>
-      {% endfor %}
-    </div>
-  </section>
-  {% endif %}
-
-  {# Today's full narrative (collapsed by default to honour suggestion C) #}
+  {# Keep the full narrative available under the market desk. #}
   {% if narrative_html %}
   <section>
-    <details class="glass rounded-2xl" open>
+    <details class="glass rounded-2xl">
       <summary class="px-6 py-4 flex items-center justify-between">
         <div class="flex items-center gap-2 font-semibold">
           <span class="material-symbols-outlined accent-navy">menu_book</span>
@@ -191,7 +124,7 @@
         </div>
         <span class="text-xs text-ink-muted uppercase tracking-wider">{{ narrative_asof }}</span>
       </summary>
-      <div class="px-6 pb-6 pt-0 prose prose-sm max-w-none text-ink-soft leading-relaxed [&_strong]:text-ink [&_code]:bg-white/60 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded">
+      <div lang="zh" class="px-6 pb-6 pt-0 prose prose-sm max-w-none text-ink-soft leading-relaxed [&_strong]:text-ink [&_code]:bg-white/60 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded">
         {{ narrative_html }}
       </div>
     </details>
@@ -199,7 +132,7 @@
   {% endif %}
 
   {# ============================================================
-     Section: Market temperatures (CSS gauges, no Plotly)
+     Section: Detailed market temperatures
      Each card uses an accent colour from MARKET_META.
      ============================================================ #}
   <section>
@@ -210,13 +143,13 @@
     <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
       {% for c in market_cards %}
         {% if c.missing %}
-        <div class="glass rounded-2xl p-6 flex flex-col items-center justify-center min-h-[280px] text-ink-muted">
+        <div id="market-{{ c.market }}" class="glass rounded-2xl p-6 flex flex-col items-center justify-center min-h-[280px] text-ink-muted">
           <span class="material-symbols-outlined text-3xl mb-2">cloud_off</span>
           <div class="font-semibold text-ink">{{ c.meta.label }}</div>
           <div class="text-sm mt-1">{{ tx.no_data_card }}</div>
         </div>
         {% else %}
-        <div class="glass rounded-2xl p-6 relative overflow-hidden flex flex-col gap-5">
+        <div id="market-{{ c.market }}" class="glass rounded-2xl p-6 relative overflow-hidden flex flex-col gap-5 min-w-0">
           <!-- top accent stripe -->
           <div class="absolute top-0 left-0 right-0 h-1 gradient-{{ c.accent }}"></div>
 
@@ -243,7 +176,11 @@
           {% endif %}
 
           <!-- Gauge (Plotly indicator — drawn after page load) -->
+          {% if c.overall is not none %}
           <div id="gauge_{{ c.market }}" class="-mx-2"></div>
+          {% else %}
+          <p class="text-sm text-ink-soft">{{ tx.desk_unavailable }}</p>
+          {% endif %}
 
           {% if c.history %}
           <!-- Historical percentile widget (links to glossary explainer) -->
@@ -344,19 +281,8 @@
   </section>
   {% endif %}
 
-  {# ============================================================
-     Section: 2-up — cross-market radar + long-term trend
-     Plotly figures (transparent paper bg) sit in glass cards.
-     ============================================================ #}
-  <section class="grid grid-cols-1 md:grid-cols-2 gap-5">
-    <div class="glass rounded-2xl p-6">
-      <h3 class="font-bold flex items-center gap-2">
-        <span class="material-symbols-outlined accent-navy">radar</span>
-        {{ tx.section_cross_market }}
-      </h3>
-      <div id="cross_market_radar" class="mt-2"></div>
-    </div>
-    <div class="glass rounded-2xl p-6 relative overflow-hidden">
+  <section id="temperature-history">
+    <div class="glass rounded-2xl p-6 relative overflow-hidden min-w-0">
       <div class="flex items-center justify-between gap-3 flex-wrap">
         <h3 class="font-bold flex items-center gap-2">
           <span class="material-symbols-outlined accent-coral">trending_up</span>
@@ -393,7 +319,7 @@
     {% if divergence_cards %}
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         {% for d in divergence_cards %}
-        <div class="glass rounded-2xl p-5 flex gap-4 ring-accent-{{ d.accent }}">
+        <div id="signal-{{ d.pair_code }}-{{ d.date }}" class="glass rounded-2xl p-5 flex gap-4 ring-accent-{{ d.accent }}">
           <div class="shrink-0 flex flex-col items-center gap-2 pt-1">
             <span class="text-xs uppercase tracking-wider text-ink-muted">{{ tx.div_card_strength }}</span>
             <div class="stars accent-{{ d.accent }}">
@@ -484,6 +410,7 @@
   </section>
   {% endif %}
 
+  </div>
 </main>
 
 {% include 'footer.html.j2' %}
@@ -493,7 +420,6 @@
   {% for market, fig_json in gauges.items() %}
   Plotly.newPlot('gauge_{{ market }}', {{ fig_json | safe }}.data, {{ fig_json | safe }}.layout, PLOT_CFG);
   {% endfor %}
-  Plotly.newPlot('cross_market_radar', {{ cross_market_json | safe }}.data, {{ cross_market_json | safe }}.layout, PLOT_CFG);
   // Long-history time-series: one figure per market, swap in place on tab click
   // so we never re-fetch and Plotly handles the transition (Plotly.react diffs
   // traces vs newPlot which tears down the DOM).

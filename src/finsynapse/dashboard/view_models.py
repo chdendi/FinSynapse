@@ -2,10 +2,9 @@ from __future__ import annotations
 
 import pandas as pd
 
-from finsynapse.dashboard.data import MARKETS, DashboardData
+from finsynapse.dashboard.data import MARKETS
 from finsynapse.dashboard.i18n import (
     divergence_plain,
-    indicator_plain_name,
     pair_plain_name,
     t,
     translate_div,
@@ -184,77 +183,12 @@ def _build_divergence_cards(div_df: pd.DataFrame, lang: str, limit: int = 6) -> 
     return cards
 
 
-def _build_key_takeaways(data: DashboardData, latest: dict, div_cards: list[dict], lang: str) -> list[dict]:
-    """Produce up to 3 deterministic structured takeaways."""
-    out: list[dict] = []
-
-    rated = [
-        (m, row.get("overall"), row.get("overall_change_1w"))
-        for m, row in latest.items()
-        if row.get("overall") is not None and not pd.isna(row.get("overall"))
+def _recent_hk_divergence(divergence: pd.DataFrame, cutoff: pd.Timestamp, asof: pd.Timestamp, lang: str) -> dict | None:
+    """Find a recent signal even when a stronger one from the 90-day window exists."""
+    if divergence.empty:
+        return None
+    recent = divergence.loc[
+        divergence["pair_name"].eq("hsi_southbound") & pd.to_datetime(divergence["date"]).between(cutoff, asof)
     ]
-    if rated:
-        # Pick whichever is further from neutral (50).
-        m, v, chg = max(rated, key=lambda x: abs(x[1] - 50))
-        zone_key, accent = _zone_token(v)
-        meta = MARKET_META[m]
-        market_name = meta["name_zh"] if lang == "zh" else meta["name_en"]
-        if lang == "zh":
-            chg_phrase = ""
-            if chg is not None and not pd.isna(chg) and abs(chg) >= 0.5:
-                direction = "升" if chg > 0 else "降"
-                chg_phrase = f"，本周{direction} {abs(chg):.1f}°"
-            detail = f"温度 {v:.0f}°，处于{t(zone_key, lang)}区间{chg_phrase}。"
-        else:
-            chg_phrase = ""
-            if chg is not None and not pd.isna(chg) and abs(chg) >= 0.5:
-                direction = "up" if chg > 0 else "down"
-                chg_phrase = f", {direction} {abs(chg):.1f}° this week"
-            detail = f"Temperature {v:.0f}°, in the {t(zone_key, lang)} zone{chg_phrase}."
-        out.append(
-            {
-                "icon": "thermostat",
-                "accent": accent,
-                "headline": (
-                    f"{meta['label']} {market_name} 最值得关注"
-                    if lang == "zh"
-                    else f"{meta['label']} {market_name} is the standout"
-                ),
-                "detail": detail,
-            }
-        )
-
-    if div_cards:
-        top = div_cards[0]
-        out.append(
-            {
-                "icon": "call_split",
-                "accent": top["accent"],
-                "headline": top["pair_plain"],
-                "detail": top["plain_explanation"] or top["headline"],
-            }
-        )
-
-    if not data.percentile.empty:
-        pct = data.percentile.copy()
-        pct["date"] = pd.to_datetime(pct["date"])
-        latest_dt = pct["date"].max()
-        snap = pct[pct["date"] == latest_dt].dropna(subset=["pct_10y"])
-        extreme = snap[(snap["pct_10y"] >= 90) | (snap["pct_10y"] <= 10)]
-        if not extreme.empty:
-            extreme = extreme.assign(_dist=lambda d: (d["pct_10y"] - 50).abs())
-            top = extreme.sort_values("_dist", ascending=False).iloc[0]
-            ind = top["indicator"]
-            plain = indicator_plain_name(ind, lang)
-            pct_val = float(top["pct_10y"])
-            is_high = pct_val >= 90
-            accent = "coral" if is_high else "navy"
-            if lang == "zh":
-                headline = f"{plain} 处于 10 年 {pct_val:.0f}% 分位"
-                detail = f"当前值 {top['value']:.4g}，{'已到极端高位' if is_high else '已到极端低位'} — `{ind}`。"
-            else:
-                headline = f"{plain} sits at {pct_val:.0f}-pct (10y)"
-                detail = f"Current value {top['value']:.4g}, {'extreme high' if is_high else 'extreme low'} — `{ind}`."
-            out.append({"icon": "monitoring", "accent": accent, "headline": headline, "detail": detail})
-
-    return out[:3]
+    cards = _build_divergence_cards(recent, lang, limit=1)
+    return cards[0] if cards else None
