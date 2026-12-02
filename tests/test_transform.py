@@ -46,6 +46,21 @@ def test_collect_bronze_dedups_overlapping_dates(tmp_data_dir):
     assert out["value"].iloc[0] in (15.0, 15.5)
 
 
+@pytest.mark.parametrize("existing_hsi_close", [False, True])
+def test_collect_bronze_fills_verified_hsi_gap_only_when_missing(tmp_data_dir, existing_hsi_close):
+    bronze = tmp_data_dir / "bronze" / "macro" / "yfinance_macro"
+    bronze.mkdir(parents=True)
+    days = [date(2012, 3, 16), date(2012, 3, 20)]
+    missing_day = date(2012, 3, 19)
+    if existing_hsi_close:
+        days.append(missing_day)
+    pd.DataFrame({"date": days, "indicator": "hsi", "value": 21200.0}).to_parquet(bronze / "2026-12-02.parquet")
+
+    recovered = collect_bronze().set_index("date").loc[missing_day]
+    assert recovered["source"] == ("yfinance_macro" if existing_hsi_close else "tencent_hsi")
+    assert recovered["value"] == (21200.0 if existing_hsi_close else 21115.29)
+
+
 def test_health_check_flags_out_of_bounds_and_zero():
     macro = _build_macro({"vix": [20.0, 25.0, 0.0, 500.0, 22.0]})
     clean, issues = check(macro)

@@ -48,6 +48,15 @@ sources:
     indicators:
       hk_ewh_yield_ttm: { usage: weighted, market: hk, description: EWH trailing-12-month dividend yield }
 
+  tencent_hsi:
+    tier: public_vendor
+    access: keyless_free
+    provider: src/finsynapse/transform/normalize.py
+    status: active
+    notes: Archived Tencent Hang Seng close for the verified 2012-03-19 Yahoo gap.
+    indicators:
+      hsi: { usage: forward_return_index, market: hk, description: Hang Seng Index close }
+
   etftrack:
     tier: public_vendor
     access: keyless_free

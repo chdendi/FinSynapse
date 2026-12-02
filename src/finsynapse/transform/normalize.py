@@ -7,6 +7,7 @@ import pandas as pd
 from finsynapse import config as _cfg
 
 CANONICAL_COLUMNS = ["date", "indicator", "value", "source"]
+INDEX_CLOSE_GAPS = Path("data/reference/index_close_gaps.csv")
 
 
 def collect_bronze(bronze_dir: Path | None = None) -> pd.DataFrame:
@@ -37,6 +38,17 @@ def collect_bronze(bronze_dir: Path | None = None) -> pd.DataFrame:
         .drop_duplicates(subset=["date", "indicator"], keep="last")
         .reset_index(drop=True)
     )
+    if INDEX_CLOSE_GAPS.is_file():
+        gaps = pd.read_csv(INDEX_CLOSE_GAPS, parse_dates=["date"])
+        gaps["date"] = gaps["date"].dt.date
+        # Use verified closes only for missing sessions within the observed series.
+        coverage = combined.groupby("indicator")["date"].agg(first="min", last="max")
+        gaps = gaps.join(coverage, on="indicator")
+        gaps = gaps.loc[gaps["date"].between(gaps["first"], gaps["last"]), CANONICAL_COLUMNS]
+        keys = ["date", "indicator"]
+        gaps = gaps.loc[~gaps.set_index(keys).index.isin(combined.set_index(keys).index)]
+        if not gaps.empty:
+            combined = pd.concat([combined, gaps], ignore_index=True)
     if not (combined["indicator"].eq("us_cape") & combined["value"].notna()).any():
         fallback = combined[combined["indicator"].eq("us_cape_shiller") & combined["value"].notna()]
         if not fallback.empty:
