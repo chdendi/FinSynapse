@@ -232,6 +232,33 @@ def test_risk_bucket_boundaries():
     assert view_models._risk_bucket(0.5) == ("risk_high", 4, "coral")
 
 
+def test_t1_uses_exchange_holidays_and_excludes_unclosed_us_session():
+    from finsynapse.dashboard.market_desk import closing_sessions
+
+    assert closing_sessions("2026-10-05T02:00:00Z") == {
+        "cn": "2026-09-30",
+        "hk": "2026-10-02",
+        "us": "2026-10-02",
+    }
+    assert closing_sessions("2026-10-02T16:30:00Z")["us"] == "2026-10-01"
+
+
+def test_t1_outside_calendar_requires_verified_close(monkeypatch):
+    from finsynapse.dashboard import market_desk
+
+    get_calendar = market_desk.exchange_calendars.get_calendar
+
+    def calendar(exchange, **kwargs):
+        if exchange == "XSHG":
+            raise ValueError("Holiday file ends in 2026")
+        return get_calendar(exchange, **kwargs)
+
+    monkeypatch.setattr(market_desk.exchange_calendars, "get_calendar", calendar)
+    generated = "2027-01-12T02:00:00Z"
+    assert market_desk.closing_sessions(generated, pd.Series(["2027-01-08"]))["cn"] is None
+    assert market_desk.closing_sessions(generated, pd.Series(["2027-01-11"]))["cn"] == "2027-01-11"
+
+
 def test_render_static_writes_api_manifest(tmp_path: Path, monkeypatch):
     """Smoke test: the public render() path writes API files through render()."""
     from finsynapse.dashboard import render_static
@@ -261,36 +288,53 @@ def test_render_static_writes_api_manifest(tmp_path: Path, monkeypatch):
 
     monkeypatch.setattr(render_static, "list_briefs", lambda: [])
     monkeypatch.setattr(render_static, "WeightsConfig", FakeWeightsConfig)
+    monkeypatch.setattr(
+        render_static,
+        "_build_generated_at",
+        lambda: {"utc": "2026-05-01T00:30:00Z", "bjt": "2026-05-01 08:30 BJT"},
+    )
 
     data = _sample_dashboard_data(tmp_path)
     data.temperature.loc[data.temperature["market"] == "cn", "date"] = "2026-04-01"
-    for day, strength in (("2026-04-10", 2.0), ("2026-04-29", 1.0)):
+    us_today = data.temperature.loc[data.temperature["market"] == "us"].iloc[0].copy()
+    us_today["date"] = "2026-05-01"
+    us_today["valuation"] = 99.0
+    data.temperature = pd.concat([data.temperature, us_today.to_frame().T], ignore_index=True)
+    for day, strength in (("2026-04-10", 2.0), ("2026-04-29", 1.0), ("2026-05-01", 3.0)):
         data.divergence.loc[len(data.divergence)] = [day, "hsi_southbound", True, strength, "", 0.02, -0.1]
     monkeypatch.setattr(
         render_static.etftrack,
         "load",
-        lambda _: {"quotes": {"date": "2026-04-30", "rows": {"510300": {"change_pct": -0.1}}}},
+        lambda _: {
+            "quotes": {"date": "2026-05-01", "rows": {"510300": {"change_pct": 1.0}}},
+            "prior": {"quotes": {"date": "2026-04-30", "rows": {"510300": {"change_pct": -0.1}}}},
+        },
     )
     out_dir = tmp_path / "dist"
     render_static.render(out_dir, data=data)
 
     assert (out_dir / "index.html").exists()
     assert (out_dir / "en.html").exists()
-    for filename, headline, pending, missing in (
-        ("index.html", "美股一周升温 1.2°", "待更新", "暂无数据"),
-        ("en.html", "US stocks warm 1.2° over the week", "Awaiting update", "Unavailable"),
+    for filename, headline, pending in (
+        ("index.html", "T+1 盘面速览", "待更新"),
+        ("en.html", "T+1 market overview", "Awaiting update"),
     ):
         page = BeautifulSoup((out_dir / filename).read_text(), "html.parser")
         assert page.h1.get_text(strip=True) == headline
         assert pending in page.select_one('.desk-ledger [data-market="cn"]').get_text()
         assert "2026-04-01" in page.select_one('.desk-ledger [data-market="cn"]').get_text()
         assert "55.0°" not in page.select_one('.desk-ledger [data-market="cn"]').get_text()
-        assert missing in page.select_one('.desk-ledger [data-market="hk"]').get_text()
+        assert pending in page.select_one('.desk-ledger [data-market="hk"]').get_text()
+        assert "2026-04-30" in page.select_one('.desk-ledger [data-market="us"]').get_text()
+        assert "2026-05-01" not in page.select_one('.desk-ledger [data-market="us"]').get_text()
         assert "80.0°" in page.select_one('.desk-dimensions [data-market="us"]').get_text()
+        assert "99.0°" not in page.select_one('.desk-dimensions [data-market="us"]').get_text()
+        assert "2026-04-30" in page.select_one('.desk-note[href="#cn-etf"]').get_text()
+        assert not page.select_one("#cross_market_radar")
         assert len(page.select('.desk-dimensions [data-market="cn"] td')) == 3
         assert "1/6" in page.select_one('.desk-note[href="#cn-etf"]').get_text()
         assert page.select_one('.desk-note[href="#signal-hsi_southbound-2026-04-29"]')
-        assert page.select_one("#signal-hsi_southbound-2026-04-10")
+
         assert page.select_one("#market-cn #gauge_cn")
         assert all(page.find(id=a["href"][1:]) for a in page.select('.market-desk a[href^="#"]'))
     manifest = json.loads((out_dir / "api" / "manifest.json").read_text())

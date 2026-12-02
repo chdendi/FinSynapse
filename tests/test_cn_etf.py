@@ -22,7 +22,7 @@ def test_fetch_uses_live_close_and_keeps_disclosure_date(tmp_data_dir: Path, mon
 
     previous_close = "20261130"
     current_close = "20261201"
-    days = [date(2026, 11, 30) - timedelta(days=offset) for offset in range(28)]
+    days = [date(2026, 11, 30) - timedelta(days=offset) for offset in range(30)]
     history = [{"date": f"{day:%Y%m%d}", "amount_yi": 5.0} for day in days if day.weekday() < 5]
     history.append({"date": current_close, "amount_yi": 500.0})
 
@@ -70,6 +70,10 @@ def test_fetch_uses_live_close_and_keeps_disclosure_date(tmp_data_dir: Path, mon
     assert quotes["date"] == "2026-12-01"
     assert list(quotes["rows"]) == ["510300"]
     assert quotes["rows"]["510300"]["turnover_multiple"] == 2.0
+    t1 = cn_etf.snapshot_asof(data, "2026-11-30")
+    assert t1["quotes"]["date"] == "2026-11-30"
+    assert t1["quotes"]["rows"]["510300"]["turnover_multiple"] == 2.0
+    assert t1["flows"]["date"] == "2026-11-30"
 
     flows = data["flows"]
     assert flows["date"] == "2026-11-30"

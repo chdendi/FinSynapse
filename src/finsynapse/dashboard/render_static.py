@@ -79,10 +79,18 @@ def _render_one(
     generated_at: dict[str, str],
     etf_snapshot: dict,
     latest_brief: BriefMeta | None,
+    sessions: dict[str, str | None],
 ) -> str:
-    latest = data.latest_per_market()
+    edition = pd.Timestamp(generated_at["utc"]).tz_convert(BJT).date()
+    temperature = market_desk.temperature_for_sessions(data.temperature, sessions, pd.Timestamp(edition))
+    # Use the actual T+1 row when it exists. An older snapshot is only evidence
+    # of the last available date and cannot replace a reading for that session.
+    eligible = temperature.dropna(how="all", subset=["overall", "valuation", "sentiment", "liquidity"]).sort_values(
+        "date", kind="stable"
+    )
+    latest = {row["market"]: row for _, row in eligible.drop_duplicates("market", keep="last").iterrows()}
     history_market = next(iter(latest), MARKETS[0])
-    history_stats = _market_history_stats(data.temperature)
+    history_stats = _market_history_stats(temperature)
 
     data_quality = {market: row.get("data_quality", "ok") for market, row in latest.items()}
 
@@ -91,43 +99,48 @@ def _render_one(
     # is the initially-active tab.
     time_series_by_market: dict[str, str] = {}
     for market in MARKETS:
-        if (data.temperature["market"] == market).any():
-            time_series_by_market[market] = _fig_to_json(charts.time_series(data.temperature, market, lang))
+        if (temperature["market"] == market).any():
+            time_series_by_market[market] = _fig_to_json(charts.time_series(temperature, market, lang))
     if history_market not in time_series_by_market and time_series_by_market:
         history_market = next(iter(time_series_by_market))
     divergence_json = _fig_to_json(charts.divergence_recent(data.divergence, lang=lang))
-
-    cross_market_input = {
-        market: {
-            "valuation": row.get("valuation"),
-            "sentiment": row.get("sentiment"),
-            "liquidity": row.get("liquidity"),
-        }
-        for market, row in latest.items()
-    }
-    cross_market_json = _fig_to_json(charts.cross_market_radar(cross_market_input, lang))
 
     # Latest LLM-narrated brief, if any. Same brief.md is used for both lang
     # variants — the LLM-written paragraph is bilingual-friendly Chinese; we
     # don't auto-translate to keep the source of truth single (matches
     # README / config policy of avoiding translation drift).
     narrative_md, narrative_asof = load_latest_narrative()
-    narrative_html = Markup(_md.markdown(narrative_md, extensions=["extra"])) if narrative_md else ""
+    known_sessions = [session for session in sessions.values() if session]
+    narrative_html = (
+        Markup(_md.markdown(narrative_md, extensions=["extra"]))
+        if narrative_md and narrative_asof and known_sessions and narrative_asof <= min(known_sessions)
+        else ""
+    )
 
-    market_cards = _build_market_cards(latest, data_quality, lang, history_stats, data.latest_complete_date())
+    complete_dates = {market: None for market in MARKETS}
+    complete = eligible.dropna(subset=["valuation", "sentiment", "liquidity"])
+    for market, rows in complete.groupby("market"):
+        complete_dates[market] = pd.Timestamp(rows["date"].iloc[-1]).date().isoformat()
+    market_cards = _build_market_cards(latest, data_quality, lang, history_stats, complete_dates)
     gauges = {
         card["market"]: _fig_to_json(charts.gauge(card["market"], card["overall"], card["change_1w"], lang))
         for card in market_cards
         if card.get("overall") is not None
     }
     divergence_cards = _build_divergence_cards(data.divergence, lang)
-    asof = data.effective_asof().date()
-    hk_signal = _recent_hk_divergence(data.divergence, pd.Timestamp(asof) - market_desk.SUMMARY_WINDOW, lang)
+    hk_asof = sessions.get("hk")
+    hk_signal = (
+        _recent_hk_divergence(
+            data.divergence, pd.Timestamp(hk_asof) - market_desk.SIGNAL_LOOKBACK, pd.Timestamp(hk_asof), lang
+        )
+        if hk_asof
+        else None
+    )
     if hk_signal and not any(
         card["pair_code"] == hk_signal["pair_code"] and card["date"] == hk_signal["date"] for card in divergence_cards
     ):
         divergence_cards.insert(0, hk_signal)
-    desk = market_desk.build_view(market_cards, etf_snapshot, asof.isoformat(), lang, hk_signal)
+    desk = market_desk.build_view(market_cards, etf_snapshot, sessions, lang, hk_signal)
 
     health_summary, health_table = None, []
     if not data.health.empty:
@@ -151,8 +164,7 @@ def _render_one(
         repo_url=REPO_URL,
         clarity_project_id=_clarity_id(),
         page_type="dashboard",
-        asof=asof.isoformat(),
-        raw_asof=data.asof().date().isoformat(),
+        asof=edition.isoformat(),
         generated_at=generated_at,
         markets=MARKETS,
         gauges=gauges,
@@ -160,7 +172,6 @@ def _render_one(
         history_market=history_market,
         time_series_by_market=time_series_by_market,
         market_meta=MARKET_META,
-        cross_market_json=cross_market_json,
         divergence_json=divergence_json,
         narrative_html=narrative_html,
         narrative_asof=narrative_asof,
@@ -381,7 +392,13 @@ def render(out_dir: Path | str = "dist", data: DashboardData | None = None) -> l
     weights = WeightsConfig.load()
     asof_str = data.effective_asof().date().isoformat()
     generated_at = _build_generated_at()
-    etf_snapshot = etftrack.load(data.silver_dir)
+    cn_observations = (
+        data.macro.loc[data.macro["indicator"].eq("csi300") & data.macro["value"].notna(), "date"]
+        if not data.macro.empty
+        else None
+    )
+    sessions = market_desk.closing_sessions(generated_at["utc"], cn_observations)
+    etf_snapshot = etftrack.snapshot_asof(etftrack.load(data.silver_dir), sessions["cn"])
 
     written: list[Path] = []
     for lang in SUPPORTED:
@@ -409,6 +426,7 @@ def render(out_dir: Path | str = "dist", data: DashboardData | None = None) -> l
             generated_at,
             etf_snapshot,
             latest_brief,
+            sessions,
         )
         target.write_text(html, encoding="utf-8")
         written.append(target)

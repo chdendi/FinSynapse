@@ -156,6 +156,18 @@ def _flows(overview: dict, detail: dict) -> dict:
     return {"date": as_of, "rows": rows} if rows else {}
 
 
+def _valid_sections(snapshot: dict) -> dict:
+    return {
+        key: section
+        for key in ("quotes", "flows")
+        if isinstance(section := snapshot.get(key), dict)
+        and (as_of := _iso_date(section.get("date"))) is not None
+        and as_of == section["date"]
+        and isinstance(section.get("rows"), dict)
+        and section["rows"]
+    }
+
+
 def load(silver_dir: Path) -> dict:
     path = silver_dir / SNAPSHOT_FILENAME
     try:
@@ -167,14 +179,21 @@ def load(silver_dir: Path) -> dict:
         return {}
     if not isinstance(snapshot, dict):
         return {}
+    sections = _valid_sections(snapshot)
+    if isinstance(snapshot.get("prior"), dict) and (prior := _valid_sections(snapshot["prior"])):
+        sections["prior"] = prior
+    return sections
+
+
+def snapshot_asof(snapshot: dict, session: str | None) -> dict:
+    """Most recent quote and disclosure at or before the requested session."""
+    if session is None:
+        return {}
+    prior = snapshot.get("prior", {})
     return {
         key: section
         for key in ("quotes", "flows")
-        if isinstance(section := snapshot.get(key), dict)
-        and (as_of := _iso_date(section.get("date"))) is not None
-        and as_of == section["date"]
-        and isinstance(section.get("rows"), dict)
-        and section["rows"]
+        if (section := _latest(prior.get(key, {}), snapshot.get(key, {}), session))
     }
 
 
@@ -189,14 +208,15 @@ def _latest(previous: dict, incoming: dict, today: str) -> dict:
 
 
 def fetch() -> Path:
-    """Update independent quote/disclosure dates and retain the last valid section on outages."""
+    """Update independent quote/disclosure dates, keeping the prior session for T+1 readers."""
     now = datetime.now(SHANGHAI)
     today = now.date().isoformat()
     with create_session(
         total_retries=1, status_forcelist=(500, 502, 503, 504), respect_retry_after_header=False
     ) as session:
         archive = _get(session, "dashboard")
-        quotes = _quotes(archive, archive)
+        archived_quotes = _quotes(archive, archive)
+        quotes = archived_quotes
         after_close = now.weekday() < 5 and now.time() >= MARKET_CLOSE
         if not quotes or (after_close and (quotes["date"] != today or len(quotes["rows"]) < len(SAMPLE))):
             # The live endpoint can supply today's close before the evening archive.
@@ -213,10 +233,20 @@ def fetch() -> Path:
 
     silver_dir = config.settings.silver_dir
     previous = load(silver_dir)
-    snapshot = {}
+    snapshot, prior = {}, {}
     for key, section in (("quotes", quotes), ("flows", flows)):
-        if updated := _latest(previous.get(key, {}), section, today):
-            snapshot[key] = updated
+        cached = previous.get(key, {})
+        if not (updated := _latest(cached, section, today)):
+            continue
+        snapshot[key] = updated
+        older = previous.get("prior", {}).get(key, {})
+        for candidate in (cached, archived_quotes if key == "quotes" else {}):
+            if candidate and candidate["date"] < updated["date"]:
+                older = _latest(older, candidate, today)
+        if older and older["date"] < updated["date"]:
+            prior[key] = older
+    if prior:
+        snapshot["prior"] = prior
     if not snapshot:
         raise RuntimeError("No usable ETFTrack quotes or disclosures")
 

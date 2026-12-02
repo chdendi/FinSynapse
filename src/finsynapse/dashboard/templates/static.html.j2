@@ -281,18 +281,7 @@
   </section>
   {% endif %}
 
-  {# ============================================================
-     Section: 2-up — cross-market radar + long-term trend
-     Plotly figures (transparent paper bg) sit in glass cards.
-     ============================================================ #}
-  <section id="temperature-history" class="grid grid-cols-1 md:grid-cols-2 gap-5">
-    <div class="glass rounded-2xl p-6 min-w-0">
-      <h3 class="font-bold flex items-center gap-2">
-        <span class="material-symbols-outlined accent-navy">radar</span>
-        {{ tx.section_cross_market }}
-      </h3>
-      <div id="cross_market_radar" class="mt-2"></div>
-    </div>
+  <section id="temperature-history">
     <div class="glass rounded-2xl p-6 relative overflow-hidden min-w-0">
       <div class="flex items-center justify-between gap-3 flex-wrap">
         <h3 class="font-bold flex items-center gap-2">
@@ -431,7 +420,6 @@
   {% for market, fig_json in gauges.items() %}
   Plotly.newPlot('gauge_{{ market }}', {{ fig_json | safe }}.data, {{ fig_json | safe }}.layout, PLOT_CFG);
   {% endfor %}
-  Plotly.newPlot('cross_market_radar', {{ cross_market_json | safe }}.data, {{ cross_market_json | safe }}.layout, PLOT_CFG);
   // Long-history time-series: one figure per market, swap in place on tab click
   // so we never re-fetch and Plotly handles the transition (Plotly.react diffs
   // traces vs newPlot which tears down the DOM).

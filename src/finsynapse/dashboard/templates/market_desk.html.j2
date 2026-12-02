@@ -16,14 +16,14 @@
 
   <div class="desk-wrap desk-content">
     <div class="desk-hero">
-      <p class="desk-date">{{ tx.desk_temperature_asof }} <time datetime="{{ asof }}">{{ asof }}</time></p>
-      <h1>{% for part in desk.headline %}<span>{{ part }}{% if not loop.last %}{{ tx.desk_headline_separator }}{% endif %}</span>{% if not loop.last %}<wbr>{% endif %}{% endfor %}</h1>
+      <p class="desk-date">{{ tx.desk_t1_rule }}</p>
+      <h1>{{ tx.desk_overview }}</h1>
     </div>
 
     <div class="desk-grid">
       <section class="desk-panel desk-overall-panel" aria-labelledby="desk-ledger-title">
         <div class="desk-panel-head">
-          <h2 id="desk-ledger-title">{{ tx.desk_cross_market }}</h2>
+          <h2 id="desk-ledger-title">{{ tx.desk_market_temperatures }}</h2>
           <a href="{{ glossary_href }}">0–100° · {{ tx.desk_scale }} <span aria-hidden="true">↗</span></a>
         </div>
         <table class="desk-ledger" aria-labelledby="desk-ledger-title">
@@ -40,7 +40,10 @@
             <tr data-market="{{ row.code }}">
               <th scope="row">
                 <a href="#{{ row.anchor }}"><span class="desk-code" aria-hidden="true">{{ row.code | upper }}</span> {{ row.name }}</a>
-                {% if row.asof %}<time datetime="{{ row.asof }}">{{ row.asof }}</time>{% else %}<span class="desk-row-date">—</span>{% endif %}
+                {% if row.target %}<time datetime="{{ row.target }}">{{ row.target }}</time>{% endif %}
+                {% if row.asof and row.asof != row.target %}
+                <span class="desk-row-date">{{ tx.desk_last_reading }} {{ row.asof }}</span>
+                {% endif %}
               </th>
               <td>
                 {% if row.overall is not none %}
@@ -76,7 +79,7 @@
       </section>
 
       <section class="desk-panel desk-notes" aria-labelledby="desk-notes-title">
-        <div class="desk-panel-head"><h2 id="desk-notes-title">{{ tx.section_takeaways }}</h2></div>
+        <div class="desk-panel-head"><h2 id="desk-notes-title">{{ tx.desk_market_notes }}</h2></div>
         {% for row in desk.rows %}
         <a href="#{{ row.note_anchor }}" class="desk-note">
           <span class="desk-tag">{{ row.name }}</span>

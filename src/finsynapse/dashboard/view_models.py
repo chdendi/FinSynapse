@@ -183,12 +183,12 @@ def _build_divergence_cards(div_df: pd.DataFrame, lang: str, limit: int = 6) -> 
     return cards
 
 
-def _recent_hk_divergence(divergence: pd.DataFrame, cutoff: pd.Timestamp, lang: str) -> dict | None:
+def _recent_hk_divergence(divergence: pd.DataFrame, cutoff: pd.Timestamp, asof: pd.Timestamp, lang: str) -> dict | None:
     """Find a recent signal even when a stronger one from the 90-day window exists."""
     if divergence.empty:
         return None
     recent = divergence.loc[
-        divergence["pair_name"].eq("hsi_southbound") & (pd.to_datetime(divergence["date"]) >= cutoff)
+        divergence["pair_name"].eq("hsi_southbound") & pd.to_datetime(divergence["date"]).between(cutoff, asof)
     ]
     cards = _build_divergence_cards(recent, lang, limit=1)
     return cards[0] if cards else None
