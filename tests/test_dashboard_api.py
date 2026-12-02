@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pandas as pd
 import pytest
+from bs4 import BeautifulSoup
 
 from finsynapse.dashboard.api import API_SCHEMA_VERSION, _safe_float, build_manifest, write_all
 from finsynapse.dashboard.data import DashboardData
@@ -262,11 +263,36 @@ def test_render_static_writes_api_manifest(tmp_path: Path, monkeypatch):
     monkeypatch.setattr(render_static, "WeightsConfig", FakeWeightsConfig)
 
     data = _sample_dashboard_data(tmp_path)
+    data.temperature.loc[data.temperature["market"] == "cn", "date"] = "2026-04-01"
+    for day, strength in (("2026-04-10", 2.0), ("2026-04-29", 1.0)):
+        data.divergence.loc[len(data.divergence)] = [day, "hsi_southbound", True, strength, "", 0.02, -0.1]
+    monkeypatch.setattr(
+        render_static.etftrack,
+        "load",
+        lambda _: {"quotes": {"date": "2026-04-30", "rows": {"510300": {"change_pct": -0.1}}}},
+    )
     out_dir = tmp_path / "dist"
     render_static.render(out_dir, data=data)
 
     assert (out_dir / "index.html").exists()
     assert (out_dir / "en.html").exists()
+    for filename, headline, pending, missing in (
+        ("index.html", "美股一周升温 1.2°", "待更新", "暂无数据"),
+        ("en.html", "US stocks warm 1.2° over the week", "Awaiting update", "Unavailable"),
+    ):
+        page = BeautifulSoup((out_dir / filename).read_text(), "html.parser")
+        assert page.h1.get_text(strip=True) == headline
+        assert pending in page.select_one('.desk-ledger [data-market="cn"]').get_text()
+        assert "2026-04-01" in page.select_one('.desk-ledger [data-market="cn"]').get_text()
+        assert "55.0°" not in page.select_one('.desk-ledger [data-market="cn"]').get_text()
+        assert missing in page.select_one('.desk-ledger [data-market="hk"]').get_text()
+        assert "80.0°" in page.select_one('.desk-dimensions [data-market="us"]').get_text()
+        assert len(page.select('.desk-dimensions [data-market="cn"] td')) == 3
+        assert "1/6" in page.select_one('.desk-note[href="#cn-etf"]').get_text()
+        assert page.select_one('.desk-note[href="#signal-hsi_southbound-2026-04-29"]')
+        assert page.select_one("#signal-hsi_southbound-2026-04-10")
+        assert page.select_one("#market-cn #gauge_cn")
+        assert all(page.find(id=a["href"][1:]) for a in page.select('.market-desk a[href^="#"]'))
     manifest = json.loads((out_dir / "api" / "manifest.json").read_text())
     assert manifest["generated_at_utc"]
     assert (out_dir / "api" / "temperature_latest.json").exists()

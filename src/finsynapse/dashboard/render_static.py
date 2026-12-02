@@ -10,11 +10,12 @@ from types import SimpleNamespace
 from zoneinfo import ZoneInfo
 
 import markdown as _md
+import pandas as pd
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from markupsafe import Markup
 from plotly.utils import PlotlyJSONEncoder
 
-from finsynapse.dashboard import charts, cn_etf, market_observations, us_economy
+from finsynapse.dashboard import charts, cn_etf, market_desk, market_observations, us_economy
 from finsynapse.dashboard.api import write_all as _write_api_endpoints
 from finsynapse.dashboard.data import MARKETS, DashboardData, load
 from finsynapse.dashboard.historical_events import event_label
@@ -28,9 +29,9 @@ from finsynapse.dashboard.i18n import (
 from finsynapse.dashboard.view_models import (
     MARKET_META,
     _build_divergence_cards,
-    _build_key_takeaways,
     _build_market_cards,
     _market_history_stats,
+    _recent_hk_divergence,
 )
 from finsynapse.providers import cn_etf as etftrack
 from finsynapse.report.brief import BriefMeta, list_briefs, load_latest_narrative
@@ -77,18 +78,13 @@ def _render_one(
     glossary_href: str,
     generated_at: dict[str, str],
     etf_snapshot: dict,
+    latest_brief: BriefMeta | None,
 ) -> str:
     latest = data.latest_per_market()
     history_market = next(iter(latest), MARKETS[0])
     history_stats = _market_history_stats(data.temperature)
 
-    # Per-market Plotly gauges (kept — the Plotly indicator looks better than
-    # a hand-rolled CSS half-circle). Radar + attribution remain CSS-only in
-    # the static template since the bento card already conveys those.
-    gauges, data_quality = {}, {}
-    for market, row in latest.items():
-        gauges[market] = _fig_to_json(charts.gauge(market, row["overall"], row.get("overall_change_1w"), lang))
-        data_quality[market] = row.get("data_quality", "ok")
+    data_quality = {market: row.get("data_quality", "ok") for market, row in latest.items()}
 
     # Build one time-series figure per market that has any temperature history,
     # so the template can switch client-side without a re-render. `history_market`
@@ -119,18 +115,19 @@ def _render_one(
     narrative_html = Markup(_md.markdown(narrative_md, extensions=["extra"])) if narrative_md else ""
 
     market_cards = _build_market_cards(latest, data_quality, lang, history_stats, data.latest_complete_date())
-    market_asof_status = [
-        {
-            "market": c["market"],
-            "label": c["meta"]["label"],
-            "asof": None if c.get("missing") else c.get("asof"),
-            "latest_complete_date": None if c.get("missing") else c.get("latest_complete_date"),
-            "is_complete": c.get("subtemp_completeness") == 3 if not c.get("missing") else False,
-        }
-        for c in market_cards
-    ]
+    gauges = {
+        card["market"]: _fig_to_json(charts.gauge(card["market"], card["overall"], card["change_1w"], lang))
+        for card in market_cards
+        if card.get("overall") is not None
+    }
     divergence_cards = _build_divergence_cards(data.divergence, lang)
-    key_takeaways = _build_key_takeaways(data, latest, divergence_cards, lang)
+    asof = data.effective_asof().date()
+    hk_signal = _recent_hk_divergence(data.divergence, pd.Timestamp(asof) - market_desk.SUMMARY_WINDOW, lang)
+    if hk_signal and not any(
+        card["pair_code"] == hk_signal["pair_code"] and card["date"] == hk_signal["date"] for card in divergence_cards
+    ):
+        divergence_cards.insert(0, hk_signal)
+    desk = market_desk.build_view(market_cards, etf_snapshot, asof.isoformat(), lang, hk_signal)
 
     health_summary, health_table = None, []
     if not data.health.empty:
@@ -154,7 +151,7 @@ def _render_one(
         repo_url=REPO_URL,
         clarity_project_id=_clarity_id(),
         page_type="dashboard",
-        asof=data.effective_asof().date().isoformat(),
+        asof=asof.isoformat(),
         raw_asof=data.asof().date().isoformat(),
         generated_at=generated_at,
         markets=MARKETS,
@@ -168,12 +165,12 @@ def _render_one(
         narrative_html=narrative_html,
         narrative_asof=narrative_asof,
         market_cards=market_cards,
-        market_asof_status=market_asof_status,
+        desk=desk,
+        latest_brief=latest_brief,
         etf=cn_etf.build_view(etf_snapshot, lang),
         etf_source_url=etftrack.SOURCE_URL,
         observations=market_observations.build_rows(data.macro, lang),
         divergence_cards=divergence_cards,
-        key_takeaways=key_takeaways,
         health_summary=health_summary,
         health_table=health_table,
     )
@@ -380,6 +377,7 @@ def render(out_dir: Path | str = "dist", data: DashboardData | None = None) -> l
     )
 
     briefs = list_briefs()
+    latest_brief = briefs[0] if briefs else None
     weights = WeightsConfig.load()
     asof_str = data.effective_asof().date().isoformat()
     generated_at = _build_generated_at()
@@ -401,7 +399,17 @@ def render(out_dir: Path | str = "dist", data: DashboardData | None = None) -> l
 
         archive_href = ARCHIVE_FILENAME[lang]
         glossary_href = GLOSSARY_FILENAME[lang]
-        html = _render_one(env, data, lang, alt_href, archive_href, glossary_href, generated_at, etf_snapshot)
+        html = _render_one(
+            env,
+            data,
+            lang,
+            alt_href,
+            archive_href,
+            glossary_href,
+            generated_at,
+            etf_snapshot,
+            latest_brief,
+        )
         target.write_text(html, encoding="utf-8")
         written.append(target)
 
