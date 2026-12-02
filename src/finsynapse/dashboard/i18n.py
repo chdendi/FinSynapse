@@ -46,7 +46,10 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
     "desk_cooler": {"zh": "{market}一周降温 {change:.1f}°", "en": "{market} cool {change:.1f}° over the week"},
     "desk_valuation_high": {"zh": "{market}估值处高位", "en": "{market} valuations run high"},
     "desk_market_detail": {"zh": "{market}温度明细", "en": "{market} temperature breakdown"},
-    "desk_temp_reading": {"zh": "综合温度 {overall:.1f}°，{zone}。", "en": "Overall temperature {overall:.1f}° ({zone})."},
+    "desk_temp_reading": {
+        "zh": "综合温度 {overall:.1f}°，{zone}。",
+        "en": "Overall temperature {overall:.1f}° ({zone}).",
+    },
     "desk_valuation_reading": {"zh": "估值温度为 {value:.1f}°。", "en": "Valuation temperature is {value:.1f}°."},
     "desk_hk_divergence": {"zh": "恒指与南向资金指标背离", "en": "Hang Seng and southbound flow diverge"},
     "desk_hk_divergence_detail": {
