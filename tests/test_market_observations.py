@@ -13,15 +13,37 @@ def test_financing_matches_exchange_dates_and_converts_units(monkeypatch):
         observations,
         "_json",
         lambda *_: {
-            "result": [{"opDate": day.strftime("%Y%m%d"), "rzye": i * 100_000_000} for i, day in enumerate(days, 1)]
+            "result": [
+                {"opDate": day.strftime("%Y%m%d"), "rzye": i * 100_000_000, "rzrqjyzl": (i + 2) * 100_000_000}
+                for i, day in enumerate(days, 1)
+            ]
         },
     )
-    monkeypatch.setattr(observations, "_sz_rows", lambda *_: [{"jrrzye": "10.00"}])
+    monkeypatch.setattr(observations, "_sz_rows", lambda *_: [{"jrrzye": "10.00", "jrrzrjye": "11.00"}])
     monkeypatch.setattr(observations, "_float_cap", lambda _, day: 400 if day == days[-1] else 0)
     rows = {(r["date"], r["indicator"]): r["value"] for r in observations._financing(None, days[-1])}
     assert rows[(days[-1], "cn_financing_balance")] == 16
+    assert rows[(days[-1], "cn_margin_balance")] == 19
     assert rows[(days[-1], "cn_financing_change_5d")] == 5
     assert rows[(days[-1], "cn_financing_to_float_pct")] == 4
+
+
+def test_cfets_shibor_uses_dated_one_week_fixings(monkeypatch):
+    monkeypatch.setattr(
+        observations,
+        "_json",
+        lambda *_: {
+            "head": {"rep_code": "200"},
+            "records": [
+                {"showDateCN": "2026-12-02", "ON": "1.26", "1W": "1.285"},
+                {"showDateCN": "2026-12-01", "ON": "1.27", "1W": "--"},
+            ],
+        },
+    )
+    rows = observations._shibor(None, date(2026, 12, 2))
+    assert [(row["date"], row["indicator"], row["value"]) for row in rows] == [
+        (date(2026, 12, 2), "cn_dr007", 1.285),
+    ]
 
 
 def test_bls_changes_skip_missing_reference_month(monkeypatch):

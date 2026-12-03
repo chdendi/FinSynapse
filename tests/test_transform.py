@@ -90,6 +90,20 @@ def test_percentile_endpoints_are_extreme():
     assert last["pct_1y"] >= 95.0  # last value is the max within 1Y window
 
 
+def test_csi300_monthly_percentile_uses_prior_months_and_keeps_quote_dates():
+    months = pd.date_range("2020-12-01", periods=12, freq="BME").date.tolist()
+    months.extend([date(2021, 12, 1), date(2021, 12, 31), date(2022, 2, 28)])
+    macro = pd.DataFrame({"date": months, "indicator": "csi300_pe_ttm", "value": [*range(1, 13), 6, 40, 20]})
+    pct = compute_percentiles(macro).set_index("date")
+    assert pct.loc[date(2021, 11, 30), "pct_1y"] == 100
+    assert pct.loc[date(2021, 12, 1), "pct_1y"] == pytest.approx(5.5 / 12 * 100)
+    assert pct.loc[date(2021, 12, 2), "pct_1y"] == pct.loc[date(2021, 12, 1), "pct_1y"]
+    assert pct.loc[date(2021, 12, 31), "pct_1y"] == 100
+    assert pd.isna(pct.loc[date(2022, 2, 15), "value"])
+    assert pct.loc[date(2022, 2, 28), "value"] == 20
+    assert pd.isna(pct.loc[date(2022, 2, 28), "pct_1y"])
+
+
 def test_temperature_handles_missing_indicators_gracefully(tmp_path):
     """When a market has no indicators configured, calculator must skip it
     without affecting other markets. Uses an inline config (not the live yaml)

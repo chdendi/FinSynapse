@@ -20,7 +20,8 @@
 |---|---|
 | ETF 行情与份额 | ETFTrack `/api/dashboard`、`/api/live-flow`、`/api/flow-overview` 和 `/api/flow-detail`。#377 成功，报价和披露日期各自标注。 |
 | 沪深融资和流通市值 | 上交所 `queryMargin.do`、`commonQuery.do`，深交所 `ShowReport/data`。#377 深交所一个历史日期连接失败，最新匹配日为 11 月 30 日。已核实的旧数据继续按原日期保留。 |
-| 沪深 300 估值 | AkShare 的乐咕乐股估值接口。整体和成分股中位数均取得 12 月 1 日。历史分位覆盖另行判断。 |
+| 沪深 300 估值 | 乐咕乐股经 AkShare 提供历史月末 P/E、P/B 和本月最新读数。1、5、10 年分位分别使用 12、60、120 个月，每月一条。本月使用截至观测日的读数，前月使用各自最后一条。观测之间沿用最近结果至多 23 个工作日。综合温度在 10 年历史积累完成前使用 5 年分位。 [乐咕乐股](https://legulegu.com/stockdata/hs300-ttm-lyr) |
+| A 股情绪和流动性 | 上交所、深交所按同一交易日发布的融资融券总余额接续旧源。补齐 2026-11-06 至 2026-12-02 的 19 个交易日，金额为亿元。资金利率沿用 1 周 Shibor 作为 DR007 的代理，最近观测由全国银行间同业拆借中心更新。北向净买入保留截至 2024-08-16 的原始历史。 [上交所](https://www.sse.com.cn/market/othersdata/margin/sum/) · [深交所](https://www.szse.cn/disclosure/margin/margin/index.html) · [中国货币网](https://www.chinamoney.com.cn/chinese/bkshibor/) |
 | CPI、非农、首发和修订 | BLS `publicAPI/v2/timeseries/data`，FRED/ALFRED 的 `series/vintagedates`、`series/observations`。BLS 公开读取，ALFRED 使用仓库的 FRED 密钥。 |
 | 国债收益率、财政资金与美元宏观 | 美国财政部年度利率 CSV、FiscalData DTS、FRED API 与 FRED Graph CSV。#377 成功。后续运行中 Graph CSV 曾超时，美国经济页现独立限时采集并保留上一次成功的数据。 |
 | 港股资金和估值 | HKMA 货币基础 API、恒生月报 PDF、Yahoo 的 EWH。PDF 单独限时处理。 |

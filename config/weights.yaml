@@ -57,11 +57,13 @@ indicator_weights:
 
   # ============== CN ==============
   cn_valuation:
-    csi300_pe_ttm:           { weight: 0.5, direction: "+" }
-    csi300_pb:               { weight: 0.5, direction: "+" }
+    # The source supplies one historical valuation per month. Use 5Y
+    # only during the startup period before the 10Y monthly window is ready.
+    csi300_pe_ttm:           { weight: 0.5, direction: "+", warmup_window: pct_5y }
+    csi300_pb:               { weight: 0.5, direction: "+", warmup_window: pct_5y }
   cn_sentiment:
     # Northbound 5d net-buy went stale 2024-08 (regulator stopped daily
-    # publish). When NaN, block renormalizes onto the other two. Margin
+    # publish). When NaN, block renormalizes onto the available signals. Margin
     # balance (两融) is the classic A-share retail leverage gauge —
     # 2015 peak / 2018-12 trough / 2024-09 trough all tagged it.
     # USD/CNY pressure captures external RMB stress — higher USD/CNY =

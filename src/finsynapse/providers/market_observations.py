@@ -1,4 +1,4 @@
-"""Public observations kept outside the temperature weights."""
+"""Public market observations and recent exchange and interbank inputs."""
 
 from __future__ import annotations
 
@@ -21,6 +21,7 @@ SSE = "https://query.sse.com.cn"
 SZSE = "https://www.szse.cn/api/report/ShowReport/data"
 BLS = "https://api.bls.gov/publicAPI/v2/timeseries/data/"
 FRED = "https://api.stlouisfed.org/fred/series/"
+SHIBOR = "https://www.chinamoney.com.cn/ags/ms/cm-u-bk-shibor/ShiborHis"
 
 
 def _json(session: requests.Session, url: str, params: dict, referer: str = ""):
@@ -73,7 +74,7 @@ def _float_cap(session: requests.Session, day: date) -> float:
     return sum(_number(v) for v in (sh["01"], sh["03"], sz["主板A股"], sz["创业板A股"]))
 
 
-def _financing(session: requests.Session, today: date) -> list[dict]:
+def _financing(session: requests.Session, today: date, sessions: int = 7) -> list[dict]:
     sh_rows = _json(
         session,
         f"{SSE}/marketdata/tradedata/queryMargin.do",
@@ -86,20 +87,30 @@ def _financing(session: requests.Session, today: date) -> list[dict]:
         },
         "https://www.sse.com.cn/",
     )["result"]
-    days = sorted({date.fromisoformat(row["opDate"]): row["rzye"] for row in sh_rows}.items())[-7:]
+    days = sorted({date.fromisoformat(row["opDate"]): row for row in sh_rows}.items())[-sessions:]
     balances = {}
+    rows = []
     for day, sh in days:
         try:
             sz = _sz_rows(session, "1837_xxpl", "txtDate", day)
             if len(sz) == 1:
-                balances[day] = _number(sh) / 1e8 + _number(sz[0]["jrrzye"])
+                balances[day] = _number(sh["rzye"]) / 1e8 + _number(sz[0]["jrrzye"])
+                if sh.get("rzrqjyzl") is not None and sz[0].get("jrrzrjye") is not None:
+                    rows.append(
+                        {
+                            "date": day,
+                            "indicator": "cn_margin_balance",
+                            "value": _number(sh["rzrqjyzl"]) / 1e8 + _number(sz[0]["jrrzrjye"]),
+                            "source_symbol": "SSE+SZSE/financing+securities lending/CNY 100m",
+                        }
+                    )
         except (requests.RequestException, KeyError, ValueError) as exc:
             print(f"[observations] SZSE financing {day}: {type(exc).__name__}")
 
-    rows = [
+    rows.extend(
         {"date": day, "indicator": "cn_financing_balance", "value": balance, "source_symbol": "SSE+SZSE/CNY 100m"}
         for day, balance in balances.items()
-    ]
+    )
     for (earlier, _), (day, _) in zip(days, days[5:], strict=False):
         if earlier in balances and day in balances:
             rows.append(
@@ -126,6 +137,31 @@ def _financing(session: requests.Session, today: date) -> list[dict]:
         except (requests.RequestException, KeyError, ValueError) as exc:
             print(f"[observations] float cap {day}: {type(exc).__name__}")
     return rows
+
+
+def _shibor(session: requests.Session, today: date) -> list[dict]:
+    payload = _json(
+        session,
+        SHIBOR,
+        {
+            "lang": "CN",
+            "startDate": (today - timedelta(days=45)).isoformat(),
+            "endDate": today.isoformat(),
+        },
+        "https://www.chinamoney.com.cn/chinese/bkshibor/",
+    )
+    if payload["head"]["rep_code"] != "200" or not payload["records"]:
+        raise ValueError("SHIBOR history returned no fixings")
+    return [
+        {
+            "date": date.fromisoformat(row["showDateCN"]),
+            "indicator": "cn_dr007",
+            "value": _number(row["1W"]),
+            "source_symbol": "CFETS/SHIBOR 1W/percent",
+        }
+        for row in payload["records"]
+        if row.get("1W") not in (None, "", "--", "-")
+    ]
 
 
 def _bls(session: requests.Session, today: date) -> list[dict]:
@@ -256,10 +292,19 @@ class MarketObservationsProvider(Provider):
                     rows.extend(_released(session, fetch_range.end, key))
                 return rows
 
-        with ThreadPoolExecutor(max_workers=2) as executor:
+        def interbank() -> list[dict]:
+            try:
+                with create_session(total_retries=0) as session:
+                    return _shibor(session, fetch_range.end)
+            except (requests.RequestException, KeyError, ValueError) as exc:
+                print(f"[observations] CFETS Shibor: {type(exc).__name__}")
+                return []
+
+        with ThreadPoolExecutor(max_workers=3) as executor:
             financing_rows = executor.submit(financing)
             macro_rows = executor.submit(macro)
-            rows = financing_rows.result() + macro_rows.result()
+            shibor_rows = executor.submit(interbank)
+            rows = financing_rows.result() + macro_rows.result() + shibor_rows.result()
         return pd.DataFrame([row for row in rows if fetch_range.start <= row["date"] <= fetch_range.end])
 
 
@@ -269,25 +314,28 @@ def run() -> tuple[int, str]:
     frame = provider.fetch(FetchRange(today - timedelta(days=750), today))
     cache = config.settings.bronze_dir / provider.layer / provider.name / "financing.csv"
     sources = []
-    for path in (Path("data/reference/cn_financing.csv"), cache):
+    for path in (Path("data/reference/cn_financing.csv"), Path("data/reference/cn_margin_2026-12.csv"), cache):
         if path.is_file():
             saved = pd.read_csv(path)
             saved["date"] = pd.to_datetime(saved["date"]).dt.date
             sources.append(saved)
     if not frame.empty:
-        sources.append(frame[frame["indicator"].str.startswith("cn_financing")])
-        frame = frame[~frame["indicator"].str.startswith("cn_financing")]
+        cn_inputs = frame["indicator"].str.startswith("cn_financing") | frame["indicator"].isin(
+            ("cn_margin_balance", "cn_dr007")
+        )
+        sources.append(frame[cn_inputs])
+        frame = frame[~cn_inputs]
     if sources:
-        financing = pd.concat(sources, ignore_index=True).drop_duplicates(["date", "indicator"], keep="last")
+        cn_latest = pd.concat(sources, ignore_index=True).drop_duplicates(["date", "indicator"], keep="last")
         first_date = today - timedelta(days=750)
-        financing = financing[financing["date"].between(first_date, today)]
-        if not financing.empty:
+        cn_latest = cn_latest[cn_latest["date"].between(first_date, today)]
+        if not cn_latest.empty:
             cache.parent.mkdir(parents=True, exist_ok=True)
             with TemporaryDirectory(dir=cache.parent) as staging:
                 staged = Path(staging) / cache.name
-                financing.to_csv(staged, index=False)
+                cn_latest.to_csv(staged, index=False)
                 staged.replace(cache)
-        frame = pd.concat([frame, financing], ignore_index=True)
+        frame = pd.concat([frame, cn_latest], ignore_index=True)
     if frame.empty:
         raise RuntimeError("No usable market observations")
     return len(frame), str(provider.write_bronze(frame, today))

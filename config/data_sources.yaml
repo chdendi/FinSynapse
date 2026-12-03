@@ -204,8 +204,10 @@ sources:
     access: keyless_free
     provider: src/finsynapse/providers/market_observations.py
     status: active
-    notes: Exchange financing and float market value matched on the trading date. US monthly changes are calculated from the currently published BLS vintage.
+    notes: Exchange financing, securities lending and float market value matched on the trading date. CFETS updates recent SHIBOR-1W fixings. US monthly changes use the currently published BLS vintage.
     indicators:
+      cn_margin_balance: { usage: weighted, market: cn, description: SSE and SZSE total financing and securities lending balance in CNY 100m }
+      cn_dr007: { usage: weighted, market: cn, description: CFETS SHIBOR-1W in percent, used as a DR007 proxy }
       cn_financing_balance: { usage: context, market: cn, description: SSE and SZSE financing balance in CNY 100m }
       cn_financing_change_5d: { usage: context, market: cn, description: SSE and SZSE financing balance change over five reported trading sessions in CNY 100m }
       cn_financing_to_float_pct: { usage: context, market: cn, description: SSE and SZSE financing balance divided by A-share float market value in percent }
