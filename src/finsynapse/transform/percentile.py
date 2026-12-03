@@ -14,6 +14,10 @@ WINDOWS = {
     "10y": 252 * 10,
 }
 
+CSI300_MONTHLY_VALUATION = {"csi300_pe_ttm", "csi300_pe_ttm_median", "csi300_pb"}
+MONTHLY_WINDOWS = {"1y": 12, "5y": 60, "10y": 120}
+MONTHLY_VALUATION_CARRY_BDAYS = 23
+
 # Indicators published less than daily must be ffill'd onto a business-day
 # grid before percentile, otherwise rolling(252) sees ~12 (monthly) or ~52
 # (weekly) points/yr and the percentile distribution is meaningless.
@@ -101,6 +105,28 @@ def _to_daily(series: pd.Series, end: pd.Timestamp | None = None, limit: int | N
     return result
 
 
+def _monthly_valuation_percentiles(series: pd.Series, end: pd.Timestamp) -> pd.DataFrame:
+    """Rank each quote against one observation per preceding calendar month."""
+    observed = series.dropna()
+    months = observed.index.to_period("M")
+    month_ends = observed.groupby(months).last()
+    result = pd.DataFrame({"value": observed})
+    for label, size in MONTHLY_WINDOWS.items():
+        ranked = pd.Series(index=observed.index, dtype=float)
+        for month, quotes in observed.groupby(months):
+            history = month_ends.loc[month - (size - 1) : month - 1].to_numpy()
+            if len(history) != size - 1:
+                continue
+            current = quotes.to_numpy()[:, None]
+            # Include the current quote in its own average rank for ties.
+            ranked.loc[quotes.index] = (
+                ((history < current).sum(axis=1) + 1 + (history == current).sum(axis=1) / 2) * 100.0 / size
+            )
+        result[f"pct_{label}"] = ranked
+    last_quote = _to_daily(pd.Series(observed.index, index=observed.index), end, MONTHLY_VALUATION_CARRY_BDAYS)
+    return result.reindex(last_quote).set_axis(last_quote.index)
+
+
 def compute_percentiles(macro_long: pd.DataFrame) -> pd.DataFrame:
     """For each indicator, compute 1Y/5Y/10Y rolling percentile rank of the
     current value within its trailing window.
@@ -119,18 +145,18 @@ def compute_percentiles(macro_long: pd.DataFrame) -> pd.DataFrame:
         s = group.set_index(pd.to_datetime(group["date"]))["value"].sort_index()
         # Drop duplicate timestamps if any (e.g. same date from multiple sources after dedup)
         s = s[~s.index.duplicated(keep="last")]
-        if indicator in LOWFREQ_INDICATORS:
-            limit = LOWFREQ_FFILL_LIMITS.get(indicator)
-            s = _to_daily(s, end=global_max, limit=limit)
-
-        result = pd.DataFrame({"value": s})
-        for label, window in WINDOWS.items():
-            # rank='average' / pct=True gives the percentile of the LAST value
-            # within the trailing window. min_periods avoids garbage early values.
-            min_periods = max(60, window // 4)
-            result[f"pct_{label}"] = s.rolling(window=window, min_periods=min_periods).apply(
-                lambda x: (x.rank(pct=True).iloc[-1]) * 100.0, raw=False
-            )
+        if indicator in CSI300_MONTHLY_VALUATION:
+            result = _monthly_valuation_percentiles(s, global_max)
+        else:
+            if indicator in LOWFREQ_INDICATORS:
+                s = _to_daily(s, end=global_max, limit=LOWFREQ_FFILL_LIMITS.get(indicator))
+            result = pd.DataFrame({"value": s})
+            for label, window in WINDOWS.items():
+                # Rank the last observation, with average rank for ties.
+                min_periods = max(60, window // 4)
+                result[f"pct_{label}"] = s.rolling(window=window, min_periods=min_periods).apply(
+                    lambda x: (x.rank(pct=True).iloc[-1]) * 100.0, raw=False
+                )
 
         result["indicator"] = indicator
         result["date"] = result.index.date
