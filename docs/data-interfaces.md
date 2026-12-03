@@ -25,7 +25,17 @@
 | 国债收益率、财政资金与美元宏观 | 美国财政部年度利率 CSV、FiscalData DTS、FRED API 与 FRED Graph CSV。#377 成功。后续运行中 Graph CSV 曾超时，美国经济页现独立限时采集并保留上一次成功的数据。 |
 | 港股资金和估值 | HKMA 货币基础 API、恒生月报 PDF、Yahoo 的 EWH。PDF 单独限时处理。 |
 | 港股 HIBOR 与 VHSI | 原 AkShare 任务连接中断。HIBOR 接 HKMA 官方历史定盘价和每日流动性报告，两个指标独立采集。VHSI 优先东方财富，失败时用新浪同指数收盘价。新浪实测可取 12 月 1 日收盘，历史覆盖比东方财富短。 |
-| 美国估值 | Multpl 的 CAPE 与滚动 P/E 均无法连通。分开尝试两张表。CAPE 缺失时用 Yale Shiller 同口径序列并保留来源。滚动 P/E 仍缺少已验证的替代接口，依赖它的 ERP 也可能缺失。 |
-| Equibles 研究数据 | 现有密钥返回 HTTP 401。处理需要更新 GitHub 的 `EQUIBLES_API_KEY` secret。公开日报独立发布。 |
+| 沪深 300 指数收盘价 | 中证指数 `/csindex-home/perf/index-perf`，代码 000300，优先使用官方价格指数。2026-12-02 核对了 2011-11-01 至 2026-12-01 的 3,664 个交易日，与新浪日期完全一致，最大点位差为 0.005。 [中证指数](https://www.csindex.com.cn/) |
+| 恒指和标普 500 指数收盘价 | Yahoo Finance 的 `^HSI` 和 `^GSPC`。逐日对照交易日历，恒指缺失的 2012-03-19 收盘价用腾讯行情补齐，经另一历史表交叉核对为 21,115.29 点。 [腾讯行情](https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hkHSI,day,2012-03-15,2012-03-21,10,qfq) · [历史表](https://countryeconomy.com/stock-exchange/hong-kong?dr=2012-03) |
+| 美国估值 | Multpl 的 CAPE 与滚动 P/E 分开采集。CAPE 缺失时用 Yale Shiller，P/E 缺失时按日期恢复 Multpl 历史快照。快照含 182 条原始观测，日期为 2011-11-01 至 2026-11-17。源文件为 11 月 18 日成功运行的 `macro_daily.parquet`，只取 `us_pe_ttm` 且来源为 `multpl` 的行。ERP 由当期可得 P/E 和实际美债收益率重算。新 P/E 发布前，派生 ERP 仍受现有 90 个工作日填充上限约束。 [历史产物](https://github.com/chdendi/FinSynapse/actions/runs/44229567296) · [P/E 快照](../data/reference/multpl_sp500_pe_2026-11-18.csv) |
+| Equibles 研究数据 | 更新 GitHub 的 `EQUIBLES_API_KEY` 后，12 月 2 日的 Daily #382 成功采集 2,394 条记录。公开日报独立发布。 [Daily #382](https://github.com/chdendi/FinSynapse/actions/runs/46797057166) |
 
 来源与字段说明。 [数据目录](../config/data_sources.yaml) · [长期观察口径](./market-observations.md) · [HKMA HIBOR 说明](https://apidocs.hkma.gov.hk/documentation/market-data-and-statistics/monthly-statistical-bulletin/er-ir/hk-interbank-ir-daily/) · [Yale Shiller](https://shillerdata.com/)
+
+## 2026-12-02 历史回刷核对
+
+用 Daily #382 的公开产物重放到 2026-12-01，沪深 300 价格新增 3,664 条，恒指价格新增 1 条，标普 500 滚动 P/E 新增 182 条，ERP 新增 3,927 条。与当时的线上仓库按日期和指标核对，四项均为新增。线上 Daily 将宏观采集窗口延至 5,520 天，覆盖回刷所需的 2011 年 11 月初 P/E。投资指数 v1 的已满 252 个交易日样本覆盖率分别为 A 股 90.6%、港股 91.0%、美股 91.4%。 [重放所用 Daily](https://github.com/chdendi/FinSynapse/actions/runs/46797057166)
+
+- 沪深 300 指数整体和成分股中位数 P/E 各有 182 条，主要为月频，当前 API 未能给出 5 年和 10 年分位。分位应按明确的月度窗口计算，先核对观测期和供应商的汇总口径。
+- 恒指官方 P/E 在该轮产物中只有 2026-10-02 一条。融资余额占流通市值也只有两条。适合分别补恒指月报和沪深交易所同日历史记录，再观察其覆盖率。
+- Daily #382 的 ALFRED CPI 和非农首发请求因北京时间已跨日而返回 400。查询结束日现以美中时间为上限。历史首发、前值修订和发布前共识需保留各自的可得时间，才能用于事件回测。

@@ -170,7 +170,9 @@ def _release_changes(values: dict[date, float], cpi: bool) -> dict[date, float]:
 
 
 def _released(session: requests.Session, today: date, key: str) -> list[dict]:
-    start = today - timedelta(days=110)
+    # FRED rejects a realtime_end in the future in its own timezone.
+    end = min(today, datetime.now(ZoneInfo("America/Chicago")).date())
+    start = end - timedelta(days=110)
     rows = []
     for series, prefix in (("CPIAUCSL", "us_cpi"), ("PAYEMS", "us_payroll")):
         params = {"series_id": series, "api_key": key, "file_type": "json"}
@@ -181,7 +183,7 @@ def _released(session: requests.Session, today: date, key: str) -> list[dict]:
                 {
                     **params,
                     "realtime_start": start.isoformat(),
-                    "realtime_end": today.isoformat(),
+                    "realtime_end": end.isoformat(),
                     "sort_order": "desc",
                     "limit": 4,
                 },

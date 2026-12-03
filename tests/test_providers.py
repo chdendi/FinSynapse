@@ -162,11 +162,26 @@ class TestMultpl:
         assert all(d.year == 2026 for d in df["date"])
 
     def test_empty_html_raises(self, tmp_data_dir):
-        with patch("finsynapse.providers.multpl.requests_session") as mock_session:
+        with (
+            patch("finsynapse.providers.multpl.PE_ARCHIVE", tmp_data_dir / "missing.csv"),
+            patch("finsynapse.providers.multpl.requests_session") as mock_session,
+        ):
             mock_session.return_value.get.return_value = _mock_response(text="<html><body></body></html>")
             provider = MultplProvider()
             with pytest.raises(RuntimeError):
                 provider.fetch(FetchRange(start=date(2026, 4, 1), end=date(2026, 4, 1)))
+
+    def test_archived_pe_is_used_when_live_tables_are_unavailable(self, tmp_path):
+        archive = tmp_path / "multpl.csv"
+        archive.write_text("date,value\n2026-11-01,25.73\n2026-11-17,25.04\n")
+        with (
+            patch("finsynapse.providers.multpl.PE_ARCHIVE", archive),
+            patch.object(MultplProvider, "_fetch_one", side_effect=RuntimeError("upstream failed")),
+        ):
+            rows = MultplProvider().fetch(FetchRange(date(2026, 11, 10), date(2026, 12, 2)))
+        assert rows[["date", "indicator", "value"]].to_dict("records") == [
+            {"date": date(2026, 11, 17), "indicator": "us_pe_ttm", "value": 25.04}
+        ]
 
     def test_bronze_write_idempotent(self, tmp_data_dir):
         with patch("finsynapse.providers.multpl.requests_session") as mock_session:

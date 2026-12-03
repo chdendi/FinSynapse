@@ -25,6 +25,9 @@ jobs:
   build-and-publish:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      # Include the opening November 2011 P/E anchor during the backfill.
+      MACRO_LOOKBACK_DAYS: '5520'
     permissions:
       # Required by:
       #   - "Commit generated brief back to main" — push to main
@@ -50,16 +53,16 @@ jobs:
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
         run: |
-          timeout --kill-after=10s 690s uv run finsynapse ingest all --lookback-days 5500 \
+          timeout --kill-after=10s 690s uv run finsynapse ingest all --lookback-days "$MACRO_LOOKBACK_DAYS" \
             --skip-source hsi_monthly_valuation --skip-source equibles \
             --skip-source treasury_real_yield --skip-source treasury_yield_curve
 
       - name: Refresh Treasury curve sources
         shell: bash
         run: |
-          timeout --kill-after=5s 420s uv run finsynapse ingest run --source treasury_real_yield --lookback-days 5500 &
+          timeout --kill-after=5s 420s uv run finsynapse ingest run --source treasury_real_yield --lookback-days "$MACRO_LOOKBACK_DAYS" &
           real_pid=$!
-          timeout --kill-after=5s 420s uv run finsynapse ingest run --source treasury_yield_curve --lookback-days 5500 &
+          timeout --kill-after=5s 420s uv run finsynapse ingest run --source treasury_yield_curve --lookback-days "$MACRO_LOOKBACK_DAYS" &
           nominal_pid=$!
           wait "$real_pid" || echo "::warning::Treasury real yield refresh failed"
           wait "$nominal_pid" || echo "::warning::Treasury nominal yield refresh failed"

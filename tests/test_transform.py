@@ -46,6 +46,21 @@ def test_collect_bronze_dedups_overlapping_dates(tmp_data_dir):
     assert out["value"].iloc[0] in (15.0, 15.5)
 
 
+@pytest.mark.parametrize("existing_hsi_close", [False, True])
+def test_collect_bronze_fills_verified_hsi_gap_only_when_missing(tmp_data_dir, existing_hsi_close):
+    bronze = tmp_data_dir / "bronze" / "macro" / "yfinance_macro"
+    bronze.mkdir(parents=True)
+    days = [date(2012, 3, 16), date(2012, 3, 20)]
+    missing_day = date(2012, 3, 19)
+    if existing_hsi_close:
+        days.append(missing_day)
+    pd.DataFrame({"date": days, "indicator": "hsi", "value": 21200.0}).to_parquet(bronze / "2026-12-02.parquet")
+
+    recovered = collect_bronze().set_index("date").loc[missing_day]
+    assert recovered["source"] == ("yfinance_macro" if existing_hsi_close else "tencent_hsi")
+    assert recovered["value"] == (21200.0 if existing_hsi_close else 21115.29)
+
+
 def test_health_check_flags_out_of_bounds_and_zero():
     macro = _build_macro({"vix": [20.0, 25.0, 0.0, 500.0, 22.0]})
     clean, issues = check(macro)
@@ -511,6 +526,21 @@ def test_derive_indicators_computes_us_erp_with_monthly_pe_ffill():
     mar_15 = erp.loc["2026-03-13"]
     assert 2.45 < mar_15["value"] < 2.55, f"Mar ffill picked wrong PE: got {mar_15['value']}"
     assert (out[out["indicator"] == "us_erp"]["source"] == "derived").all()
+
+
+def test_weekend_pe_applies_on_the_next_business_day():
+    macro = pd.DataFrame(
+        [
+            (date(2026, 10, 30), "us_pe_ttm", 20.0),
+            (date(2026, 10, 30), "us10y_real_yield", 2.0),
+            (date(2026, 11, 1), "us_pe_ttm", 25.0),
+            (date(2026, 11, 2), "us10y_real_yield", 2.0),
+        ],
+        columns=["date", "indicator", "value"],
+    ).assign(source="test")
+    out = derive_indicators(macro)
+    erp = out.loc[out["indicator"].eq("us_erp")].set_index("date")["value"]
+    assert erp.to_dict() == {date(2026, 10, 30): 3.0, date(2026, 11, 2): 2.0}
 
 
 def test_derive_indicators_guards_against_non_positive_pe():

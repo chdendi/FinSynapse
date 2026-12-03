@@ -4,6 +4,7 @@ import logging
 import re
 from dataclasses import dataclass
 from datetime import date
+from pathlib import Path
 
 import pandas as pd
 import requests
@@ -29,6 +30,7 @@ TABLES: tuple[MultplTable, ...] = (
 
 UA = {"User-Agent": "Mozilla/5.0 (FinSynapse data fetch)"}
 BASE = "https://www.multpl.com"
+PE_ARCHIVE = Path("data/reference/multpl_sp500_pe_2026-11-18.csv")
 logger = logging.getLogger(__name__)
 
 
@@ -38,6 +40,12 @@ class MultplProvider(Provider):
 
     def fetch(self, fetch_range: FetchRange) -> pd.DataFrame:
         frames: list[pd.DataFrame] = []
+        if PE_ARCHIVE.is_file():
+            archived = pd.read_csv(PE_ARCHIVE, parse_dates=["date"])
+            archived = archived[
+                archived["date"].between(pd.Timestamp(fetch_range.start), pd.Timestamp(fetch_range.end))
+            ]
+            frames.append(archived.assign(indicator="us_pe_ttm", source_symbol="s-p-500-pe-ratio"))
         for table in TABLES:
             try:
                 df = self._fetch_one(table)
@@ -48,7 +56,8 @@ class MultplProvider(Provider):
             frames.append(df)
         if not frames or all(frame.empty for frame in frames):
             raise RuntimeError(f"multpl returned 0 rows in range {fetch_range.start}..{fetch_range.end}")
-        out = pd.concat(frames, ignore_index=True)
+        out = pd.concat([frame for frame in frames if not frame.empty], ignore_index=True)
+        out = out.drop_duplicates(subset=["date", "indicator"], keep="last").copy()
         out["date"] = out["date"].dt.date
         return out.sort_values(["indicator", "date"]).reset_index(drop=True)
 
