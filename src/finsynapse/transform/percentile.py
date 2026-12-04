@@ -14,7 +14,7 @@ WINDOWS = {
     "10y": 252 * 10,
 }
 
-CSI300_MONTHLY_VALUATION = {"csi300_pe_ttm", "csi300_pe_ttm_median", "csi300_pb"}
+CSI300_MONTHLY_VALUATION = {"csi300_pe_ttm", "csi300_median_pe_ttm", "csi300_pb"}
 MONTHLY_WINDOWS = {"1y": 12, "5y": 60, "10y": 120}
 MONTHLY_VALUATION_CARRY_BDAYS = 23
 
