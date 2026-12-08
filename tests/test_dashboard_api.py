@@ -337,6 +337,11 @@ def test_render_static_writes_api_manifest(tmp_path: Path, monkeypatch):
 
         assert page.select_one("#market-cn #gauge_cn")
         assert all(page.find(id=a["href"][1:]) for a in page.select('.market-desk a[href^="#"]'))
+        assert page.select_one('.desk-ledger [data-market="us"][data-zone]')
+        assert page.select_one('.desk-dimensions [data-market="us"] span[data-zone="hot"]')
+        style_text = "".join(style.get_text() for style in page.select("style"))
+        assert "#101923" not in style_text
+        assert "--desk-bg: transparent" in style_text
     manifest = json.loads((out_dir / "api" / "manifest.json").read_text())
     assert manifest["generated_at_utc"]
     assert (out_dir / "api" / "temperature_latest.json").exists()

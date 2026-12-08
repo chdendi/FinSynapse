@@ -37,7 +37,7 @@
           </thead>
           <tbody>
             {% for row in desk.rows %}
-            <tr data-market="{{ row.code }}">
+            <tr data-market="{{ row.code }}" data-zone="{{ row.status }}">
               <th scope="row">
                 <a href="#{{ row.anchor }}"><span class="desk-code" aria-hidden="true">{{ row.code | upper }}</span> {{ row.name }}</a>
                 {% if row.target %}<time datetime="{{ row.target }}">{{ row.target }}</time>{% endif %}
@@ -53,7 +53,8 @@
                 <span class="desk-pending">{{ tx[row.status] }}</span>
                 {% endif %}
               </td>
-              <td class="desk-weekly">{% if row.weekly is not none %}{% set weekly = row.weekly | round(1) or 0.0 %}{{ ('%+.1f' if weekly else '%.1f') | format(weekly) }}°{% else %}—{% endif %}</td>
+              {% set weekly = (row.weekly | round(1) or 0.0) if row.weekly is not none else none %}
+              <td class="desk-weekly"{% if weekly is not none %} data-dir="{% if weekly > 0 %}up{% elif weekly < 0 %}down{% else %}flat{% endif %}"{% endif %}>{% if weekly is not none %}{{ ('%+.1f' if weekly else '%.1f') | format(weekly) }}°{% else %}—{% endif %}</td>
               <td class="desk-focus"><a href="#{{ row.note_anchor }}">{{ row.note_title }} <span aria-hidden="true">↓</span></a></td>
             </tr>
             {% endfor %}
@@ -70,7 +71,7 @@
             <tr data-market="{{ row.code }}">
               <th scope="row"><a href="#{{ row.anchor }}">{{ row.name }}</a></th>
               {% for value in row.parts %}
-              <td>{% if value is not none %}<span style="--heat: {{ 12 + value * 0.61 }}%">{{ '%.1f' | format(value) }}°</span>{% else %}—{% endif %}</td>
+              <td>{% if value is not none %}{% set part_zone = 'hot' if value >= 70 else ('cold' if value < 30 else 'mid') %}<span data-zone="{{ part_zone }}">{{ '%.1f' | format(value) }}°</span>{% else %}—{% endif %}</td>
               {% endfor %}
             </tr>
             {% endfor %}

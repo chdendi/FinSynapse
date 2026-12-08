@@ -50,26 +50,35 @@ def gauge(market: str, value: float, change_1w: float | None = None, lang: str =
     HTML site renders a CSS gauge instead so there is no Plotly bundle weight
     inside each market card."""
     color = temp_color(value)
-    delta_dict = {"reference": value - (change_1w or 0), "valueformat": ".1f"} if change_1w is not None else None
+    delta_dict = (
+        {
+            "reference": value - (change_1w or 0),
+            "valueformat": ".1f",
+            "increasing": {"color": "#A03A30"},
+            "decreasing": {"color": "#4A6B7F"},
+        }
+        if change_1w is not None
+        else None
+    )
     fig = go.Figure(
         go.Indicator(
             mode="gauge+number+delta" if delta_dict else "gauge+number",
             value=float(value) if not pd.isna(value) else 0,
-            number={"suffix": "°", "font": {"size": 44}},
+            number={"suffix": "°", "font": {"size": 44, "color": "#1c1b1b"}},
             delta=delta_dict,
-            title={"text": f"<b>{market.upper()}</b>", "font": {"size": 18}},
+            title={"text": f"<b>{market.upper()}</b>", "font": {"size": 18, "color": "#1c1b1b"}},
             gauge={
-                "axis": {"range": [0, 100], "tickwidth": 1, "tickcolor": "#374151"},
+                "axis": {"range": [0, 100], "tickwidth": 1, "tickcolor": "#8B8578", "tickfont": {"color": "#6D665B"}},
                 "bar": {"color": color, "thickness": 0.65},
-                "bgcolor": "rgba(255,255,255,0.5)",
+                "bgcolor": "rgba(252,250,245,0.6)",
                 "borderwidth": 0,
                 "steps": [
-                    {"range": [0, 30], "color": "rgba(30,58,138,0.15)"},
-                    {"range": [30, 70], "color": "rgba(251,191,36,0.12)"},
-                    {"range": [70, 100], "color": "rgba(248,113,113,0.18)"},
+                    {"range": [0, 30], "color": "rgba(91,123,143,0.14)"},
+                    {"range": [30, 70], "color": "rgba(184,149,106,0.13)"},
+                    {"range": [70, 100], "color": "rgba(181,69,58,0.14)"},
                 ],
                 "threshold": {
-                    "line": {"color": "#111827", "width": 3},
+                    "line": {"color": "#1c1b1b", "width": 3},
                     "thickness": 0.85,
                     "value": float(value) if not pd.isna(value) else 0,
                 },
@@ -78,9 +87,9 @@ def gauge(market: str, value: float, change_1w: float | None = None, lang: str =
     )
     fig.update_layout(
         height=260,
-        margin=dict(t=40, b=10, l=20, r=20),
+        margin=dict(t=40, b=10, l=28, r=32),
         paper_bgcolor=COLOR_BG,
-        font=dict(family=FONT_FAMILY),
+        font=dict(family=FONT_FAMILY, color="#1c1b1b"),
     )
     return fig
 
