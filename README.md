@@ -198,8 +198,10 @@ uv run python -m finsynapse.eval.gate --champion eval/champion.json --challenger
 
 ---
 
-## License & 致谢
+## 特别致谢
+
+特别感谢 **[Equibles](https://equibles.com)** 对 FinSynapse 的支持，以及面向开发者提供的股票与宏观市场数据 API。
+
+## License
 
 [MIT](./LICENSE) © 2026 hg.dendi
-
-数据与生态致谢：**AkShare** · **yfinance** · **FRED** · **U.S. Treasury / HKMA / Hang Seng Indexes** · **Robert Shiller online data** · **multpl.com** · **[Equibles](https://equibles.com)** · **DeepSeek / Anthropic / Ollama** · **uv / ruff / pytest**
