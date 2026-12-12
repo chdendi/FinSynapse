@@ -1,0 +1,86 @@
+{
+  "schema_version": "2.0.0",
+  "asof": "2026-12-11",
+  "market_asof": {
+    "cn": "2026-12-11",
+    "hk": "2026-12-11",
+    "us": "2026-12-11"
+  },
+  "latest_complete_date": {
+    "cn": "2026-12-11",
+    "hk": "2026-12-11",
+    "us": "2026-12-11"
+  },
+  "raw_temperature_asof": "2026-12-11",
+  "markets": {
+    "cn": {
+      "available": true,
+      "asof": "2026-12-11",
+      "latest_complete_date": "2026-12-11",
+      "overall": 55.75236832562779,
+      "sub_temperatures": {
+        "valuation": 40.625,
+        "sentiment": 75.74074074074075,
+        "liquidity": 54.08730158730158
+      },
+      "change_1w": {
+        "overall": -7.028972006032021,
+        "attribution": {
+          "valuation": -8.125,
+          "sentiment": -3.507936507936506,
+          "liquidity": 0.00992063492062556
+        }
+      },
+      "data_quality": "ok",
+      "subtemp_completeness": 3,
+      "conf_ok": 0,
+      "is_complete": true
+    },
+    "hk": {
+      "available": true,
+      "asof": "2026-12-11",
+      "latest_complete_date": "2026-12-11",
+      "overall": 24.037698412698415,
+      "sub_temperatures": {
+        "valuation": 11.448412698412696,
+        "sentiment": 91.42857142857143,
+        "liquidity": 24.037698412698415
+      },
+      "change_1w": {
+        "overall": -1.9126984126984112,
+        "attribution": {
+          "valuation": -5.218253968253961,
+          "sentiment": 5.6746031746031775,
+          "liquidity": -1.9126984126984112
+        }
+      },
+      "data_quality": "ok",
+      "subtemp_completeness": 3,
+      "conf_ok": 0,
+      "is_complete": true
+    },
+    "us": {
+      "available": true,
+      "asof": "2026-12-11",
+      "latest_complete_date": "2026-12-11",
+      "overall": 29.358134920634917,
+      "sub_temperatures": {
+        "valuation": 79.80952380952381,
+        "sentiment": 11.684801486328205,
+        "liquidity": 29.358134920634917
+      },
+      "change_1w": {
+        "overall": 0.3452380952380949,
+        "attribution": {
+          "valuation": -0.31349206349206327,
+          "sentiment": -4.890118336673456,
+          "liquidity": 0.3452380952380949
+        }
+      },
+      "data_quality": "ok",
+      "subtemp_completeness": 3,
+      "conf_ok": 0,
+      "is_complete": true
+    }
+  }
+}
