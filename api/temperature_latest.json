@@ -1,0 +1,86 @@
+{
+  "schema_version": "2.0.0",
+  "asof": "2026-12-18",
+  "market_asof": {
+    "cn": "2026-12-18",
+    "hk": "2026-12-18",
+    "us": "2026-12-18"
+  },
+  "latest_complete_date": {
+    "cn": "2026-12-18",
+    "hk": "2026-12-18",
+    "us": "2026-12-18"
+  },
+  "raw_temperature_asof": "2026-12-18",
+  "markets": {
+    "cn": {
+      "available": true,
+      "asof": "2026-12-18",
+      "latest_complete_date": "2026-12-18",
+      "overall": 53.98775654609876,
+      "sub_temperatures": {
+        "valuation": 46.25,
+        "sentiment": 72.61375661375659,
+        "liquidity": 52.708333333333336
+      },
+      "change_1w": {
+        "overall": -5.526462863183937,
+        "attribution": {
+          "valuation": -2.5,
+          "sentiment": -2.9788359788360026,
+          "liquidity": -1.378968253968246
+        }
+      },
+      "data_quality": "ok",
+      "subtemp_completeness": 3,
+      "conf_ok": 0,
+      "is_complete": true
+    },
+    "hk": {
+      "available": true,
+      "asof": "2026-12-18",
+      "latest_complete_date": "2026-12-18",
+      "overall": 68.88888888888889,
+      "sub_temperatures": {
+        "valuation": 99.72222222222223,
+        "sentiment": 68.88888888888889,
+        "liquidity": 20.19246031746032
+      },
+      "change_1w": {
+        "overall": 56.58896362915614,
+        "attribution": {
+          "valuation": 88.27380952380953,
+          "sentiment": 13.460317460317455,
+          "liquidity": -3.845238095238095
+        }
+      },
+      "data_quality": "ok",
+      "subtemp_completeness": 3,
+      "conf_ok": 0,
+      "is_complete": true
+    },
+    "us": {
+      "available": true,
+      "asof": "2026-12-18",
+      "latest_complete_date": "2026-12-18",
+      "overall": 30.834325396825392,
+      "sub_temperatures": {
+        "valuation": 79.85317460317461,
+        "sentiment": 30.064824912153156,
+        "liquidity": 30.834325396825392
+      },
+      "change_1w": {
+        "overall": -0.05158730158730407,
+        "attribution": {
+          "valuation": 0.04365079365079794,
+          "sentiment": 18.67232974983702,
+          "liquidity": -0.05158730158730407
+        }
+      },
+      "data_quality": "ok",
+      "subtemp_completeness": 3,
+      "conf_ok": 0,
+      "is_complete": true
+    }
+  }
+}
