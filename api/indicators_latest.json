@@ -1,0 +1,547 @@
+{
+  "schema_version": "2.0.0",
+  "asof": "2026-12-25",
+  "raw_percentile_asof": "2026-12-25",
+  "indicators": [
+    {
+      "indicator": "cn_a_turnover_5d",
+      "value": 91647788156.2,
+      "percentile_5y": 55.00000000000001,
+      "percentile_10y": 74.68253968253968,
+      "last_seen": "2026-12-25",
+      "days_stale": 0,
+      "source": "akshare_cn"
+    },
+    {
+      "indicator": "cn_credit_impulse",
+      "value": -0.05960905433413255,
+      "percentile_5y": 16.785714285714285,
+      "percentile_10y": 10.13888888888889,
+      "last_seen": "2026-08-05",
+      "days_stale": 142,
+      "source": "derived"
+    },
+    {
+      "indicator": "cn_dr007",
+      "value": 1.2905,
+      "percentile_5y": 1.1111111111111112,
+      "percentile_10y": 0.5749486652977412,
+      "last_seen": "2026-12-25",
+      "days_stale": 0,
+      "source": "market_observations"
+    },
+    {
+      "indicator": "cn_financing_balance",
+      "value": 21773.26203595,
+      "percentile_5y": null,
+      "percentile_10y": null,
+      "last_seen": "2026-12-24",
+      "days_stale": 1,
+      "source": "market_observations"
+    },
+    {
+      "indicator": "cn_financing_change_5d",
+      "value": -192.65799309000067,
+      "percentile_5y": null,
+      "percentile_10y": null,
+      "last_seen": "2026-12-24",
+      "days_stale": 1,
+      "source": "market_observations"
+    },
+    {
+      "indicator": "cn_financing_to_float_pct",
+      "value": 2.5061264040449376,
+      "percentile_5y": null,
+      "percentile_10y": null,
+      "last_seen": "2026-12-24",
+      "days_stale": 1,
+      "source": "market_observations"
+    },
+    {
+      "indicator": "cn_m2_yoy",
+      "value": 7.1,
+      "percentile_5y": null,
+      "percentile_10y": null,
+      "last_seen": "2026-11-01",
+      "days_stale": 54,
+      "source": "akshare_cn"
+    },
+    {
+      "indicator": "cn_margin_balance",
+      "value": 22065.18064243,
+      "percentile_5y": 75.07936507936508,
+      "percentile_10y": 87.53968253968254,
+      "last_seen": "2026-12-24",
+      "days_stale": 1,
+      "source": "market_observations"
+    },
+    {
+      "indicator": "cn_north_5d",
+      "value": -50.35970000000009,
+      "percentile_5y": 27.063492063492063,
+      "percentile_10y": 17.345132743362832,
+      "last_seen": "2024-08-16",
+      "days_stale": 861,
+      "source": "akshare_flow"
+    },
+    {
+      "indicator": "cn_social_financing_12m",
+      "value": 347103.0,
+      "percentile_5y": 72.46031746031746,
+      "percentile_10y": 81.98412698412699,
+      "last_seen": "2026-04-01",
+      "days_stale": 268,
+      "source": "akshare_cn"
+    },
+    {
+      "indicator": "cn_south_5d",
+      "value": -139.6534000000001,
+      "percentile_5y": 2.7777777777777777,
+      "percentile_10y": 1.8253968253968256,
+      "last_seen": "2026-12-24",
+      "days_stale": 1,
+      "source": "akshare_flow"
+    },
+    {
+      "indicator": "cn_usdcny_pressure",
+      "value": 6.7052001953125,
+      "percentile_5y": 11.230158730158731,
+      "percentile_10y": 29.78174603174603,
+      "last_seen": "2026-12-25",
+      "days_stale": 0,
+      "source": "derived"
+    },
+    {
+      "indicator": "csi300",
+      "value": 3902.84,
+      "percentile_5y": 37.301587301587304,
+      "percentile_10y": 46.07142857142857,
+      "last_seen": "2026-12-25",
+      "days_stale": 0,
+      "source": "csindex"
+    },
+    {
+      "indicator": "csi300_median_pe_ttm",
+      "value": 18.0,
+      "percentile_5y": 6.666666666666667,
+      "percentile_10y": 7.5,
+      "last_seen": "2026-12-25",
+      "days_stale": 0,
+      "source": "akshare_cn"
+    },
+    {
+      "indicator": "csi300_pb",
+      "value": 1.34,
+      "percentile_5y": 46.666666666666664,
+      "percentile_10y": 28.333333333333332,
+      "last_seen": "2026-12-25",
+      "days_stale": 0,
+      "source": "akshare_cn"
+    },
+    {
+      "indicator": "csi300_pe_ttm",
+      "value": 12.66,
+      "percentile_5y": 76.66666666666667,
+      "percentile_10y": 62.5,
+      "last_seen": "2026-12-25",
+      "days_stale": 0,
+      "source": "akshare_cn"
+    },
+    {
+      "indicator": "dxy",
+      "value": 106.05999755859375,
+      "percentile_5y": 83.88888888888889,
+      "percentile_10y": 91.94444444444444,
+      "last_seen": "2026-12-24",
+      "days_stale": 1,
+      "source": "yfinance_macro"
+    },
+    {
+      "indicator": "gold_futures",
+      "value": 3646.699951171875,
+      "percentile_5y": 74.68253968253968,
+      "percentile_10y": 87.34126984126985,
+      "last_seen": "2026-12-24",
+      "days_stale": 1,
+      "source": "yfinance_macro"
+    },
+    {
+      "indicator": "hk_aggregate_balance",
+      "value": 54208.0,
+      "percentile_5y": 63.92857142857142,
+      "percentile_10y": 33.11507936507937,
+      "last_seen": "2026-12-24",
+      "days_stale": 1,
+      "source": "hkma_monetary_base"
+    },
+    {
+      "indicator": "hk_ewh_yield_ttm",
+      "value": 1.9783198377357993,
+      "percentile_5y": 0.4761904761904762,
+      "percentile_10y": 0.2777777777777778,
+      "last_seen": "2026-12-24",
+      "days_stale": 1,
+      "source": "yfinance_hk"
+    },
+    {
+      "indicator": "hk_hibor_1m",
+      "value": 4.05625,
+      "percentile_5y": 67.93650793650794,
+      "percentile_10y": 83.96825396825398,
+      "last_seen": "2026-12-24",
+      "days_stale": 1,
+      "source": "akshare_hk"
+    },
+    {
+      "indicator": "hk_monetary_base",
+      "value": 2104902.0,
+      "percentile_5y": 85.63492063492063,
+      "percentile_10y": 83.33333333333334,
+      "last_seen": "2026-12-24",
+      "days_stale": 1,
+      "source": "hkma_monetary_base"
+    },
+    {
+      "indicator": "hk_vhsi",
+      "value": 18.71,
+      "percentile_5y": 6.23015873015873,
+      "percentile_10y": 23.817966903073287,
+      "last_seen": "2026-12-24",
+      "days_stale": 1,
+      "source": "akshare_hk"
+    },
+    {
+      "indicator": "hkdcny",
+      "value": 0.855696976184845,
+      "percentile_5y": 12.936507936507939,
+      "percentile_10y": 31.26984126984127,
+      "last_seen": "2026-12-24",
+      "days_stale": 1,
+      "source": "yfinance_macro"
+    },
+    {
+      "indicator": "hsi",
+      "value": 22697.41015625,
+      "percentile_5y": 60.952380952380956,
+      "percentile_10y": 31.98412698412698,
+      "last_seen": "2026-12-24",
+      "days_stale": 1,
+      "source": "yfinance_macro"
+    },
+    {
+      "indicator": "sp500",
+      "value": 7430.93017578125,
+      "percentile_5y": 91.34920634920634,
+      "percentile_10y": 95.67460317460318,
+      "last_seen": "2026-12-24",
+      "days_stale": 1,
+      "source": "yfinance_macro"
+    },
+    {
+      "indicator": "us10y_real_yield",
+      "value": 2.87,
+      "percentile_5y": 98.25396825396825,
+      "percentile_10y": 99.12698412698413,
+      "last_seen": "2026-12-24",
+      "days_stale": 1,
+      "source": "treasury_real_yield"
+    },
+    {
+      "indicator": "us10y_yield",
+      "value": 5.0279998779296875,
+      "percentile_5y": 97.5,
+      "percentile_10y": 98.75,
+      "last_seen": "2026-12-24",
+      "days_stale": 1,
+      "source": "yfinance_macro"
+    },
+    {
+      "indicator": "us2y_yield",
+      "value": 4.85,
+      "percentile_5y": 89.76190476190476,
+      "percentile_10y": 94.88095238095238,
+      "last_seen": "2026-12-24",
+      "days_stale": 1,
+      "source": "treasury_yield_curve"
+    },
+    {
+      "indicator": "us3m_yield",
+      "value": 4.46,
+      "percentile_5y": 61.54761904761905,
+      "percentile_10y": 80.77380952380952,
+      "last_seen": "2026-12-24",
+      "days_stale": 1,
+      "source": "treasury_yield_curve"
+    },
+    {
+      "indicator": "us_baa10y_spread",
+      "value": 1.58,
+      "percentile_5y": 24.92063492063492,
+      "percentile_10y": 12.55952380952381,
+      "last_seen": "2026-12-23",
+      "days_stale": 2,
+      "source": "fred"
+    },
+    {
+      "indicator": "us_cape",
+      "value": 38.33139198048194,
+      "percentile_5y": 77.61904761904762,
+      "percentile_10y": 87.93650793650794,
+      "last_seen": "2026-12-01",
+      "days_stale": 24,
+      "source": "yale_shiller"
+    },
+    {
+      "indicator": "us_cape_shiller",
+      "value": 38.33139198048194,
+      "percentile_5y": 77.61904761904762,
+      "percentile_10y": 87.93650793650794,
+      "last_seen": "2026-12-01",
+      "days_stale": 24,
+      "source": "yale_shiller"
+    },
+    {
+      "indicator": "us_cpi_first_print",
+      "value": -0.1,
+      "percentile_5y": null,
+      "percentile_10y": null,
+      "last_seen": "2026-12-10",
+      "days_stale": 15,
+      "source": "market_observations"
+    },
+    {
+      "indicator": "us_cpi_mom_observed",
+      "value": -0.1,
+      "percentile_5y": null,
+      "percentile_10y": null,
+      "last_seen": "2026-11-01",
+      "days_stale": 54,
+      "source": "market_observations"
+    },
+    {
+      "indicator": "us_cpi_prior_revision",
+      "value": 0.0,
+      "percentile_5y": null,
+      "percentile_10y": null,
+      "last_seen": "2026-12-10",
+      "days_stale": 15,
+      "source": "market_observations"
+    },
+    {
+      "indicator": "us_effr",
+      "value": 4.14,
+      "percentile_5y": 44.801587301587304,
+      "percentile_10y": 72.40079365079364,
+      "last_seen": "2026-12-23",
+      "days_stale": 2,
+      "source": "fred"
+    },
+    {
+      "indicator": "us_erp",
+      "value": 1.1236102236421726,
+      "percentile_5y": 2.9365079365079363,
+      "percentile_10y": 1.4682539682539681,
+      "last_seen": "2026-12-25",
+      "days_stale": 0,
+      "source": "derived"
+    },
+    {
+      "indicator": "us_hy_oas",
+      "value": 3.55,
+      "percentile_5y": 92.43002544529261,
+      "percentile_10y": 92.43002544529261,
+      "last_seen": "2026-12-23",
+      "days_stale": 2,
+      "source": "fred"
+    },
+    {
+      "indicator": "us_nfci",
+      "value": -0.438,
+      "percentile_5y": 40.476190476190474,
+      "percentile_10y": 65.17857142857143,
+      "last_seen": "2026-12-18",
+      "days_stale": 7,
+      "source": "fred"
+    },
+    {
+      "indicator": "us_on_rrp",
+      "value": 0.85,
+      "percentile_5y": 10.396825396825397,
+      "percentile_10y": 17.3015873015873,
+      "last_seen": "2026-12-24",
+      "days_stale": 1,
+      "source": "fred"
+    },
+    {
+      "indicator": "us_payroll_change_observed",
+      "value": -6.0,
+      "percentile_5y": null,
+      "percentile_10y": null,
+      "last_seen": "2026-11-01",
+      "days_stale": 54,
+      "source": "market_observations"
+    },
+    {
+      "indicator": "us_payroll_first_print",
+      "value": -6.0,
+      "percentile_5y": null,
+      "percentile_10y": null,
+      "last_seen": "2026-12-04",
+      "days_stale": 21,
+      "source": "market_observations"
+    },
+    {
+      "indicator": "us_payroll_prior_revision",
+      "value": -21.0,
+      "percentile_5y": null,
+      "percentile_10y": null,
+      "last_seen": "2026-12-04",
+      "days_stale": 21,
+      "source": "market_observations"
+    },
+    {
+      "indicator": "us_pe_ttm",
+      "value": 25.04,
+      "percentile_5y": 43.96825396825397,
+      "percentile_10y": 56.507936507936506,
+      "last_seen": "2026-11-17",
+      "days_stale": 38,
+      "source": "multpl"
+    },
+    {
+      "indicator": "us_reserve_balances",
+      "value": 2995713.0,
+      "percentile_5y": 64.08629441624365,
+      "percentile_10y": 64.08629441624365,
+      "last_seen": "2026-12-16",
+      "days_stale": 9,
+      "source": "fred"
+    },
+    {
+      "indicator": "us_shiller_real_dividend",
+      "value": 82.2326531070072,
+      "percentile_5y": 96.5079365079365,
+      "percentile_10y": 98.25396825396825,
+      "last_seen": "2026-09-01",
+      "days_stale": 115,
+      "source": "yale_shiller"
+    },
+    {
+      "indicator": "us_shiller_real_earnings",
+      "value": 296.39480755386717,
+      "percentile_5y": 100.0,
+      "percentile_10y": 100.0,
+      "last_seen": "2026-09-01",
+      "days_stale": 115,
+      "source": "yale_shiller"
+    },
+    {
+      "indicator": "us_shiller_real_price",
+      "value": 7405.98,
+      "percentile_5y": 89.60317460317461,
+      "percentile_10y": 94.8015873015873,
+      "last_seen": "2026-12-01",
+      "days_stale": 24,
+      "source": "yale_shiller"
+    },
+    {
+      "indicator": "us_sofr",
+      "value": 4.19,
+      "percentile_5y": 44.24603174603175,
+      "percentile_10y": 67.71454795777879,
+      "last_seen": "2026-12-23",
+      "days_stale": 2,
+      "source": "fred"
+    },
+    {
+      "indicator": "us_t10y2y",
+      "value": 0.1900000000000004,
+      "percentile_5y": 52.34126984126984,
+      "percentile_10y": 34.067460317460316,
+      "last_seen": "2026-12-24",
+      "days_stale": 1,
+      "source": "treasury_yield_curve"
+    },
+    {
+      "indicator": "us_t10y3m",
+      "value": 0.5800000000000001,
+      "percentile_5y": 74.32539682539682,
+      "percentile_10y": 54.007936507936506,
+      "last_seen": "2026-12-24",
+      "days_stale": 1,
+      "source": "treasury_yield_curve"
+    },
+    {
+      "indicator": "us_tga_balance",
+      "value": 872525.0,
+      "percentile_5y": 81.98412698412699,
+      "percentile_10y": 80.11904761904762,
+      "last_seen": "2026-12-23",
+      "days_stale": 2,
+      "source": "treasury_dts"
+    },
+    {
+      "indicator": "us_tga_deposits",
+      "value": 26197.0,
+      "percentile_5y": 27.68313458262351,
+      "percentile_10y": 27.68313458262351,
+      "last_seen": "2026-12-23",
+      "days_stale": 2,
+      "source": "treasury_dts"
+    },
+    {
+      "indicator": "us_tga_withdrawals",
+      "value": 59440.0,
+      "percentile_5y": 49.23339011925042,
+      "percentile_10y": 49.23339011925042,
+      "last_seen": "2026-12-23",
+      "days_stale": 2,
+      "source": "treasury_dts"
+    },
+    {
+      "indicator": "us_tr_cape_shiller",
+      "value": 40.775024179147906,
+      "percentile_5y": 75.87301587301587,
+      "percentile_10y": 83.53174603174604,
+      "last_seen": "2026-12-01",
+      "days_stale": 24,
+      "source": "yale_shiller"
+    },
+    {
+      "indicator": "us_umich_sentiment",
+      "value": 51.5,
+      "percentile_5y": null,
+      "percentile_10y": null,
+      "last_seen": "2026-11-01",
+      "days_stale": 54,
+      "source": "fred"
+    },
+    {
+      "indicator": "us_walcl",
+      "value": 6749679.0,
+      "percentile_5y": 34.20634920634921,
+      "percentile_10y": 48.80952380952381,
+      "last_seen": "2026-12-16",
+      "days_stale": 9,
+      "source": "fred"
+    },
+    {
+      "indicator": "usdcny",
+      "value": 6.7052001953125,
+      "percentile_5y": 11.666666666666666,
+      "percentile_10y": 29.72222222222222,
+      "last_seen": "2026-12-24",
+      "days_stale": 1,
+      "source": "yfinance_macro"
+    },
+    {
+      "indicator": "vix",
+      "value": 14.819999694824219,
+      "percentile_5y": 19.960317460317462,
+      "percentile_10y": 30.376984126984123,
+      "last_seen": "2026-12-24",
+      "days_stale": 1,
+      "source": "yfinance_macro"
+    }
+  ]
+}
