@@ -32,12 +32,14 @@ dashboard_app = typer.Typer(no_args_is_help=True, help="Local Streamlit app + st
 notify_app = typer.Typer(no_args_is_help=True, help="State-change push notifications (Bark / Telegram)")
 report_app = typer.Typer(no_args_is_help=True, help="LLM-narrated daily macro briefs (Phase 3)")
 warehouse_app = typer.Typer(no_args_is_help=True, help="Persistent DuckDB warehouse for daily data accumulation")
+context_app = typer.Typer(no_args_is_help=True, help="Agent-ready deterministic research context helpers")
 app.add_typer(ingest_app, name="ingest")
 app.add_typer(transform_app, name="transform")
 app.add_typer(dashboard_app, name="dashboard")
 app.add_typer(notify_app, name="notify")
 app.add_typer(report_app, name="report")
 app.add_typer(warehouse_app, name="warehouse")
+app.add_typer(context_app, name="context")
 app.add_typer(investment_index_app, name="investment-index")
 ingest_app.add_typer(equibles_app, name="equibles")
 
@@ -241,6 +243,27 @@ def ingest_market_observations() -> None:
     typer.echo(f"[observations] {count} rows -> {path}")
 
 
+@ingest_app.command("sectors")
+def ingest_sectors(
+    lookback_days: int = typer.Option(1500, "--lookback-days", help="Calendar days of OHLCV history to fetch"),
+    end: str | None = typer.Option(None, "--end", help="End date YYYY-MM-DD (default: today)"),
+) -> None:
+    """Collect daily OHLCV for 30 CN/HK/US sector & theme ETFs and CN official share disclosures."""
+    from finsynapse.providers.sectors import run
+
+    end_date = date.fromisoformat(end) if end else None
+    summary = run(lookback_days=lookback_days, end=end_date)
+    typer.echo(f"[sectors] wrote {summary['total_rows']:,} rows -> {summary['parquet_path']}")
+    for market, stats in summary["markets"].items():
+        missing = f" missing={stats['missing']}" if stats["missing"] else ""
+        typer.echo(
+            f"  {market.upper()}: {stats['symbols_present']}/{stats['symbols_expected']} symbols "
+            f"({stats['rows']:,} rows, max={stats['max_date']}){missing}"
+        )
+    if summary.get("flows_path"):
+        typer.echo(f"[sectors] CN flows -> {summary['flows_path']}")
+
+
 @transform_app.command("us-economy")
 def transform_us_economy(equibles: bool = typer.Option(False, "--equibles")) -> None:
     """Build public US economy data or clean the private Equibles snapshot."""
@@ -249,6 +272,24 @@ def transform_us_economy(equibles: bool = typer.Option(False, "--equibles")) -> 
     paths = (us_economy.private(),) if equibles else us_economy.public()
     for path in paths:
         typer.echo(f"[US economy] wrote -> {path}")
+
+
+@transform_app.command("sectors")
+def transform_sectors() -> None:
+    """Compute weekly RRG rotation and 3Y composite crowding for CN/HK/US sector ETFs."""
+    from finsynapse.transform import sectors
+
+    result = sectors.run()
+    typer.echo(f"[sectors] daily -> {result['daily_path']}")
+    typer.echo(f"[sectors] rrg   -> {result['rrg_path']}")
+    typer.echo(f"[sectors] view  -> {result['display_path']}")
+    for market, m in result["display"]["markets"].items():
+        buckets = m["summary_buckets"]
+        typer.echo(
+            f"  {market.upper()} (as_of={m['as_of']}, week={m['week_as_of']}): "
+            f"total={m['counts']['total']} golden={len(buckets['golden_watch'])} "
+            f"overheated={len(buckets['overheated_warning'])} cold={len(buckets['contrarian_cold'])}"
+        )
 
 
 @dashboard_app.command("serve")
@@ -459,6 +500,35 @@ def warehouse_rebuild(
             typer.secho(f"  ✓ {r['table']}: {r.get('total_rows', 0):,} rows", fg=typer.colors.GREEN)
     finally:
         wh.close()
+
+
+@context_app.command("pack")
+def context_pack(
+    market: str = typer.Option("all", "--market", "-m", help="all | cn | hk | us"),
+    ticker: str | None = typer.Option(None, "--ticker", "-t", help="Optional ticker filter for existing reports"),
+    industry: str | None = typer.Option(None, "--industry", "-i", help="Optional industry keyword filter"),
+    offline: bool = typer.Option(False, "--offline", help="Read local files only without remote fallback"),
+) -> None:
+    """Output a concise (<1.5k tokens) deterministic Markdown research context pack."""
+    from finsynapse.mcp_server import PUBLIC_API_BASE, pack_research_context
+
+    md = pack_research_context(
+        market=market,
+        ticker=ticker,
+        industry=industry,
+        remote_base=None if offline else PUBLIC_API_BASE,
+    )
+    typer.echo(md, nl=False)
+
+
+@app.command("mcp")
+def mcp_serve(
+    offline: bool = typer.Option(False, "--offline", help="Disable remote GitHub Pages API fallback"),
+) -> None:
+    """Start the zero-dependency read-only FinSynapse MCP server over stdio."""
+    from finsynapse.mcp_server import PUBLIC_API_BASE, serve_stdio
+
+    serve_stdio(remote_base=None if offline else PUBLIC_API_BASE)
 
 
 if __name__ == "__main__":
