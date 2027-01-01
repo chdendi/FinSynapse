@@ -29,6 +29,8 @@ import pandas as pd
 
 from finsynapse.dashboard import sectors as _sectors
 from finsynapse.dashboard.data import MARKETS, DashboardData
+from finsynapse.eval.shadow import build_shadow_summary as _build_shadow_summary
+from finsynapse.eval.shadow import load_shadow_summary as _load_shadow_summary
 from finsynapse.research.registry import scan_research as _scan_research
 from finsynapse.transform.analogs import build_analogs as _build_analogs
 
@@ -43,6 +45,7 @@ ENDPOINT_DESCRIPTIONS: dict[str, str] = {
     "sectors_latest.json": "CN/HK/US sector & theme ETF weekly RRG rotation coordinates, 6-week trails, and 3Y composite crowding scores.",
     "analogs_latest.json": "Historical 1-year conditional forward-return and max-drawdown distributions for current market temperature bands.",
     "research_radar.json": "Read-only index of company and supply-chain research reports under research/ with review staleness.",
+    "investment_index_shadow.json": "Shadow Mode Investment Index v2.1 (zero-tuned equal-weight) vs v1 side-by-side readings and component attribution.",
 }
 
 
@@ -299,6 +302,16 @@ def write_all(data: DashboardData, out_dir: Path, *, generated_at_utc: str | Non
             p = api_dir / "research_radar.json"
             p.write_text(json.dumps(radar, indent=2, ensure_ascii=False), encoding="utf-8")
             written.append(p)
+
+    shadow_payload = _load_shadow_summary(data.silver_dir)
+    if shadow_payload is None and not data.macro.empty:
+        _, computed_shadow = _build_shadow_summary(data.temperature, data.macro, generated_at_utc=generated_at_utc)
+        if computed_shadow.get("markets"):
+            shadow_payload = computed_shadow
+    if shadow_payload:
+        p = api_dir / "investment_index_shadow.json"
+        p.write_text(json.dumps(shadow_payload, indent=2, ensure_ascii=False), encoding="utf-8")
+        written.append(p)
 
     asof = temp_latest["asof"]
     endpoints = [p.name for p in written] + ["manifest.json"]

@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chdendi.github.io/FinSynapse/schemas/api/v2/investment_index_shadow.schema.json",
+  "title": "FinSynapse Investment Index v2.1 Shadow Mode Summary",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "model_version",
+    "status",
+    "asof",
+    "generated_at_utc",
+    "promotion_criteria",
+    "markets",
+    "scoreboard"
+  ],
+  "properties": {
+    "schema_version": { "type": "string" },
+    "model_version": { "type": "string" },
+    "status": { "type": "string", "enum": ["shadow_mode_only", "promoted"] },
+    "asof": { "type": ["string", "null"] },
+    "generated_at_utc": { "type": "string" },
+    "note": { "type": "string" },
+    "promotion_criteria": {
+      "type": "object",
+      "required": [
+        "min_prospective_oos_sessions",
+        "require_block_bootstrap_ci_gt_zero",
+        "require_non_negative_cn_delta",
+        "require_lower_us_drawdown_ic"
+      ],
+      "properties": {
+        "min_prospective_oos_sessions": { "type": "integer", "minimum": 1 },
+        "require_block_bootstrap_ci_gt_zero": { "type": "boolean" },
+        "require_non_negative_cn_delta": { "type": "boolean" },
+        "require_lower_us_drawdown_ic": { "type": "boolean" }
+      }
+    },
+    "markets": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["market", "date", "v1_score", "v2_score", "delta_v2_minus_v1", "history_rows", "components"],
+        "properties": {
+          "market": { "type": "string", "enum": ["cn", "hk", "us"] },
+          "date": { "type": "string" },
+          "v1_score": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+          "v2_score": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+          "delta_v2_minus_v1": { "type": ["number", "null"] },
+          "history_rows": { "type": "integer", "minimum": 0 },
+          "components": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "label_zh", "label_en", "weight", "value"],
+              "properties": {
+                "id": { "type": "string" },
+                "label_zh": { "type": "string" },
+                "label_en": { "type": "string" },
+                "weight": { "type": "number" },
+                "value": { "type": ["number", "null"] }
+              }
+            }
+          }
+        }
+      }
+    },
+    "scoreboard": { "type": "object" }
+  }
+}

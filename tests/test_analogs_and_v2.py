@@ -130,9 +130,69 @@ def test_predict_v2_preserves_cn_flips_hk_sentiment_and_bounds_outputs() -> None
     cn_v2 = v2.loc[v2["market"] == "cn", PREDICTION].to_numpy()
     np.testing.assert_allclose(cn_v2, cn_v1)
 
-    # HK: 0.4*(100-20) + 0.4*(100-30) + 0.2*(80) = 32 + 28 + 16 = 76.0 (vs v1 = 50.0)
+    # HK v2.1 equal-weight 1/3: (100-20 + 100-30 + 80) / 3 = 230 / 3 = 76.6667 (vs v1 = 50.0)
     hk_v2 = v2.loc[v2["market"] == "hk", PREDICTION].iloc[-1]
-    assert abs(hk_v2 - 76.0) < 1e-6
+    assert abs(hk_v2 - (230.0 / 3.0)) < 1e-6
+
+
+def test_shadow_ledger_and_schema_validation(tmp_path: Path) -> None:
+    from finsynapse.eval.investment_index_v2 import (
+        audit_crisis_slices,
+        predict_v2_detailed,
+        run_ablation_and_sensitivity,
+    )
+    from finsynapse.eval.shadow import SHADOW_LEDGER_FILENAME, SHADOW_SUMMARY_FILENAME, run_shadow
+
+    dates = pd.date_range("2020-01-02", periods=340, freq="B")
+    temp = pd.DataFrame(
+        [
+            {"date": d, "market": "cn", "overall": 42.0, "valuation": 40.0, "sentiment": 45.0, "liquidity": 41.0}
+            for d in dates
+        ]
+        + [
+            {"date": d, "market": "hk", "overall": 55.0, "valuation": 25.0, "sentiment": 75.0, "liquidity": 35.0}
+            for d in dates
+        ]
+        + [
+            {"date": d, "market": "us", "overall": 62.0, "valuation": 78.0, "sentiment": 52.0, "liquidity": 50.0}
+            for d in dates
+        ]
+    )
+    macro = pd.DataFrame(
+        [{"date": d, "indicator": "sp500", "value": 3000.0 + i * 2.0} for i, d in enumerate(dates)]
+        + [{"date": d, "indicator": "hsi", "value": 20000.0 + i * 5.0} for i, d in enumerate(dates)]
+        + [{"date": d, "indicator": "csi300", "value": 3800.0 + i * 1.5} for i, d in enumerate(dates)]
+        + [{"date": d, "indicator": "us_baa10y_spread", "value": 2.4 - i * 0.001} for i, d in enumerate(dates)]
+    )
+
+    silver = tmp_path / "silver"
+    silver.mkdir()
+    temp.to_parquet(silver / "temperature_daily.parquet", index=False)
+    macro.to_parquet(silver / "macro_daily.parquet", index=False)
+
+    detailed = predict_v2_detailed(temp, macro)
+    assert {"v1_score", PREDICTION, "delta_v2_minus_v1", "us_baa_level_pct", "hk_pro_sent"}.issubset(detailed.columns)
+
+    ledger_path = silver / SHADOW_LEDGER_FILENAME
+    summary_path = silver / SHADOW_SUMMARY_FILENAME
+    payload = run_shadow(silver, ledger_out=ledger_path, summary_out=summary_path)
+    assert ledger_path.is_file() and summary_path.is_file()
+    assert payload["status"] == "shadow_mode_only"
+    assert set(payload["markets"].keys()) == {"cn", "hk", "us"}
+    assert len(payload["markets"]["us"]["components"]) == 3
+    assert len(payload["markets"]["hk"]["components"]) == 3
+
+    schema = json.loads(Path("schemas/api/v2/investment_index_shadow.schema.json").read_text(encoding="utf-8"))
+    validate(payload, schema, cls=Draft202012Validator)
+
+    # Verify ablation and crisis slice audit run cleanly on matured cases
+    from finsynapse.eval.investment_index import LabelConfig, build_cases
+
+    cases = build_cases(macro, LabelConfig.load())
+    ab = run_ablation_and_sensitivity(cases, temp, macro)
+    assert len(ab) >= 10
+    slices = audit_crisis_slices(cases, predict_v2(temp, macro), build_v1_predictions(temp))
+    assert "us" in slices and "hk" in slices
 
 
 def test_rigor_helpers_on_synthetic_series() -> None:

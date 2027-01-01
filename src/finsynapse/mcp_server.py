@@ -132,6 +132,34 @@ def get_research_radar(
     return payload or {"available": False, "error": "research_radar unavailable"}
 
 
+def get_investment_index_shadow(
+    market: str = "all",
+    *,
+    dist_api_dir: Path | None = None,
+    silver_dir: Path | None = None,
+    remote_base: str | None = PUBLIC_API_BASE,
+) -> dict[str, Any]:
+    from finsynapse.eval.shadow import load_shadow_summary
+
+    payload = load_shadow_summary(silver_dir or _cfg.settings.silver_dir)
+    if payload is None:
+        payload = _fetch_endpoint("investment_index_shadow.json", dist_api_dir=dist_api_dir, remote_base=remote_base)
+    if payload is None:
+        return {"available": False, "error": "investment_index_shadow.json unavailable locally or remotely"}
+    key = market.lower().strip()
+    if key != "all" and key in payload.get("markets", {}):
+        return {
+            "schema_version": payload.get("schema_version"),
+            "model_version": payload.get("model_version"),
+            "status": payload.get("status"),
+            "asof": payload.get("asof"),
+            "market": key,
+            "data": payload["markets"][key],
+            "scoreboard": (payload.get("scoreboard") or {}).get("by_market", {}).get(key),
+        }
+    return payload
+
+
 def pack_research_context(
     *,
     market: str = "all",
@@ -205,6 +233,21 @@ def pack_research_context(
                         f"ex60={it['excess_60d']}% crowd={it['crowding_score']} ({it['signal_tag']})"
                     )
 
+    shadow = get_investment_index_shadow(
+        "all", dist_api_dir=dist_api_dir, silver_dir=silver_dir, remote_base=remote_base
+    )
+    if shadow.get("markets"):
+        lines.append(f"\n## 4. Investment Index v2.1 Shadow Mode (as_of: {shadow.get('asof')})")
+        for m in target_markets:
+            sm = shadow["markets"].get(m)
+            if not sm:
+                continue
+            comps = ", ".join(f"{c['id']}={c['value']}" for c in sm.get("components", []))
+            lines.append(
+                f"- **{m.upper()}**: v1=`{sm.get('v1_score')}` vs v2.1=`{sm.get('v2_score')}` "
+                f"(Δ={sm.get('delta_v2_minus_v1'):+.1f}) | {comps}"
+            )
+
     radar = get_research_radar(research_dir=research_dir, dist_api_dir=dist_api_dir, remote_base=remote_base)
     reports = radar.get("reports") or []
     if reports:
@@ -217,7 +260,7 @@ def pack_research_context(
         if industry:
             ind = industry.lower()
             filtered = [r for r in filtered if ind in (r.get("industry") or "").lower() or ind in r["title"].lower()]
-        lines.append(f"\n## 4. Existing Research Reports ({len(filtered)} matched / {len(reports)} total)")
+        lines.append(f"\n## 5. Existing Research Reports ({len(filtered)} matched / {len(reports)} total)")
         for r in filtered[:8]:
             lines.append(
                 f"- [{r['kind']}] **{r['title']}** (`{r['path']}`) | as_of={r['as_of']} | "
@@ -258,8 +301,16 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
         "inputSchema": {"type": "object", "properties": {}},
     },
     {
+        "name": "get_investment_index_shadow",
+        "description": "Get Shadow Mode Investment Index v2.1 (zero-tuned equal-weight) vs v1 side-by-side scores, factor attribution, and matured backtest scoreboard.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"market": {"type": "string", "enum": ["all", "cn", "hk", "us"], "default": "all"}},
+        },
+    },
+    {
         "name": "pack_research_context",
-        "description": "Generate a concise (<1.5k tokens) Markdown context pack combining macro temperature, historical odds, sector rotation, and existing research.",
+        "description": "Generate a concise (<1.5k tokens) Markdown context pack combining macro temperature, historical odds, sector rotation, v2.1 shadow, and existing research.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -329,6 +380,14 @@ def handle_mcp_request(
                 text = json.dumps(res, ensure_ascii=False, indent=2)
             elif name == "get_research_radar":
                 res = get_research_radar(research_dir=research_dir, dist_api_dir=dist_api_dir, remote_base=remote_base)
+                text = json.dumps(res, ensure_ascii=False, indent=2)
+            elif name == "get_investment_index_shadow":
+                res = get_investment_index_shadow(
+                    str(args.get("market", "all")),
+                    dist_api_dir=dist_api_dir,
+                    silver_dir=silver_dir,
+                    remote_base=remote_base,
+                )
                 text = json.dumps(res, ensure_ascii=False, indent=2)
             elif name == "pack_research_context":
                 text = pack_research_context(

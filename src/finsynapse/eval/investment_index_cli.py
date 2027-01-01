@@ -108,3 +108,33 @@ def evaluate(
         raise typer.Exit(1) from exc
 
     typer.echo(report, nl=False)
+
+
+@app.command("shadow")
+def shadow(
+    silver_dir: Annotated[Path | None, typer.Option(help="Directory containing macro and temperature silver")] = None,
+    cases: Annotated[Path | None, typer.Option(help="Optional investment-index cases parquet")] = None,
+    ledger_out: Annotated[Path | None, typer.Option(help="Parquet ledger output path")] = None,
+    out: Annotated[Path | None, typer.Option(help="JSON summary output path")] = None,
+    as_of: Annotated[str | None, typer.Option(help="Optional cutoff date YYYY-MM-DD")] = None,
+) -> None:
+    """Compute Shadow Mode Investment Index v2.1 ledger and JSON summary alongside v1."""
+    from finsynapse.eval.shadow import SHADOW_LEDGER_FILENAME, SHADOW_SUMMARY_FILENAME, run_shadow
+
+    silver = silver_dir or settings_module.settings.silver_dir
+    ledger_path = ledger_out or (silver / SHADOW_LEDGER_FILENAME)
+    summary_path = out or (silver / SHADOW_SUMMARY_FILENAME)
+    try:
+        cutoff = date.fromisoformat(as_of) if as_of is not None else None
+        payload = run_shadow(
+            silver,
+            cases_path=cases,
+            ledger_out=ledger_path,
+            summary_out=summary_path,
+            as_of=cutoff,
+        )
+    except (OSError, KeyError, TypeError, ValueError, yaml.YAMLError) as exc:
+        typer.echo(f"[investment-index shadow] {exc}", err=True)
+        raise typer.Exit(1) from exc
+
+    typer.echo(json.dumps(payload, indent=2, ensure_ascii=False))

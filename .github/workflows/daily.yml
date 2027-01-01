@@ -151,6 +151,7 @@ jobs:
         run: |
           uv run finsynapse investment-index build
           uv run finsynapse investment-index evaluate --out data/silver/investment_index_eval.json
+          uv run finsynapse investment-index shadow --out data/silver/investment_index_shadow.json
 
       - name: Restore last public US economy dataset
         uses: actions/cache@v5

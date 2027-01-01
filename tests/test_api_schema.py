@@ -23,6 +23,7 @@ ENDPOINTS = {
     "sectors_latest.json": "sectors_latest.schema.json",
     "analogs_latest.json": "analogs_latest.schema.json",
     "research_radar.json": "research_radar.schema.json",
+    "investment_index_shadow.json": "investment_index_shadow.schema.json",
 }
 
 

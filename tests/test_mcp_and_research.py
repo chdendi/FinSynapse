@@ -163,6 +163,7 @@ def test_mcp_stdio_protocol_and_all_five_tools(tmp_path: Path) -> None:
         "get_sector_rotation",
         "get_historical_analogs",
         "get_research_radar",
+        "get_investment_index_shadow",
         "pack_research_context",
     }
 
@@ -177,6 +178,7 @@ def test_mcp_stdio_protocol_and_all_five_tools(tmp_path: Path) -> None:
         ("get_sector_rotation", {"market": "us"}),
         ("get_historical_analogs", {"market": "us"}),
         ("get_research_radar", {}),
+        ("get_investment_index_shadow", {"market": "us"}),
         ("pack_research_context", {"market": "us", "ticker": "NVDA"}),
     ]:
         resp = handle_mcp_request(
