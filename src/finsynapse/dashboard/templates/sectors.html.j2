@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ copy.title }} · FinSynapse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif&family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet">
+{% if view %}<script src="../plotly.min.js" defer charset="utf-8"></script>{% endif %}
+{% include '_clarity.html.j2' %}
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f4f3ed;
+    --paper: #fcfbf6;
+    --ink: #1e2d2a;
+    --muted: #54645e;
+    --line: #d7ddd1;
+    --focus: #256054;
+    --hot: #b5453a;
+    --hot-bg: rgba(181, 69, 58, 0.1);
+    --gold: #9b7a50;
+    --gold-bg: rgba(184, 149, 106, 0.14);
+    --cold: #4a6b7f;
+    --cold-bg: rgba(91, 123, 143, 0.12);
+    --good: #256054;
+    --good-bg: rgba(37, 96, 84, 0.1);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.55 "DM Sans", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--focus); text-underline-offset: .2em; }
+  nav { min-height: 62px; border-bottom: 1px solid var(--line); background: var(--paper); position: sticky; top: 0; z-index: 20; }
+  nav > div, main { width: min(1220px, calc(100% - 36px)); margin: auto; }
+  nav > div { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 62px; flex-wrap: wrap; padding: 8px 0; }
+  nav strong { font-size: 1.08rem; color: var(--ink); text-decoration: none; }
+  nav a.brand { text-decoration: none; }
+  .nav-links { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; font-size: .92rem; }
+  .nav-links a[aria-current="page"] { font-weight: 700; color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; }
+  header.hero { padding: 34px 0 22px; border-bottom: 1px solid var(--line); }
+  h1, h2, h3, p { margin: 0; }
+  h1 {
+    font-family: "Instrument Serif", "Noto Serif SC", Georgia, serif;
+    font-weight: 600;
+    font-size: clamp(2.1rem, 5.2vw, 3.35rem);
+    line-height: 1.1;
+    letter-spacing: -.02em;
+  }
+  h2 { font-family: "Noto Serif SC", "DM Sans", serif; font-size: 1.15rem; margin-bottom: 6px; }
+  .subtitle { margin-top: 10px; color: var(--muted); font-size: .95rem; }
+  .meta-strip { margin-top: 10px; display: flex; gap: 16px; flex-wrap: wrap; color: var(--muted); font-size: .82rem; }
+  .tabs { display: flex; gap: 8px; margin: 22px 0 18px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+  .tab-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tab-btn {
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--ink);
+    padding: 8px 16px;
+    border-radius: 999px;
+    font: 600 .9rem/1 "DM Sans", "PingFang SC", sans-serif;
+    cursor: pointer;
+    transition: all .15s ease;
+  }
+  .tab-btn:hover { border-color: var(--focus); }
+  .tab-btn[aria-selected="true"] { background: var(--focus); color: #fff; border-color: var(--focus); }
+  .market-meta { font-size: .84rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .summary-card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--focus);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .summary-card.hot { border-top-color: var(--hot); }
+  .summary-card.cold { border-top-color: var(--cold); }
+  .summary-card h3 { font-size: .84rem; font-weight: 600; color: var(--muted); margin-bottom: 10px; }
+  .pill-list { display: flex; flex-wrap: wrap; gap: 6px; min-height: 28px; align-items: center; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 999px; font-size: .8rem; font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .pill.good { background: var(--good-bg); color: var(--good); }
+  .pill.hot { background: var(--hot-bg); color: var(--hot); }
+  .pill.cold { background: var(--cold-bg); color: var(--cold); }
+  .pill.gold { background: var(--gold-bg); color: var(--gold); }
+  .pill.muted { background: rgba(84, 100, 94, 0.09); color: var(--muted); font-weight: 500; }
+  .charts-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 22px; }
+  .pane {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px;
+    min-width: 0;
+  }
+  .pane-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+  .pane-hint { font-size: .8rem; color: var(--muted); }
+  .toggle-group { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+  .toggle-btn {
+    border: 0; background: transparent; color: var(--muted); padding: 5px 11px;
+    font: 600 .78rem/1 "DM Sans", "PingFang SC", sans-serif; cursor: pointer;
+  }
+  .toggle-btn.active { background: var(--ink); color: #fff; }
+  .chart-box { width: 100%; height: 420px; }
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { width: 100%; border-collapse: collapse; font-size: .88rem; font-variant-numeric: tabular-nums; }
+  thead th {
+    text-align: left; font-size: .78rem; color: var(--muted); font-weight: 600;
+    padding: 10px 8px; border-bottom: 1.5px solid var(--line); white-space: nowrap; cursor: pointer; user-select: none;
+  }
+  thead th.num, tbody td.num { text-align: right; }
+  thead th[data-sort-dir]::after { content: " " attr(data-sort-arrow); color: var(--focus); }
+  tbody td { padding: 10px 8px; border-bottom: 1px solid rgba(215, 221, 209, 0.7); vertical-align: middle; white-space: nowrap; }
+  tbody tr:hover { background: rgba(37, 96, 84, 0.035); }
+  .etf-name { font-weight: 600; color: var(--ink); }
+  .etf-code { font-size: .78rem; color: var(--muted); margin-left: 4px; }
+  .pos { color: var(--good); font-weight: 600; }
+  .neg { color: var(--hot); font-weight: 600; }
+  .crowd-wrap { display: inline-flex; align-items: center; gap: 8px; justify-content: flex-end; min-width: 112px; }
+  .crowd-bar { width: 58px; height: 7px; border-radius: 999px; background: rgba(0, 0, 0, 0.08); overflow: hidden; }
+  .crowd-bar > span { display: block; height: 100%; border-radius: 999px; }
+  .method-box {
+    margin: 22px 0 42px; padding: 16px 18px; background: var(--paper);
+    border: 1px solid var(--line); border-radius: 10px; font-size: .84rem; color: var(--muted);
+  }
+  .method-box h3 { font-size: .92rem; color: var(--ink); margin-bottom: 8px; }
+  .method-foot { margin-top: 10px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: .8rem; }
+  @media (max-width: 960px) {
+    .charts-grid { grid-template-columns: 1fr; }
+    .summary-grid { grid-template-columns: 1fr; }
+    .chart-box { height: 350px; }
+  }
+  @media (max-width: 560px) {
+    nav > div, main { width: calc(100% - 22px); }
+    .nav-links { gap: 12px; font-size: .84rem; }
+    header.hero { padding-top: 22px; }
+    .chart-box { height: 320px; }
+  }
+</style>
+</head>
+<body>
+<nav aria-label="{{ copy.navigation }}">
+  <div>
+    <a class="brand" href="{{ home_href }}"><strong>FinSynapse</strong></a>
+    <div class="nav-links">
+      <a href="{{ home_href }}">{{ copy.home }}</a>
+      <a href="{{ self_href }}" aria-current="page">{{ copy.nav_title }}</a>
+      {% if research_href %}<a href="{{ research_href }}">{{ research_title }}</a>{% endif %}
+      <a href="{{ us_economy_href }}">{{ copy.us_economy }}</a>
+      <a href="{{ archive_href }}">{{ copy.briefs }}</a>
+      <a href="{{ glossary_href }}">{{ copy.glossary }}</a>
+      <a href="{{ alt_href }}" lang="{{ copy.alt_lang }}">{{ copy.alt }}</a>
+    </div>
+  </div>
+</nav>
+<main>
+  <header class="hero">
+    <h1>{{ copy.title }}</h1>
+    <p class="subtitle">{{ copy.subtitle }}</p>
+    <div class="meta-strip">
+      <span>{{ copy.t1_rule }}</span>
+      {% if view %}
+      <span>{{ copy.generated }} <time datetime="{{ view.generated_at_utc }}">{{ generated_at.bjt }}</time></span>
+      {% endif %}
+    </div>
+  </header>
+
+  {% if view %}
+  <section class="tabs">
+    <div class="tab-group" role="tablist" aria-label="{{ copy.market_tabs_aria }}">
+      {% for mkey in market_order %}
+      {% if mkey in view.markets %}
+      {% set m = view.markets[mkey] %}
+      <button
+        type="button"
+        class="tab-btn"
+        role="tab"
+        data-market="{{ mkey }}"
+        aria-selected="{{ 'true' if loop.first else 'false' }}">
+        {{ m.label_zh if lang == 'zh' else m.label_en }} ({{ m.counts.total }})
+      </button>
+      {% endif %}
+      {% endfor %}
+    </div>
+    <div class="market-meta" id="market-meta"></div>
+  </section>
+
+  <section class="summary-grid" aria-label="Actionable sector buckets">
+    <article class="summary-card">
+      <h3>{{ copy.bucket_golden }}</h3>
+      <div class="pill-list" id="bucket-golden"></div>
+    </article>
+    <article class="summary-card hot">
+      <h3>{{ copy.bucket_overheated }}</h3>
+      <div class="pill-list" id="bucket-overheated"></div>
+    </article>
+    <article class="summary-card cold">
+      <h3>{{ copy.bucket_cold }}</h3>
+      <div class="pill-list" id="bucket-cold"></div>
+    </article>
+  </section>
+
+  <section class="charts-grid">
+    <article class="pane">
+      <div class="pane-head">
+        <div>
+          <h2>{{ copy.rrg_title }}</h2>
+          <p class="pane-hint">{{ copy.rrg_hint }}</p>
+        </div>
+        <div class="toggle-group" role="group" aria-label="RRG trail filter">
+          <button type="button" class="toggle-btn active" id="rrg-focus-btn">{{ copy.rrg_mode_focus }}</button>
+          <button type="button" class="toggle-btn" id="rrg-all-btn">{{ copy.rrg_mode_all }}</button>
+        </div>
+      </div>
+      <div class="chart-box" id="rrg-chart" role="region" aria-label="{{ copy.rrg_title }}">
+        <p class="pane-hint">{{ copy.chart_loading }}</p>
+      </div>
+      <noscript>{{ copy.chart_js }}</noscript>
+    </article>
+
+    <article class="pane">
+      <div class="pane-head">
+        <div>
+          <h2>{{ copy.scatter_title }}</h2>
+          <p class="pane-hint">{{ copy.scatter_hint }}</p>
+        </div>
+      </div>
+      <div class="chart-box" id="crowding-chart" role="region" aria-label="{{ copy.scatter_title }}">
+        <p class="pane-hint">{{ copy.chart_loading }}</p>
+      </div>
+      <noscript>{{ copy.chart_js }}</noscript>
+    </article>
+  </section>
+
+  <section class="pane">
+    <div class="pane-head">
+      <h2>{{ copy.table_title }}</h2>
+    </div>
+    <div class="table-wrap">
+      <table id="sectors-table">
+        <thead>
+          <tr>
+            <th data-sort="name">{{ copy.col_etf }}</th>
+            <th data-sort="quadrant">{{ copy.col_quadrant }}</th>
+            <th class="num" data-sort="rs_ratio">{{ copy.col_rrg }}</th>
+            <th class="num" data-sort="excess_20d">{{ copy.col_excess20 }}</th>
+            <th class="num" data-sort="excess_60d">{{ copy.col_excess60 }}</th>
+            <th class="num" data-sort="crowding_score">{{ copy.col_crowding }}</th>
+            <th class="num" data-sort="turnover_share_pct">{{ copy.col_breakdown }}</th>
+            <th class="num" id="th-cn-flow" data-sort="net_flow_yi" style="display:none;">{{ copy.col_flow }}</th>
+            <th data-sort="signal_tag">{{ copy.col_signal }}</th>
+          </tr>
+        </thead>
+        <tbody id="sectors-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="method-box">
+    <h3>{{ copy.methodology_title }}</h3>
+    <p>{{ copy.methodology_body }}</p>
+    <div class="method-foot">
+      <a href="../api/sectors_latest.json">{{ copy.api_link_label }}</a>
+      <a href="{{ repo_url }}" target="_blank" rel="noopener">FinSynapse GitHub</a>
+    </div>
+  </section>
+
+  <script type="application/json" id="sectors-data">{{ view | tojson }}</script>
+  <script>
+  window.addEventListener('DOMContentLoaded', () => {
+    const payload = JSON.parse(document.getElementById('sectors-data').textContent);
+    const copy = {{ copy | tojson }};
+    const lang = {{ lang | tojson }};
+    const marketOrder = {{ market_order | tojson }}.filter(k => payload.markets && payload.markets[k]);
+    let activeMarket = marketOrder[0] || Object.keys(payload.markets)[0];
+    let rrgFocusOnly = true;
+    let sortKey = null;
+    let sortDir = 1;
+
+    const Q_ORDER = { leading: 0, improving: 1, weakening: 2, lagging: 3, unknown: 4 };
+    const SIGNAL_ORDER = { overheated_warning: 0, golden_watch: 1, mainline_hold: 2, weakening_watch: 3, contrarian_cold: 4, neutral: 5 };
+
+    function etfLabel(item) { return lang === 'zh' ? item.zh : item.en; }
+    function crowdColor(score) {
+      if (score === null || score === undefined) return '#7b8783';
+      if (score >= 80) return '#b5453a';
+      if (score >= 65) return '#b8956a';
+      if (score <= 20) return '#4a6b7f';
+      return '#256054';
+    }
+    function quadClass(q) {
+      if (q === 'leading') return 'good';
+      if (q === 'improving') return 'cold';
+      if (q === 'weakening') return 'gold';
+      if (q === 'lagging') return 'hot';
+      return 'muted';
+    }
+    function signalClass(s) {
+      if (s === 'overheated_warning') return 'hot';
+      if (s === 'golden_watch' || s === 'mainline_hold') return 'good';
+      if (s === 'contrarian_cold') return 'cold';
+      if (s === 'weakening_watch') return 'gold';
+      return 'muted';
+    }
+    function fmtSigned(v, suffix = '%') {
+      if (v === null || v === undefined || Number.isNaN(v)) return '—';
+      const sign = v > 0 ? '+' : '';
+      return `${sign}${v.toFixed(1)}${suffix}`;
+    }
+    function fmtNum(v, digits = 1) {
+      return (v === null || v === undefined || Number.isNaN(v)) ? '—' : v.toFixed(digits);
+    }
+
+    function renderBuckets(market) {
+      const byCode = Object.fromEntries(market.items.map(i => [i.code, i]));
+      const defs = [
+        ['bucket-golden', market.summary_buckets.golden_watch, 'good'],
+        ['bucket-overheated', market.summary_buckets.overheated_warning, 'hot'],
+        ['bucket-cold', market.summary_buckets.contrarian_cold, 'cold'],
+      ];
+      for (const [elId, codes, cls] of defs) {
+        const el = document.getElementById(elId);
+        el.innerHTML = '';
+        if (!codes || !codes.length) {
+          const span = document.createElement('span');
+          span.className = 'pill muted';
+          span.textContent = copy.bucket_empty;
+          el.appendChild(span);
+          continue;
+        }
+        for (const code of codes) {
+          const item = byCode[code];
+          if (!item) continue;
+          const span = document.createElement('span');
+          span.className = `pill ${cls}`;
+          span.textContent = `${etfLabel(item)} ${item.code} · ${fmtNum(item.crowding_score, 0)}`;
+          el.appendChild(span);
+        }
+      }
+    }
+
+    function renderMeta(market) {
+      const b = market.benchmark;
+      const bName = lang === 'zh' ? b.zh : b.en;
+      const parts = [
+        `${copy.benchmark_label}: ${bName} (${b.code})`,
+        `${copy.daily_as_of}: ${market.as_of || '—'}`,
+        `${copy.week_as_of}: ${market.week_as_of || '—'}`,
+      ];
+      if (market.market === 'cn' && market.flow_date) {
+        parts.push(`${copy.flow_as_of}: ${market.flow_date}`);
+      }
+      document.getElementById('market-meta').textContent = parts.join(' · ');
+    }
+
+    function renderRRG(market) {
+      const container = document.getElementById('rrg-chart');
+      if (!window.Plotly) {
+        container.innerHTML = `<p class="pane-hint">${copy.chart_unavailable}</p>`;
+        return;
+      }
+      let items = market.items.filter(i => i.rs_ratio !== null && i.rs_momentum !== null);
+      if (rrgFocusOnly && items.length > 7) {
+        const mustShow = items.filter(i => i.signal_tag === 'overheated_warning' || i.signal_tag === 'contrarian_cold');
+        const mustCodes = new Set(mustShow.map(i => i.code));
+        const candidates = items
+          .filter(i => !mustCodes.has(i.code) && (i.quadrant === 'leading' || i.quadrant === 'improving'))
+          .sort((a, b) => Math.hypot(b.rs_ratio - 100, b.rs_momentum - 100) - Math.hypot(a.rs_ratio - 100, a.rs_momentum - 100));
+        const picked = mustShow.concat(candidates.slice(0, Math.max(0, 7 - mustShow.length)));
+        if (picked.length >= 2) items = picked;
+      }
+
+      const traces = [];
+      let allX = [98.5, 101.5];
+      let allY = [98.5, 101.5];
+
+      for (const item of items) {
+        const trail = (item.trail || []).filter(p => p.rs_ratio !== null && p.rs_momentum !== null);
+        if (!trail.length) continue;
+        const xs = trail.map(p => p.rs_ratio);
+        const ys = trail.map(p => p.rs_momentum);
+        allX = allX.concat(xs);
+        allY = allY.concat(ys);
+        const color = crowdColor(item.crowding_score);
+        const label = `${etfLabel(item)} (${item.code})`;
+
+        traces.push({
+          type: 'scatter',
+          mode: 'lines+markers',
+          x: xs,
+          y: ys,
+          line: { color, width: 1.8 },
+          marker: { color, size: trail.map((_, idx) => idx === trail.length - 1 ? 11 : 4 + idx * 0.7), opacity: trail.map((_, idx) => idx === trail.length - 1 ? 0.96 : 0.32 + idx * 0.1) },
+          text: trail.map(p => `${label}<br>${p.date}<br>RS-Ratio: ${p.rs_ratio.toFixed(2)}<br>RS-Mom: ${p.rs_momentum.toFixed(2)}<br>${copy.col_crowding}: ${fmtNum(item.crowding_score, 1)}`),
+          hovertemplate: '%{text}<extra></extra>',
+          showlegend: false,
+        });
+        traces.push({
+          type: 'scatter',
+          mode: 'text',
+          x: [xs[xs.length - 1]],
+          y: [ys[ys.length - 1]],
+          text: [etfLabel(item)],
+          textposition: 'top center',
+          textfont: { size: 11, color: '#1e2d2a' },
+          hoverinfo: 'skip',
+          showlegend: false,
+        });
+      }
+
+      const xMin = Math.min(...allX) - 0.6;
+      const xMax = Math.max(...allX) + 0.6;
+      const yMin = Math.min(...allY) - 0.6;
+      const yMax = Math.max(...allY) + 0.6;
+
+      const layout = {
+        margin: { l: 52, r: 18, t: 14, b: 48 },
+        plot_bgcolor: '#fcfbf6',
+        paper_bgcolor: '#fcfbf6',
+        xaxis: { title: copy.axis_rs_ratio, range: [xMin, xMax], gridcolor: '#e3e7de', zeroline: false },
+        yaxis: { title: copy.axis_rs_momentum, range: [yMin, yMax], gridcolor: '#e3e7de', zeroline: false },
+        shapes: [
+          { type: 'rect', x0: 100, x1: xMax, y0: 100, y1: yMax, fillcolor: 'rgba(37,96,84,0.055)', line: { width: 0 }, layer: 'below' },
+          { type: 'rect', x0: xMin, x1: 100, y0: 100, y1: yMax, fillcolor: 'rgba(74,107,127,0.055)', line: { width: 0 }, layer: 'below' },
+          { type: 'rect', x0: 100, x1: xMax, y0: yMin, y1: 100, fillcolor: 'rgba(184,149,106,0.06)', line: { width: 0 }, layer: 'below' },
+          { type: 'rect', x0: xMin, x1: 100, y0: yMin, y1: 100, fillcolor: 'rgba(181,69,58,0.05)', line: { width: 0 }, layer: 'below' },
+          { type: 'line', x0: 100, x1: 100, y0: yMin, y1: yMax, line: { color: '#7e8c87', width: 1.2, dash: 'dot' } },
+          { type: 'line', x0: xMin, x1: xMax, y0: 100, y1: 100, line: { color: '#7e8c87', width: 1.2, dash: 'dot' } },
+        ],
+        annotations: [
+          { x: xMax - 0.15, y: yMax - 0.15, xanchor: 'right', yanchor: 'top', text: copy.quadrants.leading, showarrow: false, font: { size: 11, color: '#256054' } },
+          { x: xMin + 0.15, y: yMax - 0.15, xanchor: 'left', yanchor: 'top', text: copy.quadrants.improving, showarrow: false, font: { size: 11, color: '#4a6b7f' } },
+          { x: xMax - 0.15, y: yMin + 0.15, xanchor: 'right', yanchor: 'bottom', text: copy.quadrants.weakening, showarrow: false, font: { size: 11, color: '#9b7a50' } },
+          { x: xMin + 0.15, y: yMin + 0.15, xanchor: 'left', yanchor: 'bottom', text: copy.quadrants.lagging, showarrow: false, font: { size: 11, color: '#b5453a' } },
+        ],
+      };
+      container.innerHTML = '';
+      Plotly.react(container, traces, layout, { responsive: true, displaylogo: false });
+    }
+
+    function renderCrowdingScatter(market) {
+      const container = document.getElementById('crowding-chart');
+      if (!window.Plotly) {
+        container.innerHTML = `<p class="pane-hint">${copy.chart_unavailable}</p>`;
+        return;
+      }
+      const items = market.items.filter(i => i.excess_60d !== null && i.crowding_score !== null);
+      const xs = items.map(i => i.excess_60d);
+      const ys = items.map(i => i.crowding_score);
+      const xMin = Math.min(-5, ...(xs.length ? xs : [-5])) - 3;
+      const xMax = Math.max(5, ...(xs.length ? xs : [5])) + 3;
+
+      const trace = {
+        type: 'scatter',
+        mode: 'markers+text',
+        x: xs,
+        y: ys,
+        text: items.map(i => etfLabel(i)),
+        textposition: 'top center',
+        textfont: { size: 11, color: '#1e2d2a' },
+        marker: {
+          size: items.map(i => Math.max(10, Math.min(26, 9 + (i.turnover_share_in_pool_pct || 4) * 0.55))),
+          color: items.map(i => crowdColor(i.crowding_score)),
+          opacity: 0.88,
+          line: { color: '#fcfbf6', width: 1.5 },
+        },
+        customdata: items.map(i => [
+          i.code,
+          copy.quadrants[i.quadrant] || i.quadrant,
+          fmtSigned(i.excess_20d),
+          fmtSigned(i.excess_60d),
+          fmtNum(i.crowding_score, 1),
+          fmtNum(i.turnover_share_pct, 1),
+          fmtNum(i.rs_dev_pct, 1),
+          copy.signals[i.signal_tag] || i.signal_tag,
+        ]),
+        hovertemplate:
+          '<b>%{text}</b> (%{customdata[0]})<br>' +
+          `${copy.col_quadrant}: %{customdata[1]}<br>` +
+          `${copy.col_excess20}: %{customdata[2]} · ${copy.col_excess60}: %{customdata[3]}<br>` +
+          `${copy.col_crowding}: %{customdata[4]} (TO %{customdata[5]} / Dev %{customdata[6]})<br>` +
+          `${copy.col_signal}: %{customdata[7]}<extra></extra>`,
+      };
+
+      const layout = {
+        margin: { l: 52, r: 18, t: 18, b: 48 },
+        plot_bgcolor: '#fcfbf6',
+        paper_bgcolor: '#fcfbf6',
+        xaxis: { title: copy.axis_excess60, range: [xMin, xMax], gridcolor: '#e3e7de', zeroline: true, zerolinecolor: '#7e8c87' },
+        yaxis: { title: copy.axis_crowding, range: [0, 108], gridcolor: '#e3e7de' },
+        shapes: [
+          { type: 'rect', x0: xMin, x1: xMax, y0: 80, y1: 108, fillcolor: 'rgba(181,69,58,0.08)', line: { width: 0 }, layer: 'below' },
+          { type: 'rect', x0: xMin, x1: xMax, y0: 0, y1: 20, fillcolor: 'rgba(74,107,127,0.08)', line: { width: 0 }, layer: 'below' },
+          { type: 'rect', x0: 0, x1: xMax, y0: 20, y1: 60, fillcolor: 'rgba(37,96,84,0.065)', line: { width: 0 }, layer: 'below' },
+          { type: 'line', x0: xMin, x1: xMax, y0: 80, y1: 80, line: { color: '#b5453a', width: 1.1, dash: 'dash' } },
+          { type: 'line', x0: xMin, x1: xMax, y0: 20, y1: 20, line: { color: '#4a6b7f', width: 1.1, dash: 'dash' } },
+        ],
+        annotations: [
+          { x: xMin + 0.5, y: 105, xanchor: 'left', yanchor: 'top', text: copy.zone_overheated, showarrow: false, font: { size: 10.5, color: '#b5453a' } },
+          { x: xMax - 0.5, y: 24, xanchor: 'right', yanchor: 'bottom', text: copy.zone_golden, showarrow: false, font: { size: 10.5, color: '#256054' } },
+          { x: xMin + 0.5, y: 4, xanchor: 'left', yanchor: 'bottom', text: copy.zone_cold, showarrow: false, font: { size: 10.5, color: '#4a6b7f' } },
+        ],
+      };
+      container.innerHTML = '';
+      Plotly.react(container, [trace], layout, { responsive: true, displaylogo: false });
+    }
+
+    function sortedItems(items) {
+      const copyItems = items.slice();
+      if (!sortKey) return copyItems;
+      copyItems.sort((a, b) => {
+        let av, bv;
+        if (sortKey === 'name') { av = etfLabel(a); bv = etfLabel(b); return av.localeCompare(bv) * sortDir; }
+        if (sortKey === 'quadrant') { av = Q_ORDER[a.quadrant] ?? 9; bv = Q_ORDER[b.quadrant] ?? 9; return (av - bv) * sortDir; }
+        if (sortKey === 'signal_tag') { av = SIGNAL_ORDER[a.signal_tag] ?? 9; bv = SIGNAL_ORDER[b.signal_tag] ?? 9; return (av - bv) * sortDir; }
+        av = a[sortKey]; bv = b[sortKey];
+        if (av === null || av === undefined) return 1;
+        if (bv === null || bv === undefined) return -1;
+        return (av - bv) * sortDir;
+      });
+      return copyItems;
+    }
+
+    function renderTable(market) {
+      const showFlow = market.market === 'cn';
+      document.getElementById('th-cn-flow').style.display = showFlow ? '' : 'none';
+      const tbody = document.getElementById('sectors-tbody');
+      tbody.innerHTML = '';
+
+      for (const item of sortedItems(market.items)) {
+        const tr = document.createElement('tr');
+        const ex20Class = item.excess_20d > 0 ? 'pos' : (item.excess_20d < 0 ? 'neg' : '');
+        const ex60Class = item.excess_60d > 0 ? 'pos' : (item.excess_60d < 0 ? 'neg' : '');
+        const cScore = item.crowding_score;
+        const cWidth = cScore !== null ? Math.max(2, Math.min(100, cScore)) : 0;
+        const cColor = crowdColor(cScore);
+
+        let flowCell = '';
+        if (showFlow) {
+          const nf = item.net_flow_yi;
+          const sc = item.share_change_yi;
+          const nfClass = nf > 0 ? 'pos' : (nf < 0 ? 'neg' : '');
+          const nfText = nf !== null && nf !== undefined ? `${nf > 0 ? '+' : ''}${nf.toFixed(2)}` : '—';
+          const scText = sc !== null && sc !== undefined ? `${sc > 0 ? '+' : ''}${sc.toFixed(2)}` : '—';
+          flowCell = `<td class="num"><span class="${nfClass}">${nfText}</span> / ${scText}</td>`;
+        }
+
+        tr.innerHTML = `
+          <td><span class="etf-name">${etfLabel(item)}</span><span class="etf-code">${item.code}</span></td>
+          <td><span class="pill ${quadClass(item.quadrant)}">${copy.quadrants[item.quadrant] || item.quadrant}</span></td>
+          <td class="num">${fmtNum(item.rs_ratio, 2)} / ${fmtNum(item.rs_momentum, 2)}</td>
+          <td class="num ${ex20Class}">${fmtSigned(item.excess_20d)}</td>
+          <td class="num ${ex60Class}">${fmtSigned(item.excess_60d)}</td>
+          <td class="num">
+            <span class="crowd-wrap">
+              <strong>${fmtNum(cScore, 1)}</strong>
+              <span class="crowd-bar"><span style="width:${cWidth}%;background:${cColor};"></span></span>
+            </span>
+          </td>
+          <td class="num">${fmtNum(item.turnover_share_pct, 0)} / ${fmtNum(item.rs_dev_pct, 0)}</td>
+          ${flowCell}
+          <td><span class="pill ${signalClass(item.signal_tag)}">${copy.signals[item.signal_tag] || item.signal_tag}</span></td>
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+
+    function renderAll() {
+      const market = payload.markets[activeMarket];
+      if (!market) return;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.setAttribute('aria-selected', btn.dataset.market === activeMarket ? 'true' : 'false');
+      });
+      renderMeta(market);
+      renderBuckets(market);
+      renderRRG(market);
+      renderCrowdingScatter(market);
+      renderTable(market);
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeMarket = btn.dataset.market;
+        sortKey = null;
+        document.querySelectorAll('#sectors-table thead th').forEach(th => {
+          th.removeAttribute('data-sort-dir');
+          th.removeAttribute('data-sort-arrow');
+        });
+        renderAll();
+      });
+    });
+
+    const focusBtn = document.getElementById('rrg-focus-btn');
+    const allBtn = document.getElementById('rrg-all-btn');
+    focusBtn.addEventListener('click', () => {
+      rrgFocusOnly = true;
+      focusBtn.classList.add('active');
+      allBtn.classList.remove('active');
+      renderRRG(payload.markets[activeMarket]);
+    });
+    allBtn.addEventListener('click', () => {
+      rrgFocusOnly = false;
+      allBtn.classList.add('active');
+      focusBtn.classList.remove('active');
+      renderRRG(payload.markets[activeMarket]);
+    });
+
+    document.querySelectorAll('#sectors-table thead th[data-sort]').forEach(th => {
+      th.addEventListener('click', () => {
+        const key = th.dataset.sort;
+        if (sortKey === key) {
+          sortDir = -sortDir;
+        } else {
+          sortKey = key;
+          sortDir = (key === 'name' || key === 'quadrant' || key === 'signal_tag') ? 1 : -1;
+        }
+        document.querySelectorAll('#sectors-table thead th').forEach(other => {
+          other.removeAttribute('data-sort-dir');
+          other.removeAttribute('data-sort-arrow');
+        });
+        th.setAttribute('data-sort-dir', sortDir > 0 ? 'asc' : 'desc');
+        th.setAttribute('data-sort-arrow', sortDir > 0 ? '▲' : '▼');
+        renderTable(payload.markets[activeMarket]);
+      });
+    });
+
+    renderAll();
+  });
+  </script>
+  {% else %}
+  <section class="pane" style="margin-top:24px;"><p>{{ copy.empty }}</p></section>
+  {% endif %}
+</main>
+</body>
+</html>

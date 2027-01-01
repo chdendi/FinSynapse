@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schemas/api/v2/sectors_latest.schema.json",
+  "title": "Latest Sector Rotation & Crowding",
+  "description": "Weekly JdK-style RRG rotation and 3Y composite crowding metrics for CN/HK/US sector & theme ETFs.",
+  "type": "object",
+  "required": ["schema_version", "asof", "generated_at_utc", "methodology", "markets"],
+  "properties": {
+    "schema_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "asof": { "type": ["string", "null"] },
+    "generated_at_utc": { "type": "string" },
+    "methodology": {
+      "type": "object",
+      "required": ["rrg", "crowding"],
+      "properties": {
+        "rrg": { "type": "object" },
+        "crowding": { "type": "object" }
+      }
+    },
+    "markets": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["market", "as_of", "week_as_of", "benchmark", "counts", "summary_buckets", "items"],
+        "properties": {
+          "market": { "type": "string", "enum": ["us", "cn", "hk"] },
+          "label_zh": { "type": "string" },
+          "label_en": { "type": "string" },
+          "currency": { "type": "string" },
+          "as_of": { "type": ["string", "null"] },
+          "target_session": { "type": ["string", "null"] },
+          "week_as_of": { "type": ["string", "null"] },
+          "flow_date": { "type": ["string", "null"] },
+          "benchmark": {
+            "type": "object",
+            "required": ["symbol", "code", "zh", "en"],
+            "properties": {
+              "symbol": { "type": "string" },
+              "code": { "type": "string" },
+              "zh": { "type": "string" },
+              "en": { "type": "string" },
+              "ret_5d": { "type": ["number", "null"] },
+              "ret_20d": { "type": ["number", "null"] },
+              "ret_60d": { "type": ["number", "null"] }
+            }
+          },
+          "counts": {
+            "type": "object",
+            "required": ["total", "quadrants"],
+            "properties": {
+              "total": { "type": "integer", "minimum": 0 },
+              "quadrants": { "type": "object" }
+            }
+          },
+          "summary_buckets": {
+            "type": "object",
+            "required": ["golden_watch", "overheated_warning", "contrarian_cold"],
+            "properties": {
+              "golden_watch": { "type": "array", "items": { "type": "string" } },
+              "overheated_warning": { "type": "array", "items": { "type": "string" } },
+              "contrarian_cold": { "type": "array", "items": { "type": "string" } }
+            }
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "symbol",
+                "code",
+                "zh",
+                "en",
+                "category",
+                "style",
+                "rs_ratio",
+                "rs_momentum",
+                "quadrant",
+                "trail",
+                "crowding_score",
+                "crowding_zone",
+                "signal_tag"
+              ],
+              "properties": {
+                "symbol": { "type": "string" },
+                "code": { "type": "string" },
+                "zh": { "type": "string" },
+                "en": { "type": "string" },
+                "category": { "type": "string" },
+                "style": { "type": "string" },
+                "as_of": { "type": ["string", "null"] },
+                "rs_ratio": { "type": ["number", "null"] },
+                "rs_momentum": { "type": ["number", "null"] },
+                "quadrant": {
+                  "type": "string",
+                  "enum": ["leading", "improving", "weakening", "lagging", "unknown"]
+                },
+                "trail": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["date", "rs_ratio", "rs_momentum"],
+                    "properties": {
+                      "date": { "type": "string" },
+                      "rs_ratio": { "type": ["number", "null"] },
+                      "rs_momentum": { "type": ["number", "null"] }
+                    }
+                  }
+                },
+                "ret_5d": { "type": ["number", "null"] },
+                "ret_20d": { "type": ["number", "null"] },
+                "ret_60d": { "type": ["number", "null"] },
+                "excess_20d": { "type": ["number", "null"] },
+                "excess_60d": { "type": ["number", "null"] },
+                "turnover_share_in_pool_pct": { "type": ["number", "null"] },
+                "turnover_share_pct": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+                "rs_dev_60d_pct": { "type": ["number", "null"] },
+                "rs_dev_pct": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+                "crowding_score": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+                "crowding_zone": {
+                  "type": "string",
+                  "enum": ["overheated", "elevated", "neutral", "cold", "unknown"]
+                },
+                "crowding_partial": { "type": "boolean" },
+                "signal_tag": {
+                  "type": "string",
+                  "enum": [
+                    "golden_watch",
+                    "overheated_warning",
+                    "mainline_hold",
+                    "weakening_watch",
+                    "contrarian_cold",
+                    "neutral"
+                  ]
+                },
+                "flow_date": { "type": ["string", "null"] },
+                "shares_yi": { "type": ["number", "null"] },
+                "share_change_yi": { "type": ["number", "null"] },
+                "net_flow_yi": { "type": ["number", "null"] }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -257,6 +257,16 @@ sources:
       cn_credit_impulse: { usage: weighted, market: cn, description: YoY acceleration of cn_social_financing_12m }
       cn_usdcny_pressure: { usage: weighted, market: cn, description: USD/CNY pressure proxy }
 
+  sector_etfs:
+    tier: public_vendor
+    access: keyless_free
+    provider: src/finsynapse/providers/sectors.py
+    status: active
+    notes: 30 curated CN/HK/US sector & theme ETFs plus 3 market benchmarks (SPY, 510300.SS, 2800.HK) via yfinance daily OHLCV, enriched on CN with official SSE/SZSE share disclosures via etf_direct.
+    datasets:
+      sectors_daily: Daily adjusted closes, turnover share 3Y percentile, 60D relative-strength deviation 3Y percentile, and composite crowding score (0-100).
+      sectors_weekly_rrg: Weekly Friday JdK-style RS-Ratio and RS-Momentum rotation coordinates, quadrants, and 6-week trails.
+
 known_gaps:
   hk_native_valuation:
     market: hk

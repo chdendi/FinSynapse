@@ -180,6 +180,22 @@ jobs:
         continue-on-error: true
         run: timeout --kill-after=5s 135s uv run finsynapse ingest cn-etf
 
+      - name: Restore last sector ETF bronze history
+        uses: actions/cache@v5
+        continue-on-error: true
+        with:
+          path: data/bronze/sectors
+          key: sectors-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: sectors-v1-
+
+      - name: Refresh CN/HK/US sector & theme ETFs (30 ETFs + 3 benchmarks)
+        continue-on-error: true
+        run: timeout --kill-after=5s 180s uv run finsynapse ingest sectors
+
+      - name: Compute sector weekly RRG and crowding metrics
+        continue-on-error: true
+        run: uv run finsynapse transform sectors
+
       - name: Generate daily macro brief (LLM narrative or deterministic template)
         # Try DeepSeek directly; a missing key or API error falls back to the
         # deterministic template. Override the default Flash model with the

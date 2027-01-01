@@ -1,0 +1,85 @@
+version: 1
+
+# Curated CN / HK / US sector & theme ETF universe (30 ETFs + 3 benchmarks).
+# Designed for T+1 long-term rotation (weekly RRG) and anti-chasing crowding control.
+rrg:
+  short_ema_weeks: 10
+  long_ema_weeks: 26
+  momentum_ema_weeks: 10
+  min_weeks: 26
+  trail_weeks: 6
+
+crowding:
+  turnover_ma_days: 5
+  rs_ma_days: 60
+  percentile_window_days: 756
+  min_percentile_days: 252
+  turnover_weight: 0.5
+  rs_dev_weight: 0.5
+  hot_threshold: 80.0
+  elevated_threshold: 65.0
+  cold_threshold: 20.0
+
+markets:
+  us:
+    label_zh: 美股
+    label_en: US
+    currency: USD
+    benchmark:
+      symbol: SPY
+      code: SPY
+      zh: 标普500
+      en: S&P 500
+    etfs:
+      - { symbol: XLK, code: XLK, zh: 科技, en: Technology, category: sector, style: growth }
+      - { symbol: XLF, code: XLF, zh: 金融, en: Financials, category: sector, style: cyclical }
+      - { symbol: XLV, code: XLV, zh: 医疗保健, en: Health Care, category: sector, style: defensive }
+      - { symbol: XLE, code: XLE, zh: 能源, en: Energy, category: sector, style: cyclical }
+      - { symbol: XLI, code: XLI, zh: 工业, en: Industrials, category: sector, style: cyclical }
+      - { symbol: XLY, code: XLY, zh: 可选消费, en: Consumer Discretionary, category: sector, style: growth }
+      - { symbol: XLP, code: XLP, zh: 必选消费, en: Consumer Staples, category: sector, style: defensive }
+      - { symbol: XLU, code: XLU, zh: 公用事业, en: Utilities, category: sector, style: defensive }
+      - { symbol: XLB, code: XLB, zh: 原材料, en: Materials, category: sector, style: cyclical }
+      - { symbol: XLRE, code: XLRE, zh: 房地产, en: Real Estate, category: sector, style: defensive }
+      - { symbol: XLC, code: XLC, zh: 通信服务, en: Communication Services, category: sector, style: growth }
+      - { symbol: SMH, code: SMH, zh: 半导体, en: Semiconductors, category: theme, style: growth }
+      - { symbol: IGV, code: IGV, zh: 软件, en: Software, category: theme, style: growth }
+      - { symbol: GLD, code: GLD, zh: 黄金, en: Gold, category: theme, style: hedge }
+      - { symbol: RSP, code: RSP, zh: 标普等权, en: S&P 500 Equal Weight, category: style, style: breadth }
+
+  cn:
+    label_zh: A股
+    label_en: CN
+    currency: CNY
+    benchmark:
+      symbol: 510300.SS
+      code: "510300"
+      zh: 沪深300
+      en: CSI 300
+    etfs:
+      - { symbol: 510880.SS, code: "510880", zh: 红利, en: Dividend, category: theme, style: defensive }
+      - { symbol: 512480.SS, code: "512480", zh: 半导体, en: Semiconductors, category: sector, style: growth }
+      - { symbol: 515880.SS, code: "515880", zh: AI通信, en: AI & Telecom, category: theme, style: growth }
+      - { symbol: 562500.SS, code: "562500", zh: 机器人, en: Robotics, category: theme, style: growth }
+      - { symbol: 159992.SZ, code: "159992", zh: 创新药, en: Biotech & Pharma, category: sector, style: growth }
+      - { symbol: 516160.SS, code: "516160", zh: 新能源, en: New Energy, category: sector, style: cyclical }
+      - { symbol: 159928.SZ, code: "159928", zh: 消费, en: Consumer Staples, category: sector, style: defensive }
+      - { symbol: 512800.SS, code: "512800", zh: 银行, en: Banks, category: sector, style: cyclical }
+      - { symbol: 512660.SS, code: "512660", zh: 军工, en: Defense, category: sector, style: growth }
+      - { symbol: 512400.SS, code: "512400", zh: 有色金属, en: Non-Ferrous Metals, category: sector, style: cyclical }
+
+  hk:
+    label_zh: 港股
+    label_en: HK
+    currency: HKD
+    benchmark:
+      symbol: 2800.HK
+      code: 2800.HK
+      zh: 盈富基金 (恒指)
+      en: Tracker Fund (HSI)
+    etfs:
+      - { symbol: 3033.HK, code: 3033.HK, zh: 恒生科技, en: Hang Seng TECH, category: sector, style: growth }
+      - { symbol: 2828.HK, code: 2828.HK, zh: 恒生国企, en: Hang Seng China Enterprises, category: style, style: cyclical }
+      - { symbol: 3069.HK, code: 3069.HK, zh: 恒生生物科技, en: Hang Seng Biotech, category: sector, style: growth }
+      - { symbol: 3110.HK, code: 3110.HK, zh: 恒生高股息, en: Hang Seng High Dividend, category: theme, style: defensive }
+      - { symbol: 2840.HK, code: 2840.HK, zh: 黄金 (港股), en: Gold (HK), category: theme, style: hedge }
