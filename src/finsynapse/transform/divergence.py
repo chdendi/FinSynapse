@@ -14,85 +14,45 @@ _DIVERGENCE_COLUMNS = ["date", "pair_name", "a_change", "b_change", "is_divergen
 class SignalPair:
     """A pair of indicators whose 1-day direction agreement carries
     a known financial meaning. `expected` is the 'normal' co-movement
-    pattern; deviations are flagged as divergences and surfaced to the
-    LLM prompt high-priority section (per plan §13)."""
+    pattern. Direction labels are generated from both observed changes."""
 
     name: str
     a: str
     b: str
     expected: str  # "same" | "opposite"
-    description_normal: str
-    description_divergent: str
+    labels: tuple[str, str]
+
+    def describe(self, a: float, b: float) -> str:
+        return f"{self.labels[0]} {'↑' if a > 0 else '↓'} + {self.labels[1]} {'↑' if b > 0 else '↓'}"
 
 
-# Five hardcoded pairs with explicit financial meaning. Picking a small
-# fixed set instead of statistical anomaly detection — over-engineering
-# would drown signal in noise (plan §13 design principle).
-PAIRS: tuple[SignalPair, ...] = (
-    SignalPair(
-        name="sp500_vix",
-        a="sp500",
-        b="vix",
-        expected="opposite",
-        description_normal="SP500 ↑ + VIX ↓: risk-on as expected",
-        description_divergent="SP500 ↑ + VIX ↑: rising on rising fear — beware",
-    ),
-    SignalPair(
-        name="us10y_dxy",
-        a="us10y_yield",
-        b="dxy",
-        expected="same",
-        description_normal="10Y ↑ + DXY ↑: tightening in sync",
-        description_divergent="10Y ↑ + DXY ↓: yields up, dollar down — credit/inflation regime shift?",
-    ),
-    SignalPair(
-        name="gold_real_rate",
-        a="gold_futures",
-        b="us10y_real_yield",
-        expected="opposite",
-        description_normal="Gold ↑ + real yield ↓: classic safe-haven",
-        description_divergent="Gold ↑ + real yield ↑: de-dollarization / sovereign hedge bid?",
-    ),
-    SignalPair(
-        name="sp500_us10y",
-        a="sp500",
-        b="us10y_yield",
-        expected="same",
-        description_normal="SP500 and 10Y move together: growth narrative dominant",
-        description_divergent="SP500 ↑ + 10Y ↓: liquidity-driven rally without growth confirmation",
-    ),
-    SignalPair(
-        name="hsi_dxy",
-        a="hsi",
-        b="dxy",
-        expected="opposite",
-        description_normal="HSI ↑ + DXY ↓: weak USD supports HK / EM",
-        description_divergent="HSI ↑ + DXY ↑: HK rallies despite USD strength — domestic catalyst?",
-    ),
-    # CN price vs participation: a-share rally that *isn't* confirmed by
-    # 5-day rolling turnover is distribution, not accumulation. Same logic
-    # in reverse for selloffs on falling volume (no panic = floor).
-    SignalPair(
-        name="csi300_volume",
-        a="csi300",
-        b="cn_a_turnover_5d",
-        expected="same",
-        description_normal="CSI300 and A-share turnover move together: trend confirmed by participation",
-        description_divergent="CSI300 ↑ + turnover ↓: rally without participation — distribution risk",
-    ),
-    # HSI vs southbound (Stock Connect): mainland money is the largest
-    # marginal buyer of HK. Price moving against southbound flow signals
-    # that the local/foreign bid (or lack thereof) is driving — note the
-    # opposite-direction read.
-    SignalPair(
-        name="hsi_southbound",
-        a="hsi",
-        b="cn_south_5d",
-        expected="same",
-        description_normal="HSI and southbound 5d in sync: mainland flow drives HK as expected",
-        description_divergent="HSI ↑ + southbound ↓: HK rises without mainland support — foreign-led rally?",
-    ),
+PAIRS = (
+    SignalPair("sp500_vix", "sp500", "vix", "opposite", ("S&P 500", "VIX")),
+    SignalPair("us10y_dxy", "us10y_yield", "dxy", "same", ("US 10Y yield", "DXY")),
+    SignalPair("gold_real_rate", "gold_futures", "us10y_real_yield", "opposite", ("Gold", "Real yield")),
+    SignalPair("sp500_us10y", "sp500", "us10y_yield", "same", ("S&P 500", "US 10Y yield")),
+    SignalPair("hsi_dxy", "hsi", "dxy", "opposite", ("HSI", "DXY")),
+    SignalPair("csi300_volume", "csi300", "cn_a_turnover_5d", "same", ("CSI 300", "A-share volume (5D mean)")),
+    SignalPair("hsi_southbound", "hsi", "cn_south_5d", "same", ("HSI", "Southbound net purchases (5D)")),
 )
+PAIR_MARKETS = {pair.name: {"hsi": "hk", "csi300": "cn"}.get(pair.a, "us") for pair in PAIRS}
+
+
+def refresh_descriptions(frame: pd.DataFrame) -> pd.DataFrame:
+    """Rebuild labels from the numeric fields even for pre-fix silver snapshots."""
+    if frame.empty:
+        return frame
+    frame = frame.copy()
+    for pair in PAIRS:
+        mask = frame["pair_name"].eq(pair.name)
+        if not mask.any():
+            continue
+        moves = frame.loc[mask, ["a_change", "b_change"]]
+        frame.loc[mask, "description"] = [
+            pair.describe(a, b) if pd.notna(a) and pd.notna(b) and a and b else ""
+            for a, b in moves.itertuples(index=False, name=None)
+        ]
+    return frame
 
 
 def compute_divergence(macro_long: pd.DataFrame) -> pd.DataFrame:
@@ -108,7 +68,10 @@ def compute_divergence(macro_long: pd.DataFrame) -> pd.DataFrame:
 
     wide = macro_long.pivot_table(index="date", columns="indicator", values="value").sort_index()
     wide.index = pd.to_datetime(wide.index)
-    pct_change = wide.pct_change()
+    # Flows and real yields can be negative. Using a signed denominator
+    # would invert the direction when the previous level was below zero.
+    previous = wide.shift().abs()
+    pct_change = wide.diff().div(previous.where(previous > 0)).replace([float("inf"), -float("inf")], float("nan"))
 
     rows = []
     for pair in PAIRS:
@@ -134,7 +97,7 @@ def compute_divergence(macro_long: pd.DataFrame) -> pd.DataFrame:
                     "b_change": float(b.loc[dt]),
                     "is_divergent": is_div,
                     "strength": float(strength.loc[dt]),
-                    "description": pair.description_divergent if is_div else pair.description_normal,
+                    "description": pair.describe(a.loc[dt], b.loc[dt]),
                 }
             )
 

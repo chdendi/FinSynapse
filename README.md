@@ -28,7 +28,7 @@
 
 <p align="center">
   <strong>📊 在线双语看板：<a href="https://chdendi.github.io/FinSynapse/">中文版</a> ｜ <a href="https://chdendi.github.io/FinSynapse/en.html">English</a></strong><br/>
-  <sub>每日自动更新（北京工作日 17:30 中港收盘后 & 每日 06:00 美股收盘后）：三市场综合温度 · 估值 / 情绪 / 流动性三维分解 · 一周变化归因 · 5 对背离信号 · 宽基 ETF 与长周期观察 · 宏观简评</sub>
+  <sub>每日自动更新（北京工作日 17:30 中港收盘后 & 每日 06:00 美股收盘后）：三市场综合温度 · 估值 / 情绪 / 流动性三维分解 · 一周变化归因 · 7 对背离信号 · 宽基 ETF 与长周期观察 · 宏观简评</sub>
 </p>
 
 <!-- 📸 建议补充看板实拍截图（保存到 docs/img/ 后取消下方注释）：
@@ -137,7 +137,7 @@ uv run finsynapse report brief --provider deepseek
 | **HK** | `0.60` | `0.25` | `0.15` | EWH 股息率（另采集 HSI 官方月报 PDF 候选）；南向/VHSI；HIBOR-1M + US 利率/DXY |
 | **US** | `0.35` | `0.45` | `0.20` | S&P500 PE/CAPE/ERP；VIX/HY OAS/UMich；实际利率/DXY/NFCI/WALCL |
 
-看板同时提供 **宽基 ETF 动向**（参考 [ETFTrack](https://dog.etftrack.cc.cd/)）、**长期市场观察**（[口径说明](./docs/market-observations.md)）与 **五对跨市场背离信号**。
+看板同时提供 **宽基 ETF 动向**（参考 [ETFTrack](https://dog.etftrack.cc.cd/)）、**长期市场观察**（[口径说明](./docs/market-observations.md)）与 **七对跨市场背离信号**。
 
 ### 机器可读 JSON API v2（供 Agent / 外部工具直接消费）
 
@@ -145,7 +145,7 @@ uv run finsynapse report brief --provider deepseek
 
 | 端点 | 内容 |
 |------|------|
-| `/api/manifest.json` | Schema 版本（`2.0.0`）、分市场 `asof` 与全量端点清单 |
+| `/api/manifest.json` | Schema 版本（`2.1.0`）、目标交易日 `target_sessions`、实际采用日 `market_asof` 与端点清单 |
 | `/api/temperature_latest.json` | 三市场综合温度、子温度、一周变化归因与 `conf_ok` / 完整性标记 |
 | `/api/temperature_history.json.gz` | 全量历史时间序列（gzip） |
 | `/api/indicators_latest.json` | 各底层因子最新可用行（含 `last_seen` 与 `days_stale`）与 5y/10y 百分位 |

@@ -173,9 +173,12 @@ jobs:
           key: cn-etf-v1-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: cn-etf-v1-
 
+      - name: Pin the same T+1 edition for ETF, brief and dashboard
+        run: echo "FINSYNAPSE_EDITION_UTC=$(date -u +%FT%TZ)" >> "$GITHUB_ENV"
+
       - name: Refresh A-share broad-market ETF snapshot
         continue-on-error: true
-        run: uv run finsynapse ingest cn-etf
+        run: timeout --kill-after=5s 135s uv run finsynapse ingest cn-etf
 
       - name: Generate daily macro brief (LLM narrative or deterministic template)
         # Try DeepSeek directly; a missing key or API error falls back to the
@@ -244,6 +247,34 @@ jobs:
           commit_message: "publish dashboard ${{ github.run_number }}"
           # Don't keep history bloated — squash to one commit per push.
           force_orphan: true
+
+      - name: Verify direct ETF feeds without cache
+        if: github.event_name == 'workflow_dispatch'
+        continue-on-error: true
+        run: |
+          timeout 75s uv run --frozen python -u - <<'PY'
+          import os
+          from datetime import datetime
+          from finsynapse.providers import etf_direct
+          from finsynapse.providers.cn_etf import SAMPLE, SHANGHAI
+          from finsynapse.providers.retry import create_session
+
+          today = datetime.fromisoformat(os.environ["FINSYNAPSE_EDITION_UTC"]).astimezone(SHANGHAI).date()
+          days = etf_direct.sessions(today)
+          if not days:
+              raise SystemExit("Cannot verify ETF sessions")
+          with create_session(total_retries=0) as session:
+              quotes = etf_direct.quotes(session, SAMPLE, today.isoformat())
+              print("Tencent", quotes.get("date"), sorted(quotes.get("rows", {})))
+              flows = etf_direct.flows(session, SAMPLE, days, quotes).get("rows", {})
+          for source in ("SSE", "SZSE"):
+              codes = sorted(c for c, row in flows.items() if row["source"] == source and row["share_change_yi"] is not None)
+              print(source, days, codes)
+          priced = sorted(c for c, row in flows.items() if row["net_flow_yi"] is not None)
+          print("Same-session estimates", days[-1], priced)
+          if priced != sorted(SAMPLE):
+              print("::warning::Direct ETF feeds did not cover all six ETFs for the target session")
+          PY
 
       - name: Push state-change notifications (skipped if no secrets)
         continue-on-error: true

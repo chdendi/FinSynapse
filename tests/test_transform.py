@@ -707,3 +707,28 @@ def test_divergence_skips_pairs_missing_indicators():
     macro = _build_macro({"sp500": [100.0, 101.0, 102.0]})  # no vix
     div = compute_divergence(macro)
     assert "sp500_vix" not in div["pair_name"].unique()
+
+
+@pytest.mark.parametrize("sign_a,sign_b", [(1, 1), (1, -1), (-1, 1), (-1, -1)])
+def test_signal_directions_match_both_legs(sign_a, sign_b):
+    from finsynapse.dashboard.i18n import translate_div
+    from finsynapse.transform.divergence import PAIRS, refresh_descriptions
+
+    for pair in PAIRS:
+        macro = _build_macro({pair.a: [100, 100 + sign_a], pair.b: [100, 100 + sign_b]})
+        frame = compute_divergence(macro)
+        row = frame.loc[frame.pair_name == pair.name].iloc[0]
+        assert bool(row.is_divergent) == ((sign_a == sign_b) != (pair.expected == "same"))
+        assert row.description == refresh_descriptions(frame.assign(description="wrong")).iloc[0].description
+        expected = ["↑" if sign > 0 else "↓" for sign in (sign_a, sign_b)]
+        for lang in ("zh", "en"):
+            text = translate_div(row.description, lang)
+            assert [c for c in text if c in "↑↓"] == expected
+
+
+def test_divergence_signed_flow_and_invalid_denominator():
+    macro = _build_macro({"hsi": [5, 4, 3, 2, 1, 2, 3, 4], "cn_south_5d": [-2, -1, 0, 1, 1, np.nan, 2, 1]})
+    div = compute_divergence(macro)
+    assert div.b_change.tolist() == [0.5, 1, -0.5]
+    assert div.is_divergent.all()
+    assert div.iloc[0].description == "HSI ↓ + Southbound net purchases (5D) ↑"

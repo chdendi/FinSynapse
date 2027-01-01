@@ -12,6 +12,7 @@ without turning brief generation into one large mixed-responsibility file.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from finsynapse.report.facts import FactPack, _zone, _zone_emoji, assemble_facts
@@ -24,6 +25,7 @@ from finsynapse.report.markdown import (
     list_briefs,
     load_latest_narrative,
     render_markdown,
+    signal_summary,
     write_brief,
 )
 
@@ -52,7 +54,17 @@ def generate(provider: str = "auto", model: str | None = None) -> tuple[Path, LL
     facts = assemble_facts()
     prompt = build_prompt(facts)
     llm = call_llm(prompt, provider=provider, model=model)
+    # Price/flow claims belong to the deterministic section. A model that
+    # strays into this area must not override the observed signs.
+    if re.search(
+        r"背离|放量|缩量|成交量|成交额|南向|北向|净流[入出]|净买|净卖|[↑↓]|涨|跌|divergence|rally|selloff",
+        llm.text,
+        re.I,
+    ):
+        llm = LLMResult(text="", provider="template", error="unverified direction in model output")
     narrative = llm.text if llm.text else _template_narrative(facts)
+    if llm.text and facts.divergences:
+        narrative += "\n\n" + signal_summary(facts)
     md = render_markdown(facts, narrative, llm)
     path = write_brief(md, facts.asof)
     return path, llm

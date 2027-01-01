@@ -8,6 +8,7 @@ import pandas as pd
 
 from finsynapse.dashboard.data import MARKETS, load
 from finsynapse.providers import cn_etf
+from finsynapse.transform.divergence import PAIR_MARKETS
 
 
 @dataclass
@@ -37,16 +38,19 @@ def _zone_emoji(z: str) -> str:
     return {"cold": "🧊", "mid": "🌤", "hot": "🔥"}.get(z, "❔")
 
 
-def assemble_facts() -> FactPack:
+def assemble_facts(generated_utc: str | None = None) -> FactPack:
     data = load()
     if data.temperature.empty:
         raise RuntimeError("No silver data — run `finsynapse transform run --layer all` first.")
 
+    data = data.for_publication(generated_utc)
     latest = data.latest_per_market()
+    if not latest:
+        raise RuntimeError("No market has a reading for its T+1 session.")
     asof_dates = [pd.to_datetime(row["date"]) for row in latest.values()]
-    asof = (max(asof_dates) if asof_dates else data.asof()).date().isoformat()
+    asof = max(asof_dates).date().isoformat()
     fp = FactPack(asof=asof)
-    fp.etf_snapshot = cn_etf.load(data.silver_dir)
+    fp.etf_snapshot = cn_etf.snapshot_asof(cn_etf.load(data.silver_dir), data.sessions["cn"])
 
     for market in MARKETS:
         if market not in latest:
@@ -72,13 +76,18 @@ def assemble_facts() -> FactPack:
             "data_quality": str(row.get("data_quality", "ok")),
         }
 
-    # Recent divergences (last 5 trading days, ranked by strength). Limit to
-    # the top 6 to keep prompts tight; the model gets to pick which to discuss.
+    # Anchor the observation window to publication, even after a feed outage.
     if not data.divergence.empty:
         div = data.divergence[data.divergence["is_divergent"]].copy()
         div["date"] = pd.to_datetime(div["date"])
-        cutoff = div["date"].max() - pd.Timedelta(days=5)
-        recent = div[div["date"] >= cutoff].nlargest(6, "strength")
+        # Calendar-specific sessions avoid shortening the lookback around holidays.
+        days = data.temperature.groupby("market")["date"].apply(lambda dates: set(pd.to_datetime(dates).nlargest(5)))
+        market = div["pair_name"].map(PAIR_MARKETS)
+        keep = pd.Series(False, index=div.index)
+        for key, session_dates in days.items():
+            if key in latest:
+                keep |= market.eq(key) & div["date"].isin(session_dates)
+        recent = div[keep].nlargest(6, "strength")
         fp.divergences = [
             {
                 "date": d["date"].date().isoformat(),

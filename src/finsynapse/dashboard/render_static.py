@@ -44,6 +44,8 @@ BJT = ZoneInfo("Asia/Shanghai")
 
 def _build_generated_at(now: datetime | None = None) -> dict[str, str]:
     """Timestamp shared by rendered HTML and JSON manifest."""
+    if now is None and (stamp := os.getenv("FINSYNAPSE_EDITION_UTC")):
+        now = datetime.fromisoformat(stamp)
     utc = now.astimezone(UTC) if now is not None else datetime.now(UTC)
     return {
         "utc": utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -82,7 +84,7 @@ def _render_one(
     sessions: dict[str, str | None],
 ) -> str:
     edition = pd.Timestamp(generated_at["utc"]).tz_convert(BJT).date()
-    temperature = market_desk.temperature_for_sessions(data.temperature, sessions, pd.Timestamp(edition))
+    temperature = data.temperature
     # Use the actual T+1 row when it exists. An older snapshot is only evidence
     # of the last available date and cannot replace a reading for that session.
     eligible = temperature.dropna(how="all", subset=["overall", "valuation", "sentiment", "liquidity"]).sort_values(
@@ -113,7 +115,7 @@ def _render_one(
     known_sessions = [session for session in sessions.values() if session]
     narrative_html = (
         Markup(_md.markdown(narrative_md, extensions=["extra"]))
-        if narrative_md and narrative_asof and known_sessions and narrative_asof <= min(known_sessions)
+        if narrative_md and narrative_asof and known_sessions and narrative_asof == max(known_sessions)
         else ""
     )
 
@@ -390,14 +392,11 @@ def render(out_dir: Path | str = "dist", data: DashboardData | None = None) -> l
     briefs = list_briefs()
     latest_brief = briefs[0] if briefs else None
     weights = WeightsConfig.load()
-    asof_str = data.effective_asof().date().isoformat()
     generated_at = _build_generated_at()
-    cn_observations = (
-        data.macro.loc[data.macro["indicator"].eq("csi300") & data.macro["value"].notna(), "date"]
-        if not data.macro.empty
-        else None
-    )
-    sessions = market_desk.closing_sessions(generated_at["utc"], cn_observations)
+    data = data.for_publication(generated_at["utc"])
+    sessions = data.sessions
+    effective = data.effective_asof()
+    asof_str = effective.date().isoformat() if effective is not None else "—"
     etf_snapshot = etftrack.snapshot_asof(etftrack.load(data.silver_dir), sessions["cn"])
 
     written: list[Path] = []

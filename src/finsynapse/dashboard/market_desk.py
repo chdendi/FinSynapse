@@ -45,9 +45,42 @@ def closing_sessions(generated_utc: str, cn_observations: pd.Series | None = Non
 def temperature_for_sessions(
     temperature: pd.DataFrame, sessions: dict[str, str | None], report_day: pd.Timestamp
 ) -> pd.DataFrame:
+    temperature = temperature.reset_index(drop=True)
     dates = pd.to_datetime(temperature["date"])
     targets = pd.to_datetime(temperature["market"].map(sessions))
-    return temperature.loc[dates <= targets.fillna(report_day - pd.Timedelta(days=1))]
+    eligible = dates <= targets.fillna(report_day - pd.Timedelta(days=1))
+    # Macro rows can exist on exchange holidays. Keep them in silver, but
+    # exclude them from published session history and the 5-session change.
+    published = temperature.loc[eligible & (dates.dt.weekday < 5)].copy()
+    for market, target in sessions.items():
+        rows = published["market"].eq(market)
+        if not target or not rows.any():
+            continue
+        first = dates.loc[published.index[rows]].min()
+        end = pd.Timestamp(target)
+        try:
+            calendar = exchange_calendars.get_calendar(
+                MARKET_CALENDARS[market], start=min(first, end - pd.Timedelta(days=30)), end=end
+            )
+        except ValueError:
+            # Outside calendar coverage the latest row is separately verified.
+            continue
+        published = published.loc[~rows | dates.loc[published.index].isin(calendar.sessions)]
+        if len(calendar.sessions) < 6 or first > calendar.sessions[-6]:
+            continue
+        baseline = calendar.sessions[-6]
+        sub = published.loc[published["market"].eq(market)]
+        history = sub.set_index(pd.to_datetime(sub["date"]))
+        current = sub.index[history.index == end]
+        if current.empty:
+            continue
+        fields = ["overall", "valuation", "sentiment", "liquidity"]
+        values = history[fields].reindex([baseline, end]).astype(float)
+        changes = values.iloc[1] - values.iloc[0]
+        for field, delta in changes.items():
+            output = "overall_change_1w" if field == "overall" else f"{field}_contribution_1w"
+            published.loc[current, output] = delta
+    return published
 
 
 def build_view(

@@ -642,7 +642,7 @@ wheels = [
 
 [[package]]
 name = "exchange-calendars"
-version = "4.13.4"
+version = "4.13.5"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "korean-lunar-calendar" },
@@ -653,9 +653,9 @@ dependencies = [
     { name = "toolz" },
     { name = "tzdata" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/ea/81/20889081bccfb78bb430e10d798dd84d56b196feb185f2593ad639891e79/exchange_calendars-4.13.4.tar.gz", hash = "sha256:bab833c4f9c4fc8c31506d32741c2855be6413ea639d6a65bb3308b84bc4fd10", size = 4190878, upload-time = "2026-11-29T18:12:02.693Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/65/b5/685a60af9f849d3e667254185f680f23aa4286a2146ccbf66ee35cdc4eb7/exchange_calendars-4.13.5.tar.gz", hash = "sha256:d8addc426a2a099c13087ca7436daa6ec77721555d38bd843fc06b4db07c9709", size = 4216393, upload-time = "2026-12-31T12:13:06.572Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/6a/78/d089a86ce02f5279bfc6b08bdb5f280945d76fccc846ba992c03d44057d5/exchange_calendars-4.13.4-py3-none-any.whl", hash = "sha256:81527406b14087b12d0b72b4ffed2c2a523e549aadee1f69ee9c41cefd8c1bbd", size = 214621, upload-time = "2026-11-29T18:12:01.273Z" },
+    { url = "https://files.pythonhosted.org/packages/76/f8/9f4fcb7ab243f8b22f55dbc3883d44a792b821daeaae7a42098279ad91ac/exchange_calendars-4.13.5-py3-none-any.whl", hash = "sha256:7b21ab45c4bcca59ba215dda15816afd27a8f55478f9fea5def54109cf045f22", size = 216232, upload-time = "2026-12-31T12:13:05.228Z" },
 ]
 
 [[package]]
@@ -705,7 +705,7 @@ requires-dist = [
     { name = "beautifulsoup4", specifier = ">=4.14.3" },
     { name = "duckdb", specifier = ">=1.3.0" },
     { name = "empyrical-reloaded", specifier = ">=0.5.12" },
-    { name = "exchange-calendars", specifier = ">=4.13.2,<5" },
+    { name = "exchange-calendars", specifier = ">=4.13.5,<5" },
     { name = "jinja2", specifier = ">=3.1.6" },
     { name = "lxml", specifier = ">=6.1.0" },
     { name = "markdown", specifier = ">=3.10.2" },

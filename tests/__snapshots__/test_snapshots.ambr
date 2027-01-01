@@ -34,7 +34,7 @@
 # name: test_temperature_latest_snapshot
   '''
   {
-    "schema_version": "2.0.0",
+    "schema_version": "2.1.0",
     "asof": "FIXTURE",
     "market_asof": {
       "cn": "FIXTURE",

@@ -1,11 +1,14 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+import os
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import pandas as pd
 
 from finsynapse import config as _cfg
+from finsynapse.dashboard.market_desk import closing_sessions, temperature_for_sessions
+from finsynapse.transform.divergence import PAIR_MARKETS, refresh_descriptions
 
 MARKETS = ("cn", "hk", "us")
 
@@ -19,8 +22,49 @@ class DashboardData:
     health: pd.DataFrame
     silver_dir: Path
 
+    sessions: dict[str, str | None] | None = None
+    raw_temperature_asof: str | None = None
+
+    def for_publication(self, generated_utc: str | None = None) -> DashboardData:
+        """One Beijing edition for HTML, brief and API. Keep raw silver unchanged."""
+        if self.sessions is not None:
+            return self
+        stamp = generated_utc or os.getenv("FINSYNAPSE_EDITION_UTC") or pd.Timestamp.now("UTC").isoformat()
+        cn = None
+        if not self.macro.empty:
+            cn = self.macro.loc[self.macro["indicator"].eq("csi300") & self.macro["value"].notna(), "date"]
+        sessions = closing_sessions(stamp, cn)
+        edition = pd.Timestamp(stamp).tz_convert("Asia/Shanghai").date()
+        temperature = temperature_for_sessions(self.temperature, sessions, pd.Timestamp(edition))
+        div = self.divergence
+        if not div.empty:
+            markets = div["pair_name"].map(PAIR_MARKETS)
+            div = refresh_descriptions(div.loc[pd.to_datetime(div["date"]) <= pd.to_datetime(markets.map(sessions))])
+
+        def observed(frame: pd.DataFrame) -> pd.DataFrame:
+            if frame.empty:
+                return frame
+            names = frame["indicator"]
+            markets = pd.Series("us", index=names.index)
+            markets.loc[names.str.startswith(("cn_", "csi"))] = "cn"
+            markets.loc[names.str.startswith(("hk_", "hsi", "hkdcny", "cn_south"))] = "hk"
+            return frame.loc[pd.to_datetime(frame["date"]) <= pd.to_datetime(markets.map(sessions))]
+
+        raw = self.asof()
+        return replace(
+            self,
+            sessions=sessions,
+            temperature=temperature,
+            divergence=div,
+            macro=observed(self.macro),
+            percentile=observed(self.percentile),
+            raw_temperature_asof=raw.date().isoformat() if raw is not None else None,
+        )
+
     def latest_per_market(self) -> dict[str, pd.Series]:
-        """Pick the most informative recent row per market.
+        """Use only exact session matches for a publication.
+
+        For raw (non-publication) analysis pick the most informative recent row.
 
         Naive `tail(1)` would pick rows where monthly indicators were
         ffill'd past the last available daily date, leaving daily sub-temps
@@ -34,6 +78,11 @@ class DashboardData:
         out = {}
         if self.temperature.empty:
             return out
+        if self.sessions is not None:
+            target = pd.to_datetime(self.temperature["market"].map(self.sessions))
+            current = self.temperature.loc[pd.to_datetime(self.temperature["date"]).eq(target)]
+            current = current.dropna(how="all", subset=["overall", "valuation", "sentiment", "liquidity"])
+            return {row["market"]: row for _, row in current.iterrows()}
         temp = self.temperature.copy()
         for m in MARKETS:
             sub = temp[temp["market"] == m].copy()
@@ -99,7 +148,7 @@ class DashboardData:
         dates = [pd.to_datetime(d) for d in self.market_asof().values() if d]
         if dates:
             return max(dates)
-        return self.asof()
+        return None if self.sessions is not None else self.asof()
 
     def asof(self) -> pd.Timestamp | None:
         if self.temperature.empty:

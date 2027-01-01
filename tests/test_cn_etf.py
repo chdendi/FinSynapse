@@ -51,7 +51,9 @@ def test_fetch_uses_live_close_and_keeps_disclosure_date(tmp_data_dir: Path, mon
     }
     calls = {}
 
-    def get(_session, url, *, params, timeout):
+    def get(_session, url, *, params=None, timeout, **kwargs):
+        if not url.startswith(cn_etf.SOURCE_URL):
+            raise requests.ConnectionError("backup offline")
         endpoint = url.rsplit("/", 1)[1]
         calls[endpoint] = params
         response = requests.Response()
@@ -113,3 +115,91 @@ def test_same_date_updates_merge_coverage_without_mixing_dates():
     assert set(cn_etf._latest(previous, same_date, today)["rows"]) == {"510300", "510500"}
     assert cn_etf._latest(previous, next_date, today) == next_date
     assert cn_etf._latest(next_date, previous, today) == next_date
+
+
+def test_public_label_requires_wholly_confirmed_disclosures():
+    overview = {"as_of_date": "20261231", "etfs": [{"code": "510300", "shares_yi": 7}]}
+    detail = {
+        "date": "20261231",
+        "basket_count": 1,
+        "fallback_count": 0,
+        "items": [{"code": "510300", "source": "公开数据", "baseline": False, "delta_yi": 1, "buy_amount_yi": 4}],
+        "coverage": {"date": "20261231", "official": 1, "basket": 1, "baseline": 0, "reference": 0, "issues": []},
+    }
+    assert cn_etf._flows(overview, detail)["rows"]["510300"]["net_flow_yi"] == 4
+    for key, bad in (("date", "20261230"), ("official", 0), ("baseline", 1), ("reference", 1), ("issues", ["partial"])):
+        assert not cn_etf._flows(overview, {**detail, "coverage": {**detail["coverage"], key: bad}})
+    assert not cn_etf._flows(overview, {**detail, "fallback_count": 1})
+
+
+def test_stale_sections_do_not_reach_summary_or_rows():
+    from finsynapse.report.markdown import _etf_observation
+
+    stale = {
+        "quotes": {"date": "2026-12-04", "rows": {"510300": {"change_pct": -77}}},
+        "flows": {"date": "2026-12-01", "rows": {"510300": {"net_flow_yi": 88}}},
+    }
+    visible = cn_etf.snapshot_asof(stale, "2026-12-25")
+    assert set(visible) == {"stale"}
+    brief = "\n".join(_etf_observation(visible))
+    assert "2026-12-04" in brief and "2026-12-01" in brief and "净申购" not in brief
+    for lang, word in (("zh", "过期"), ("en", "Stale")):
+        view = build_view(visible, lang)
+        assert all(word in item["status"] and item["text"] == "—" for item in view["summary"])
+        assert all(cell["text"] == "—" for rows in view["groups"].values() for row in rows for cell in row["values"])
+    stale["quotes"] = {"date": "2026-12-25", "rows": {"510300": {"change_pct": 1, "turnover_multiple": None}}}
+    mixed = cn_etf.snapshot_asof(stale, "2026-12-25")
+    assert "quotes" in mixed and "flows" not in mixed
+    assert mixed["stale"] == {"flows": "2026-12-01"}
+    assert not cn_etf.snapshot_asof(stale, None)
+
+
+def test_direct_sources_recover_from_403_and_keep_dates_separate(tmp_data_dir, monkeypatch):
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return cls(2027, 1, 1, 9, tzinfo=tz)
+
+    def get(_session, url, *, params=None, timeout, **kwargs):
+        response = requests.Response()
+        response.status_code = 200
+        if url.startswith(cn_etf.SOURCE_URL):
+            response.status_code = 403
+            response._content = b"denied"
+        elif "gtimg" in url:
+            lines = []
+            for code in cn_etf.SAMPLE:
+                fields = [""] * 38
+                fields[2], fields[3], fields[30], fields[32], fields[37] = code, "4.0", "20261231161500", "1.2", "63000"
+                lines.append("~".join(fields))
+            response._content = "\n".join(lines).encode()
+        elif "query.sse" in url:
+            day = params["STAT_DATE"]
+            rows = [
+                {"SEC_CODE": c, "STAT_DATE": day, "TOT_VOL": "15000" if day == "2026-12-31" else "10000"}
+                for c in cn_etf.SAMPLE
+                if c.startswith("5")
+            ]
+            response._content = json.dumps({"result": rows}).encode()
+        else:
+            assert "szse.cn" in url and params["txtDm"] == "159915"
+            rows = [
+                {"fund_code": "159915  ", "size_date": day, "current_size": size}
+                for day, size in [("2026-12-30", "11,000"), ("2026-12-31", "10,000")]
+            ]
+            response._content = json.dumps(
+                [{"metadata": {"cols": {"current_size": "基金规模(万份)"}}, "data": rows}]
+            ).encode()
+        return response
+
+    monkeypatch.setattr(cn_etf, "datetime", Clock)
+    monkeypatch.setattr(requests.Session, "get", get)
+    path = cn_etf.fetch()
+    data = cn_etf.snapshot_asof(cn_etf.load(path.parent), "2026-12-31")
+    assert all(set(data[k]["rows"]) == set(cn_etf.SAMPLE) for k in ("quotes", "flows"))
+    assert data["quotes"]["rows"]["510300"]["turnover_yi"] == 6.3
+    assert data["flows"]["rows"]["510300"]["net_flow_yi"] == 2
+    assert data["flows"]["rows"]["159915"]["net_flow_yi"] == -0.4
+    prices = {**data["quotes"], "date": "2027-01-04"}
+    unpriced = cn_etf.etf_direct.flows(requests.Session(), cn_etf.SAMPLE, ("2026-12-30", "2026-12-31"), prices)
+    assert all(row["net_flow_yi"] is None for row in unpriced["rows"].values())

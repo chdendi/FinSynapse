@@ -29,7 +29,7 @@ import pandas as pd
 
 from finsynapse.dashboard.data import MARKETS, DashboardData
 
-API_SCHEMA_VERSION = "2.0.0"
+API_SCHEMA_VERSION = "2.1.0"
 
 ENDPOINT_DESCRIPTIONS: dict[str, str] = {
     "manifest.json": "Schema version, per-market as-of dates, build time, and endpoint inventory.",
@@ -46,6 +46,7 @@ def build_manifest(
     *,
     generated_at_utc: str | None = None,
     market_asof: dict[str, str | None] | None = None,
+    target_sessions: dict[str, str | None] | None = None,
     latest_complete_date: dict[str, str | None] | None = None,
     raw_temperature_asof: str | None = None,
 ) -> dict[str, Any]:
@@ -54,6 +55,7 @@ def build_manifest(
         "schema_version": API_SCHEMA_VERSION,
         "asof": asof,
         "market_asof": market_asof or {},
+        "target_sessions": target_sessions or {},
         "latest_complete_date": latest_complete_date or {},
         "raw_temperature_asof": raw_temperature_asof,
         "generated_at_utc": generated_at_utc or pd.Timestamp.now("UTC").strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -95,7 +97,7 @@ def _build_temperature_latest(data: DashboardData) -> dict[str, Any]:
     latest = data.latest_per_market()
     complete = data.latest_complete_date()
     market_asof = data.market_asof()
-    raw_asof = pd.to_datetime(data.temperature["date"].max()).strftime("%Y-%m-%d")
+    raw_asof = data.raw_temperature_asof or pd.to_datetime(data.temperature["date"].max()).strftime("%Y-%m-%d")
     effective = data.effective_asof()
     asof = effective.strftime("%Y-%m-%d") if effective is not None else None
 
@@ -234,7 +236,8 @@ def _build_temperature_history(data: DashboardData) -> dict[str, Any]:
         "schema_version": API_SCHEMA_VERSION,
         "asof": data.effective_asof().strftime("%Y-%m-%d") if data.effective_asof() is not None else None,
         "market_asof": data.market_asof(),
-        "raw_temperature_asof": pd.to_datetime(data.temperature["date"].max()).strftime("%Y-%m-%d"),
+        "raw_temperature_asof": data.raw_temperature_asof
+        or pd.to_datetime(data.temperature["date"].max()).strftime("%Y-%m-%d"),
         "markets": markets_payload,
     }
 
@@ -244,9 +247,11 @@ def write_all(data: DashboardData, out_dir: Path, *, generated_at_utc: str | Non
     api_dir.mkdir(parents=True, exist_ok=True)
     if data.temperature.empty:
         return []
+    data = data.for_publication(generated_at_utc)
     written: list[Path] = []
 
     temp_latest = _build_temperature_latest(data)
+    temp_latest["target_sessions"] = data.sessions
     p = api_dir / "temperature_latest.json"
     p.write_text(json.dumps(temp_latest, indent=2, ensure_ascii=False))
     written.append(p)
@@ -276,6 +281,7 @@ def write_all(data: DashboardData, out_dir: Path, *, generated_at_utc: str | Non
         endpoints=endpoints,
         generated_at_utc=generated_at_utc,
         market_asof=temp_latest["market_asof"],
+        target_sessions=data.sessions,
         latest_complete_date=temp_latest["latest_complete_date"],
         raw_temperature_asof=temp_latest["raw_temperature_asof"],
     )
