@@ -43,7 +43,7 @@
 </head>
 <body>
 <nav aria-label="{{ copy.navigation }}">
-  <div><a href="{{ dashboard_href }}"><strong>FinSynapse</strong></a><span><a href="{{ dashboard_href }}">{{ copy.home }}</a><a href="{{ alt_href }}" lang="{{ copy.alt_lang }}">{{ copy.alt }}</a></span></div>
+  <div><a href="{{ dashboard_href }}"><strong>FinSynapse</strong></a><span><a href="{{ dashboard_href }}">{{ copy.home }}</a>{% if sectors_href %}<a href="{{ sectors_href }}">{{ sectors_title }}</a>{% endif %}{% if research_href %}<a href="{{ research_href }}">{{ research_title }}</a>{% endif %}<a href="{{ alt_href }}" lang="{{ copy.alt_lang }}">{{ copy.alt }}</a></span></div>
 </nav>
 <main>
   <header>

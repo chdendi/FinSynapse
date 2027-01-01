@@ -27,7 +27,10 @@ from typing import Any
 
 import pandas as pd
 
+from finsynapse.dashboard import sectors as _sectors
 from finsynapse.dashboard.data import MARKETS, DashboardData
+from finsynapse.research.registry import scan_research as _scan_research
+from finsynapse.transform.analogs import build_analogs as _build_analogs
 
 API_SCHEMA_VERSION = "2.1.0"
 
@@ -37,6 +40,9 @@ ENDPOINT_DESCRIPTIONS: dict[str, str] = {
     "temperature_history.json.gz": "Per-market full daily history of overall + sub-temps. Gzipped JSON.",
     "indicators_latest.json": "Latest available value for each factor, with rolling percentiles (5y/10y), source, and staleness.",
     "divergence_latest.json": "Active divergence signals from the last 90 days, sorted by product strength.",
+    "sectors_latest.json": "CN/HK/US sector & theme ETF weekly RRG rotation coordinates, 6-week trails, and 3Y composite crowding scores.",
+    "analogs_latest.json": "Historical 1-year conditional forward-return and max-drawdown distributions for current market temperature bands.",
+    "research_radar.json": "Read-only index of company and supply-chain research reports under research/ with review staleness.",
 }
 
 
@@ -273,6 +279,26 @@ def write_all(data: DashboardData, out_dir: Path, *, generated_at_utc: str | Non
         p = api_dir / "temperature_history.json.gz"
         p.write_bytes(gzip.compress(json.dumps(history, ensure_ascii=False).encode("utf-8")))
         written.append(p)
+
+    sector_view = _sectors.load(data.silver_dir)
+    if sector_view:
+        p = api_dir / "sectors_latest.json"
+        p.write_text(json.dumps(sector_view, indent=2, ensure_ascii=False), encoding="utf-8")
+        written.append(p)
+
+    analogs = _build_analogs(data, generated_at_utc=generated_at_utc)
+    if analogs:
+        p = api_dir / "analogs_latest.json"
+        p.write_text(json.dumps(analogs, indent=2, ensure_ascii=False), encoding="utf-8")
+        written.append(p)
+
+    research_root = Path("research")
+    if research_root.is_dir():
+        radar = _scan_research(research_root, generated_at_utc=generated_at_utc)
+        if radar["reports"]:
+            p = api_dir / "research_radar.json"
+            p.write_text(json.dumps(radar, indent=2, ensure_ascii=False), encoding="utf-8")
+            written.append(p)
 
     asof = temp_latest["asof"]
     endpoints = [p.name for p in written] + ["manifest.json"]

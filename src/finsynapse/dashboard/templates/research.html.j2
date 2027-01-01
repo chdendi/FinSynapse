@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ copy.title }} · FinSynapse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif&family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet">
+{% include '_clarity.html.j2' %}
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f4f3ed;
+    --paper: #fcfbf6;
+    --ink: #1e2d2a;
+    --muted: #54645e;
+    --line: #d7ddd1;
+    --focus: #256054;
+    --hot: #b5453a;
+    --hot-bg: rgba(181, 69, 58, 0.1);
+    --gold: #9b7a50;
+    --gold-bg: rgba(184, 149, 106, 0.14);
+    --good-bg: rgba(37, 96, 84, 0.1);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 "DM Sans", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }
+  a { color: var(--focus); text-underline-offset: .2em; }
+  nav { min-height: 62px; border-bottom: 1px solid var(--line); background: var(--paper); position: sticky; top: 0; z-index: 20; }
+  nav > div, main { width: min(1220px, calc(100% - 36px)); margin: auto; }
+  nav > div { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 62px; flex-wrap: wrap; padding: 8px 0; }
+  nav a.brand { text-decoration: none; color: var(--ink); font-size: 1.08rem; font-weight: 700; }
+  .nav-links { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; font-size: .92rem; }
+  .nav-links a[aria-current="page"] { font-weight: 700; color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; }
+  header.hero { padding: 34px 0 22px; border-bottom: 1px solid var(--line); }
+  h1, p { margin: 0; }
+  h1 { font-family: "Instrument Serif", "Noto Serif SC", Georgia, serif; font-weight: 600; font-size: clamp(2.05rem, 5vw, 3.2rem); line-height: 1.1; }
+  .subtitle { margin-top: 10px; color: var(--muted); font-size: .94rem; }
+  .meta-line { margin-top: 8px; color: var(--muted); font-size: .82rem; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 20px 0; }
+  .stat { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--focus); border-radius: 9px; padding: 13px 15px; }
+  .stat.warn { border-top-color: var(--hot); }
+  .stat.gold { border-top-color: var(--gold); }
+  .stat span { display: block; font-size: .78rem; color: var(--muted); }
+  .stat strong { font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .f-btn { border: 1px solid var(--line); background: var(--paper); color: var(--ink); padding: 7px 14px; border-radius: 999px; font: 600 .86rem/1 "DM Sans", "PingFang SC", sans-serif; cursor: pointer; }
+  .f-btn.active { background: var(--focus); color: #fff; border-color: var(--focus); }
+  .pane { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-bottom: 36px; }
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { width: 100%; border-collapse: collapse; font-size: .88rem; font-variant-numeric: tabular-nums; }
+  th { text-align: left; font-size: .78rem; color: var(--muted); padding: 10px 8px; border-bottom: 1.5px solid var(--line); white-space: nowrap; }
+  td { padding: 10px 8px; border-bottom: 1px solid rgba(215, 221, 209, 0.7); vertical-align: middle; }
+  tr[hidden] { display: none; }
+  .pill { display: inline-flex; padding: 3px 9px; border-radius: 999px; font-size: .76rem; font-weight: 600; white-space: nowrap; }
+  .pill.fresh { background: var(--good-bg); color: var(--focus); }
+  .pill.overdue { background: var(--hot-bg); color: var(--hot); }
+  .pill.due_soon { background: var(--gold-bg); color: var(--gold); }
+  .pill.unscheduled { background: rgba(84, 100, 94, 0.1); color: var(--muted); }
+  .foot { margin-top: 14px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: .82rem; color: var(--muted); }
+  @media (max-width: 560px) { nav > div, main { width: calc(100% - 22px); } }
+</style>
+</head>
+<body>
+<nav aria-label="{{ copy.navigation }}">
+  <div>
+    <a class="brand" href="{{ home_href }}">FinSynapse</a>
+    <div class="nav-links">
+      <a href="{{ home_href }}">{{ copy.home }}</a>
+      <a href="{{ sectors_href }}">{{ copy.sectors }}</a>
+      <a href="{{ self_href }}" aria-current="page">{{ copy.nav_title }}</a>
+      <a href="{{ us_economy_href }}">{{ copy.us_economy }}</a>
+      <a href="{{ archive_href }}">{{ copy.briefs }}</a>
+      <a href="{{ glossary_href }}">{{ copy.glossary }}</a>
+      <a href="{{ alt_href }}" lang="{{ copy.alt_lang }}">{{ copy.alt }}</a>
+    </div>
+  </div>
+</nav>
+<main>
+  <header class="hero">
+    <h1>{{ copy.title }}</h1>
+    <p class="subtitle">{{ copy.subtitle }}</p>
+    <p class="meta-line">{{ copy.generated }} {{ view.asof }} · {{ generated_at.bjt }}</p>
+  </header>
+
+  <section class="stats">
+    <div class="stat"><span>{{ copy.stat_total }}</span><strong>{{ view.counts.total }}</strong></div>
+    <div class="stat"><span>{{ copy.stat_stocks }}</span><strong>{{ view.counts.stocks }}</strong></div>
+    <div class="stat"><span>{{ copy.stat_industry }}</span><strong>{{ view.counts.industry }}</strong></div>
+    <div class="stat warn"><span>{{ copy.stat_overdue }}</span><strong>{{ view.counts.overdue }}</strong></div>
+    <div class="stat gold"><span>{{ copy.stat_due_soon }}</span><strong>{{ view.counts.due_soon }}</strong></div>
+  </section>
+
+  {% if view.reports %}
+  <div class="filters" role="group" aria-label="Filter reports">
+    <button type="button" class="f-btn active" data-filter="all">{{ copy.filter_all }} ({{ view.counts.total }})</button>
+    <button type="button" class="f-btn" data-filter="stock">{{ copy.filter_stock }} ({{ view.counts.stocks }})</button>
+    <button type="button" class="f-btn" data-filter="industry">{{ copy.filter_industry }} ({{ view.counts.industry }})</button>
+    <button type="button" class="f-btn" data-filter="overdue">{{ copy.filter_overdue }} ({{ view.counts.overdue }})</button>
+  </div>
+
+  <section class="pane">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>{{ copy.col_title }}</th>
+            <th>{{ copy.col_kind }}</th>
+            <th>{{ copy.col_scope }}</th>
+            <th>{{ copy.col_industry }}</th>
+            <th>{{ copy.col_rating }}</th>
+            <th>{{ copy.col_asof }}</th>
+            <th>{{ copy.col_stale }}</th>
+            <th>{{ copy.col_ver }}</th>
+          </tr>
+        </thead>
+        <tbody id="radar-tbody">
+          {% for r in view.reports %}
+          <tr data-kind="{{ r.kind }}" data-status="{{ r.review_status }}">
+            <td><a href="{{ r.github_url }}" target="_blank" rel="noopener"><strong>{{ r.title }}</strong></a></td>
+            <td>{{ copy.kind_stock if r.kind == 'stock' else copy.kind_industry }}</td>
+            <td>{{ (r.markets | map('upper') | join('/')) or '—' }}{% if r.tickers %} · {{ r.tickers[:3] | join(', ') }}{% if r.tickers | length > 3 %} +{{ r.tickers | length - 3 }}{% endif %}{% endif %}</td>
+            <td>{{ r.industry or '—' }}</td>
+            <td>{{ r.rating or '—' }}</td>
+            <td>{{ r.as_of or '—' }}</td>
+            <td>
+              <span class="pill {{ r.review_status }}">{{ copy.status_labels[r.review_status] }}</span>
+              {% if r.stale_after %} <small style="color:var(--muted);">{{ r.stale_after }}</small>{% endif %}
+            </td>
+            <td>{{ r.template_version }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="foot">
+      <a href="../api/research_radar.json">{{ copy.api_link_label }}</a>
+      <a href="{{ repo_url }}/tree/main/research" target="_blank" rel="noopener">research/ on GitHub</a>
+    </div>
+  </section>
+  <script>
+  document.querySelectorAll('.f-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const mode = btn.dataset.filter;
+      document.querySelectorAll('.f-btn').forEach(b => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('#radar-tbody tr').forEach(tr => {
+        const show = mode === 'all' || (mode === 'overdue' ? tr.dataset.status === 'overdue' : tr.dataset.kind === mode);
+        tr.hidden = !show;
+      });
+    });
+  });
+  </script>
+  {% else %}
+  <section class="pane"><p>{{ copy.empty }}</p></section>
+  {% endif %}
+</main>
+</body>
+</html>

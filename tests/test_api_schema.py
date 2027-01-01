@@ -20,6 +20,9 @@ ENDPOINTS = {
     "temperature_latest.json": "temperature_latest.schema.json",
     "indicators_latest.json": "indicators_latest.schema.json",
     "divergence_latest.json": "divergence_latest.schema.json",
+    "sectors_latest.json": "sectors_latest.schema.json",
+    "analogs_latest.json": "analogs_latest.schema.json",
+    "research_radar.json": "research_radar.schema.json",
 }
 
 

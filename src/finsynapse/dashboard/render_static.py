@@ -15,7 +15,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from markupsafe import Markup
 from plotly.utils import PlotlyJSONEncoder
 
-from finsynapse.dashboard import charts, cn_etf, market_desk, market_observations, us_economy
+from finsynapse.dashboard import charts, cn_etf, market_desk, market_observations, research, sectors, us_economy
 from finsynapse.dashboard.api import write_all as _write_api_endpoints
 from finsynapse.dashboard.data import MARKETS, DashboardData, load
 from finsynapse.dashboard.historical_events import event_label
@@ -33,8 +33,11 @@ from finsynapse.dashboard.view_models import (
     _market_history_stats,
     _recent_hk_divergence,
 )
+from finsynapse.notify.state import build_status_banner, detect_changes
 from finsynapse.providers import cn_etf as etftrack
 from finsynapse.report.brief import BriefMeta, list_briefs, load_latest_narrative
+from finsynapse.research.registry import scan_research
+from finsynapse.transform.analogs import build_analogs
 from finsynapse.transform.temperature import WeightsConfig
 
 # Public source repo — surfaced in the footer and on the glossary page.
@@ -71,6 +74,32 @@ def _i18n_namespace(lang: str) -> SimpleNamespace:
     return SimpleNamespace(**{k: t(k, lang) for k in TRANSLATIONS})
 
 
+def _build_sector_pulse(sector_view: dict | None, lang: str) -> list[dict[str, str]]:
+    if not sector_view or not sector_view.get("markets"):
+        return []
+    pills: list[dict[str, str]] = []
+    for mkey in ("us", "cn", "hk"):
+        m = sector_view["markets"].get(mkey)
+        if not m:
+            continue
+        by_code = {it["code"]: it for it in m.get("items", [])}
+        buckets = m.get("summary_buckets") or {}
+        hot = buckets.get("overheated_warning") or []
+        golden = buckets.get("golden_watch") or []
+        label_prefix = mkey.upper()
+        if hot:
+            names = [f"{by_code[c]['zh' if lang == 'zh' else 'en']}({c})" for c in hot[:2] if c in by_code]
+            if names:
+                tag = "拥挤预警" if lang == "zh" else "Crowded"
+                pills.append({"kind": "hot", "text": f"{label_prefix} {tag}: {', '.join(names)}"})
+        if golden:
+            names = [f"{by_code[c]['zh' if lang == 'zh' else 'en']}({c})" for c in golden[:2] if c in by_code]
+            if names:
+                tag = "低拥挤关注" if lang == "zh" else "Golden"
+                pills.append({"kind": "good", "text": f"{label_prefix} {tag}: {', '.join(names)}"})
+    return pills[:6]
+
+
 def _render_one(
     env: Environment,
     data: DashboardData,
@@ -82,7 +111,12 @@ def _render_one(
     etf_snapshot: dict,
     latest_brief: BriefMeta | None,
     sessions: dict[str, str | None],
-) -> str:
+    *,
+    time_series_href: str,
+    status_banner: dict | None = None,
+    sector_pulse: list[dict[str, str]] | None = None,
+    analogs: dict | None = None,
+) -> tuple[str, dict[str, dict]]:
     edition = pd.Timestamp(generated_at["utc"]).tz_convert(BJT).date()
     temperature = data.temperature
     # Use the actual T+1 row when it exists. An older snapshot is only evidence
@@ -96,15 +130,14 @@ def _render_one(
 
     data_quality = {market: row.get("data_quality", "ok") for market, row in latest.items()}
 
-    # Build one time-series figure per market that has any temperature history,
-    # so the template can switch client-side without a re-render. `history_market`
-    # is the initially-active tab.
-    time_series_by_market: dict[str, str] = {}
+    # Build one time-series figure per market; written to external JSON asset so
+    # index.html stays lightweight (<200KB) while keeping instant client-side tab switching.
+    time_series_figs: dict[str, dict] = {}
     for market in MARKETS:
         if (temperature["market"] == market).any():
-            time_series_by_market[market] = _fig_to_json(charts.time_series(temperature, market, lang))
-    if history_market not in time_series_by_market and time_series_by_market:
-        history_market = next(iter(time_series_by_market))
+            time_series_figs[market] = charts.time_series(temperature, market, lang).to_dict()
+    if history_market not in time_series_figs and time_series_figs:
+        history_market = next(iter(time_series_figs))
     divergence_json = _fig_to_json(charts.divergence_recent(data.divergence, lang=lang))
 
     # Latest LLM-narrated brief, if any. Same brief.md is used for both lang
@@ -155,12 +188,16 @@ def _render_one(
         health_table = h.sort_values("date", ascending=False).head(50).to_dict(orient="records")
 
     template = env.get_template("static.html.j2")
-    return template.render(
+    html = template.render(
         lang=lang,
         tx=_i18n_namespace(lang),
         alt_lang_href=alt_href,
         archive_href=archive_href,
         glossary_href=glossary_href,
+        sectors_href=sectors.NAV_HREFS[lang],
+        sectors_title=sectors.COPY[lang]["nav_title"],
+        research_href=research.NAV_HREFS[lang],
+        research_title=research.COPY[lang]["nav_title"],
         us_economy_href=us_economy.FILENAMES[lang],
         us_economy_title=us_economy.COPY[lang]["title"],
         repo_url=REPO_URL,
@@ -172,7 +209,10 @@ def _render_one(
         gauges=gauges,
         data_quality=data_quality,
         history_market=history_market,
-        time_series_by_market=time_series_by_market,
+        time_series_href=time_series_href,
+        status_banner=status_banner,
+        sector_pulse=sector_pulse,
+        analogs=analogs,
         market_meta=MARKET_META,
         divergence_json=divergence_json,
         narrative_html=narrative_html,
@@ -187,6 +227,7 @@ def _render_one(
         health_summary=health_summary,
         health_table=health_table,
     )
+    return html, time_series_figs
 
 
 # Filename convention:
@@ -399,6 +440,13 @@ def render(out_dir: Path | str = "dist", data: DashboardData | None = None) -> l
     asof_str = effective.date().isoformat() if effective is not None else "—"
     etf_snapshot = etftrack.snapshot_asof(etftrack.load(data.silver_dir), sessions["cn"])
 
+    sector_view = sectors.load(data.silver_dir)
+    analogs_view = build_analogs(data, generated_at_utc=generated_at["utc"])
+    radar_view = scan_research(Path("research"), generated_at_utc=generated_at["utc"])
+    cockpit_events = detect_changes(temperature_df=data.temperature, silver_dir=data.silver_dir, include_sectors=True)
+    assets_dir = out_dir / "assets"
+    assets_dir.mkdir(parents=True, exist_ok=True)
+
     written: list[Path] = []
     for lang in SUPPORTED:
         # Other lang's file is the alternate href for the toggle in this lang's page.
@@ -415,7 +463,8 @@ def render(out_dir: Path | str = "dist", data: DashboardData | None = None) -> l
 
         archive_href = ARCHIVE_FILENAME[lang]
         glossary_href = GLOSSARY_FILENAME[lang]
-        html = _render_one(
+        ts_rel = f"assets/time_series.{lang}.json"
+        html, ts_figs = _render_one(
             env,
             data,
             lang,
@@ -426,14 +475,21 @@ def render(out_dir: Path | str = "dist", data: DashboardData | None = None) -> l
             etf_snapshot,
             latest_brief,
             sessions,
+            time_series_href=ts_rel,
+            status_banner=build_status_banner(cockpit_events, lang),
+            sector_pulse=_build_sector_pulse(sector_view, lang),
+            analogs=analogs_view,
         )
+        ts_path = out_dir / ts_rel
+        ts_path.write_text(json.dumps(ts_figs, cls=PlotlyJSONEncoder, separators=(",", ":")), encoding="utf-8")
+        written.append(ts_path)
         target.write_text(html, encoding="utf-8")
         written.append(target)
 
     written.extend(_render_glossary_pages(env, out_dir, data, weights))
     template = env.get_template("us_economy.html.j2")
     economy = us_economy.load()
-    if economy:
+    if economy or sector_view:
         plotly_asset = out_dir / "plotly.min.js"
         plotly_asset.write_bytes(files("plotly").joinpath("package_data", "plotly.min.js").read_bytes())
         written.append(plotly_asset)
@@ -446,6 +502,10 @@ def render(out_dir: Path | str = "dist", data: DashboardData | None = None) -> l
                 copy=us_economy.COPY[lang],
                 view=economy,
                 dashboard_href=LANG_FILENAME[lang],
+                sectors_href=sectors.NAV_HREFS[lang],
+                sectors_title=sectors.COPY[lang]["nav_title"],
+                research_href=research.NAV_HREFS[lang],
+                research_title=research.COPY[lang]["nav_title"],
                 alt_href=us_economy.FILENAMES[alt_lang],
                 format_period=us_economy.format_period,
                 clarity_project_id=_clarity_id(),
@@ -454,6 +514,59 @@ def render(out_dir: Path | str = "dist", data: DashboardData | None = None) -> l
             encoding="utf-8",
         )
         written.append(target)
+
+    sectors_template = env.get_template("sectors.html.j2")
+    for lang in SUPPORTED:
+        target = out_dir / sectors.FILENAMES[lang]
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(
+            sectors_template.render(
+                lang=lang,
+                copy=sectors.COPY[lang],
+                view=sector_view,
+                generated_at=generated_at,
+                market_order=("us", "cn", "hk"),
+                home_href=sectors.HOME_HREFS[lang],
+                self_href=sectors.SELF_HREFS[lang],
+                research_href=sectors.RESEARCH_HREFS[lang],
+                research_title=research.COPY[lang]["nav_title"],
+                archive_href=sectors.BRIEF_HREFS[lang],
+                us_economy_href=sectors.ECONOMY_HREFS[lang],
+                glossary_href=sectors.GLOSSARY_HREFS[lang],
+                alt_href=sectors.ALT_HREFS[lang],
+                repo_url=REPO_URL,
+                clarity_project_id=_clarity_id(),
+                page_type="sectors",
+            ),
+            encoding="utf-8",
+        )
+        written.append(target)
+
+    research_template = env.get_template("research.html.j2")
+    for lang in SUPPORTED:
+        target = out_dir / research.FILENAMES[lang]
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(
+            research_template.render(
+                lang=lang,
+                copy=research.COPY[lang],
+                view=radar_view,
+                generated_at=generated_at,
+                home_href=research.HOME_HREFS[lang],
+                self_href=research.SELF_HREFS[lang],
+                sectors_href=research.SECTORS_HREFS[lang],
+                archive_href=research.BRIEF_HREFS[lang],
+                us_economy_href=research.ECONOMY_HREFS[lang],
+                glossary_href=research.GLOSSARY_HREFS[lang],
+                alt_href=research.ALT_HREFS[lang],
+                repo_url=REPO_URL,
+                clarity_project_id=_clarity_id(),
+                page_type="research",
+            ),
+            encoding="utf-8",
+        )
+        written.append(target)
+
     written.extend(_render_brief_pages(env, out_dir, briefs))
     written.extend(_render_archive_index(env, out_dir, briefs, asof_str))
     written.extend(_write_api_endpoints(data, out_dir, generated_at_utc=generated_at["utc"]))

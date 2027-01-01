@@ -5,7 +5,17 @@ from unittest.mock import MagicMock, patch
 import pandas as pd
 
 from finsynapse.notify.dispatch import _format_summary, dispatch, send_bark, send_telegram
-from finsynapse.notify.state import Event, _pick_meaningful_pair, zone
+from finsynapse.notify.state import (
+    Event,
+    _pick_meaningful_pair,
+    build_status_banner,
+    detect_changes,
+    detect_research_due,
+    detect_sector_changes,
+    hysteresis_zone,
+    stable_zone_series,
+    zone,
+)
 
 
 def test_zone_classifier_boundaries():
@@ -120,3 +130,98 @@ def test_dispatch_skips_when_no_events(monkeypatch):
 
     assert mock_post.call_count == 0
     assert "no events" in (result.bark_skipped_reason or "")
+
+
+def test_hysteresis_suppresses_boundary_whipsaw():
+    assert hysteresis_zone(31.0, "cold") == "cold"
+    assert hysteresis_zone(35.0, "cold") == "mid"
+    assert hysteresis_zone(68.0, "hot") == "hot"
+    assert hysteresis_zone(65.0, "hot") == "mid"
+
+    zones = stable_zone_series(pd.Series([28.0, 31.2, 29.5, 34.9, 35.2, 71.0, 67.0, 64.8]))
+    assert zones == ["cold", "cold", "cold", "cold", "mid", "hot", "hot", "mid"]
+
+
+def test_detect_changes_uses_hysteresis_and_emits_only_structural_crossings(tmp_path):
+    df = pd.DataFrame(
+        [
+            {
+                "market": "us",
+                "date": "2026-05-01",
+                "overall": 28.0,
+                "valuation": 50.0,
+                "sentiment": 50.0,
+                "liquidity": 50.0,
+            },
+            {
+                "market": "us",
+                "date": "2026-05-04",
+                "overall": 31.5,
+                "valuation": 50.0,
+                "sentiment": 50.0,
+                "liquidity": 50.0,
+            },
+        ]
+    )
+    # 28 -> 31.5 stays cold under 5° hysteresis buffer (no whipsaw alert)
+    assert detect_changes(temperature_df=df, silver_dir=tmp_path, include_sectors=False) == []
+
+    df2 = pd.concat(
+        [
+            df,
+            pd.DataFrame(
+                [
+                    {
+                        "market": "us",
+                        "date": "2026-05-05",
+                        "overall": 36.0,
+                        "valuation": 50.0,
+                        "sentiment": 50.0,
+                        "liquidity": 50.0,
+                    }
+                ]
+            ),
+        ],
+        ignore_index=True,
+    )
+    events = detect_changes(temperature_df=df2, silver_dir=tmp_path, include_sectors=False)
+    assert len(events) == 1
+    assert events[0].kind == "zone_crossing"
+    assert events[0].details["from_zone"] == "cold"
+    assert events[0].details["to_zone"] == "mid"
+
+
+def test_detect_sector_changes_and_research_due_and_status_banner(tmp_path):
+    sec_dir = tmp_path / "sectors"
+    sec_dir.mkdir()
+    pd.DataFrame(
+        [
+            {"market": "us", "code": "SMH", "name_zh": "半导体", "date": "2026-05-04", "crowding_score": 78.0},
+            {"market": "us", "code": "SMH", "name_zh": "半导体", "date": "2026-05-05", "crowding_score": 83.5},
+            {"market": "hk", "code": "2800.HK", "name_zh": "恒生", "date": "2026-05-04", "crowding_score": 25.0},
+            {"market": "hk", "code": "2800.HK", "name_zh": "恒生", "date": "2026-05-05", "crowding_score": 18.0},
+        ]
+    ).to_parquet(sec_dir / "sectors_daily.parquet", index=False)
+
+    sec_events = detect_sector_changes(tmp_path)
+    assert len(sec_events) == 2
+    assert {e.details["direction"] for e in sec_events} == {"overheated", "cold"}
+
+    research_dir = tmp_path / "research"
+    (research_dir / "stocks" / "us").mkdir(parents=True)
+    (research_dir / "stocks" / "us" / "AAPL-20260101.md").write_text(
+        "---\ntitle: AAPL 复盘\nas_of: 2026-01-01\nreview_date: 2026-02-01\n---\n# AAPL\n",
+        encoding="utf-8",
+    )
+    from datetime import date
+
+    due_events = detect_research_due(research_dir, today=date(2026, 1, 25))
+    assert len(due_events) == 1
+    assert due_events[0].kind == "research_due"
+    assert detect_research_due(research_dir, today=date(2026, 5, 1)) == []
+
+    quiet_banner = build_status_banner([], lang="zh")
+    assert quiet_banner["quiet"] is True
+    alert_banner = build_status_banner(sec_events, lang="en")
+    assert alert_banner["quiet"] is False
+    assert "Alerts · 2" in alert_banner["badge"]

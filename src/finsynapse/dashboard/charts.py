@@ -255,10 +255,15 @@ def time_series(
     for lo, hi, color in ZONE_BANDS:
         fig.add_hrect(y0=lo, y1=hi, fillcolor=color, line_width=0, row=1, col=1)
 
+    x_dates = df["date"].dt.strftime("%Y-%m-%d").tolist()
+
+    def _rounded(col: str) -> list[float | None]:
+        return [None if pd.isna(v) else round(float(v), 1) for v in df[col]]
+
     fig.add_trace(
         go.Scatter(
-            x=df["date"],
-            y=df["overall"],
+            x=x_dates,
+            y=_rounded("overall"),
             name=t("overall", lang),
             line=dict(color="#1c1b1b", width=2),
             hovertemplate=f"%{{x|%Y-%m-%d}}<br>{t('overall', lang)}: %{{y:.1f}}°<extra></extra>",
@@ -272,8 +277,9 @@ def time_series(
         if not bdf.empty:
             bdf["date"] = pd.to_datetime(bdf["date"])
             bdf = bdf.sort_values("date")
-            x_band = list(bdf["date"]) + list(bdf["date"])[::-1]
-            y_band = list(bdf["lower"]) + list(bdf["upper"])[::-1]
+            b_dates = bdf["date"].dt.strftime("%Y-%m-%d").tolist()
+            x_band = b_dates + b_dates[::-1]
+            y_band = [round(float(v), 1) for v in bdf["lower"]] + [round(float(v), 1) for v in bdf["upper"]][::-1]
             fig.add_trace(
                 go.Scatter(
                     x=x_band,
@@ -292,8 +298,8 @@ def time_series(
     if has_short:
         fig.add_trace(
             go.Scatter(
-                x=df["date"],
-                y=df["overall_short"],
+                x=x_dates,
+                y=_rounded("overall_short"),
                 name=t("overall_short", lang),
                 line=dict(color=COLOR_HOT, width=1, dash="dot"),
                 opacity=0.7,
@@ -305,8 +311,8 @@ def time_series(
     if has_long:
         fig.add_trace(
             go.Scatter(
-                x=df["date"],
-                y=df["overall_long"],
+                x=x_dates,
+                y=_rounded("overall_long"),
                 name=t("overall_long", lang),
                 line=dict(color=COLOR_COLD, width=1, dash="dot"),
                 opacity=0.7,
@@ -325,8 +331,8 @@ def time_series(
             label = t(sub_key, lang)
             fig.add_trace(
                 go.Scatter(
-                    x=df["date"],
-                    y=df[sub_key],
+                    x=x_dates,
+                    y=_rounded(sub_key),
                     name=label,
                     line=dict(color=col, width=1, dash="solid"),
                     opacity=0.85,
@@ -343,8 +349,8 @@ def time_series(
 
         fig.add_trace(
             go.Scatter(
-                x=df["date"],
-                y=df["divergence"],
+                x=x_dates,
+                y=_rounded("divergence"),
                 name=t("divergence", lang),
                 line=dict(color="#1c1b1b", width=1.5),
                 fill="tozeroy",

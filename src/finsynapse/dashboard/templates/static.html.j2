@@ -132,6 +132,53 @@
   {% endif %}
 
   {# ============================================================
+     Section: Historical 1Y conditional odds (current ±10° band)
+     ============================================================ #}
+  {% if analogs and analogs.markets %}
+  <section id="historical-analogs">
+    <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
+      <h2 class="text-xl font-bold flex items-center gap-2">
+        <span class="material-symbols-outlined">query_stats</span>
+        {{ '历史相似区间 1 年条件赔率（当前温度 ±10°）' if lang == 'zh' else 'Historical 1Y Conditional Odds (Current ±10° Band)' }}
+      </h2>
+      <span class="text-xs text-ink-muted">{{ '252 交易日滚动窗口 · 客观历史分布，非投资建议' if lang == 'zh' else '252-session rolling windows · Descriptive history only' }}</span>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      {% for m in markets %}
+      {% set am = analogs.markets.get(m) %}
+      {% if am and am.current_band and am.current_band.n_cases > 0 %}
+      {% set b = am.current_band %}
+      <div class="glass rounded-2xl p-5 text-sm">
+        <div class="flex items-center justify-between mb-2">
+          <strong class="text-base">{{ m | upper }} · {{ '%.1f' | format(am.current_temperature) }}°</strong>
+          <span class="text-xs text-ink-muted">{{ b.band_low }}°–{{ b.band_high }}° · n={{ b.n_cases }}</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-center py-2 border-y border-black/5 tabular-nums">
+          <div>
+            <div class="text-[11px] text-ink-muted">{{ '1年正收益胜率' if lang == 'zh' else '1Y Win Rate' }}</div>
+            <div class="font-bold text-base">{{ '%.0f' | format(b.win_rate_pct) }}%</div>
+          </div>
+          <div>
+            <div class="text-[11px] text-ink-muted">{{ '年化中位数' if lang == 'zh' else 'Median 1Y' }}</div>
+            <div class="font-bold text-base {{ 'accent-navy' if b.return_p50_pct >= 0 else 'accent-coral' }}">{{ '%+.1f' | format(b.return_p50_pct) }}%</div>
+          </div>
+          <div>
+            <div class="text-[11px] text-ink-muted">{{ '最大回撤中位' if lang == 'zh' else 'Median MaxDD' }}</div>
+            <div class="font-bold text-base accent-coral">-{{ '%.1f' | format(b.max_drawdown_p50_pct) }}%</div>
+          </div>
+        </div>
+        <div class="mt-2 text-xs text-ink-muted flex justify-between tabular-nums">
+          <span>P25..P75: {{ '%+.1f' | format(b.return_p25_pct) }}% .. {{ '%+.1f' | format(b.return_p75_pct) }}%</span>
+          <span>P90 DD: -{{ '%.1f' | format(b.max_drawdown_p90_pct) }}%</span>
+        </div>
+      </div>
+      {% endif %}
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {# ============================================================
      Section: Detailed market temperatures
      Each card uses an accent colour from MARKET_META.
      ============================================================ #}
@@ -420,24 +467,28 @@
   {% for market, fig_json in gauges.items() %}
   Plotly.newPlot('gauge_{{ market }}', {{ fig_json | safe }}.data, {{ fig_json | safe }}.layout, PLOT_CFG);
   {% endfor %}
-  // Long-history time-series: one figure per market, swap in place on tab click
-  // so we never re-fetch and Plotly handles the transition (Plotly.react diffs
-  // traces vs newPlot which tears down the DOM).
-  const TIME_SERIES_FIGS = {
-    {% for m, fig_json in time_series_by_market.items() %}
-    '{{ m }}': {{ fig_json | safe }},
-    {% endfor %}
-  };
+  // Long-history time-series loaded asynchronously from external JSON so index.html stays lightweight (<200KB).
   const TS_INIT = '{{ history_market }}';
-  if (TIME_SERIES_FIGS[TS_INIT]) {
-    Plotly.newPlot('time_series', TIME_SERIES_FIGS[TS_INIT].data, TIME_SERIES_FIGS[TS_INIT].layout, PLOT_CFG);
+  let TIME_SERIES_FIGS = null;
+  function renderTimeSeries(market) {
+    if (!TIME_SERIES_FIGS || !TIME_SERIES_FIGS[market]) return;
+    const fig = TIME_SERIES_FIGS[market];
+    Plotly.react('time_series', fig.data, fig.layout, PLOT_CFG);
   }
+  fetch('{{ time_series_href }}')
+    .then(r => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
+    .then(figs => {
+      TIME_SERIES_FIGS = figs;
+      renderTimeSeries(TS_INIT);
+    })
+    .catch(() => {
+      const el = document.getElementById('time_series');
+      if (el) el.innerHTML = '<p class="text-xs text-ink-muted p-4">{{ "历史走势图数据加载失败，请通过 HTTP 服务访问或查阅 API。" if lang == "zh" else "Unable to load time-series JSON; serve via HTTP or inspect API endpoints." }}</p>';
+    });
   document.querySelectorAll('#time_series_tabs .ts-tab').forEach(btn => {
     btn.addEventListener('click', () => {
       const m = btn.dataset.market;
-      const fig = TIME_SERIES_FIGS[m];
-      if (!fig) return;
-      Plotly.react('time_series', fig.data, fig.layout, PLOT_CFG);
+      renderTimeSeries(m);
       document.querySelectorAll('#time_series_tabs .ts-tab').forEach(b => {
         const active = b.dataset.market === m;
         b.classList.toggle('bg-white', active);

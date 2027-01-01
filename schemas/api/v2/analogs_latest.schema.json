@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schemas/api/v2/analogs_latest.schema.json",
+  "title": "Historical Analog Conditional Odds",
+  "description": "Historical 1Y (252-session) conditional forward return and max-drawdown distributions for current market temperature bands.",
+  "type": "object",
+  "required": ["schema_version", "asof", "generated_at_utc", "holding_sessions", "markets"],
+  "properties": {
+    "schema_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "asof": { "type": ["string", "null"] },
+    "generated_at_utc": { "type": "string" },
+    "holding_sessions": { "type": "integer", "minimum": 1 },
+    "note": { "type": "string" },
+    "markets": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["market", "as_of", "current_temperature", "current_zone", "total_mature_cases", "by_zone"],
+        "properties": {
+          "market": { "type": "string", "enum": ["cn", "hk", "us"] },
+          "as_of": { "type": ["string", "null"] },
+          "current_temperature": { "type": ["number", "null"] },
+          "current_zone": { "type": ["string", "null"] },
+          "holding_sessions": { "type": "integer" },
+          "total_mature_cases": { "type": "integer", "minimum": 0 },
+          "current_band": { "type": ["object", "null"] },
+          "current_zone_stats": { "type": ["object", "null"] },
+          "by_zone": { "type": "object" }
+        }
+      }
+    }
+  }
+}

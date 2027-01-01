@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schemas/api/v2/research_radar.schema.json",
+  "title": "Research & Review Radar",
+  "description": "Read-only index of company and supply-chain research reports under research/ with review staleness.",
+  "type": "object",
+  "required": ["schema_version", "asof", "generated_at_utc", "counts", "reports"],
+  "properties": {
+    "schema_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "asof": { "type": "string" },
+    "generated_at_utc": { "type": "string" },
+    "counts": {
+      "type": "object",
+      "required": ["total", "stocks", "industry", "overdue", "due_soon", "fresh", "unscheduled"],
+      "properties": {
+        "total": { "type": "integer", "minimum": 0 },
+        "stocks": { "type": "integer", "minimum": 0 },
+        "industry": { "type": "integer", "minimum": 0 },
+        "overdue": { "type": "integer", "minimum": 0 },
+        "due_soon": { "type": "integer", "minimum": 0 },
+        "fresh": { "type": "integer", "minimum": 0 },
+        "unscheduled": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "reports": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["kind", "path", "github_url", "title", "review_status", "tickers", "markets", "template_version"],
+        "properties": {
+          "kind": { "type": "string", "enum": ["stock", "industry"] },
+          "path": { "type": "string" },
+          "github_url": { "type": "string" },
+          "title": { "type": "string" },
+          "as_of": { "type": ["string", "null"] },
+          "stale_after": { "type": ["string", "null"] },
+          "days_until_stale": { "type": ["integer", "null"] },
+          "review_status": { "type": "string", "enum": ["overdue", "due_soon", "fresh", "unscheduled"] },
+          "tickers": { "type": "array", "items": { "type": "string" } },
+          "markets": { "type": "array", "items": { "type": "string" } },
+          "industry": { "type": ["string", "null"] },
+          "rating": { "type": ["string", "null"] },
+          "confidence": { "type": ["string", "null"] },
+          "template_version": { "type": "string" }
+        }
+      }
+    }
+  }
+}
