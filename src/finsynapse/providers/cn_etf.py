@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 from datetime import date, datetime, time
 from math import isfinite
 from pathlib import Path
@@ -14,6 +15,7 @@ from zoneinfo import ZoneInfo
 import requests
 
 from finsynapse import config
+from finsynapse.providers import etf_direct
 from finsynapse.providers.retry import create_session
 
 SOURCE_URL = "https://dog.etftrack.cc.cd/"
@@ -131,10 +133,24 @@ def _flows(overview: dict, detail: dict) -> dict:
         return {}
 
     totals = _sample_rows(overview.get("etfs"))
+    # New ETFTrack responses redact per-row exchange names. Require the
+    # entire basket to be official, with no fallback, baseline or mixed dates.
+    coverage = detail.get("coverage") or {}
+    size = detail.get("basket_count")
+    all_official = (
+        isinstance(coverage, dict)
+        and isinstance(size, int)
+        and size > 0
+        and _iso_date(coverage.get("date")) == as_of
+        and coverage.get("official") == coverage.get("basket") == len(_dict_rows(detail.get("items"))) == size
+        and coverage.get("reference") == coverage.get("baseline") == detail.get("fallback_count") == 0
+        and coverage.get("issues") == []
+    )
     rows = {}
     for code, row in _sample_rows(detail.get("items")).items():
         exchange = "深交所" if code.startswith("15") else "上交所"
-        if row.get("source") != f"{exchange} ETF 规模披露":
+        verified = row.get("source") == "公开数据" and all_official and row.get("baseline") is False
+        if not verified and row.get("source") != f"{exchange} ETF 规模披露":
             continue
         shares = _number(totals.get(code, {}).get("shares_yi"))
         change = _number(row.get("delta_yi"))
@@ -186,15 +202,17 @@ def load(silver_dir: Path) -> dict:
 
 
 def snapshot_asof(snapshot: dict, session: str | None) -> dict:
-    """Most recent quote and disclosure at or before the requested session."""
+    """Only expose values for the requested session. Keep stale dates as diagnostics."""
     if session is None:
         return {}
-    prior = snapshot.get("prior", {})
-    return {
-        key: section
-        for key in ("quotes", "flows")
-        if (section := _latest(prior.get(key, {}), snapshot.get(key, {}), session))
-    }
+    result = {}
+    for key in ("quotes", "flows"):
+        section = _latest(snapshot.get("prior", {}).get(key, {}), snapshot.get(key, {}), session)
+        if section.get("date") == session:
+            result[key] = section
+        elif section:
+            result.setdefault("stale", {})[key] = section["date"]
+    return result
 
 
 def _latest(previous: dict, incoming: dict, today: str) -> dict:
@@ -209,8 +227,12 @@ def _latest(previous: dict, incoming: dict, today: str) -> dict:
 
 def fetch() -> Path:
     """Update independent quote/disclosure dates, keeping the prior session for T+1 readers."""
-    now = datetime.now(SHANGHAI)
+    stamp = os.getenv("FINSYNAPSE_EDITION_UTC")
+    now = datetime.fromisoformat(stamp).astimezone(SHANGHAI) if stamp else datetime.now(SHANGHAI)
     today = now.date().isoformat()
+    silver_dir = config.settings.silver_dir
+    previous = load(silver_dir)
+    days = etf_direct.sessions(now.date())
     with create_session(
         total_retries=1, status_forcelist=(500, 502, 503, 504), respect_retry_after_header=False
     ) as session:
@@ -231,24 +253,68 @@ def fetch() -> Path:
         )
         flows = _flows(overview, detail)
 
-    silver_dir = config.settings.silver_dir
-    previous = load(silver_dir)
+    # Merge by session first. A newer after-close quote must not evict
+    # yesterday's separate T+1 disclosure or block its recovery.
+    history = {"quotes": {}, "flows": {}}
+
+    def add(key: str, section: dict) -> None:
+        if section and section["date"] <= today:
+            day = section["date"]
+            history[key][day] = _latest(history[key].get(day, {}), section, today)
+
+    for key in history:
+        add(key, previous.get("prior", {}).get(key, {}))
+        add(key, previous.get(key, {}))
+    add("quotes", archived_quotes)
+    add("quotes", quotes)
+    add("flows", flows)
+
+    if days:
+        target = days[1]
+
+        def confirmed(key: str) -> int:
+            rows = history[key].get(target, {}).get("rows", {})
+            field = "close" if key == "quotes" else "net_flow_yi"
+            return sum(rows.get(code, {}).get(field) is not None for code in SAMPLE)
+
+        with create_session(total_retries=0) as direct:
+            if confirmed("quotes") < len(SAMPLE) or (after_close and quotes.get("date") != today):
+                fallback = etf_direct.quotes(direct, SAMPLE, today)
+                if fallback:
+                    # Prefer richer ETFTrack rows that include the 20-session history.
+                    existing = history["quotes"].get(fallback["date"], {}).get("rows", {})
+                    fallback["rows"].update(existing)
+                    add("quotes", fallback)
+            if confirmed("flows") < len(SAMPLE):
+                fallback = etf_direct.flows(direct, SAMPLE, days, history["quotes"].get(target, {}))
+                if fallback:
+                    existing = history["flows"].get(target, {}).get("rows", {})
+                    for code, row in existing.items():
+                        if row.get("net_flow_yi") is not None:
+                            fallback["rows"][code] = row
+                    add("flows", fallback)
+        for key in history:
+            count = confirmed(key)
+            if count < len(SAMPLE):
+                last = max((day for day in history[key] if day <= target), default="none")
+                message = f"ETF {key} {target}: {count}/{len(SAMPLE)} confirmed; last available {last}"
+                logger.warning(message)
+                if os.getenv("GITHUB_ACTIONS") == "true":
+                    print(f"::warning::{message}")
+    else:
+        logger.warning("No verified mainland session for ETF publication on %s", today)
+
     snapshot, prior = {}, {}
-    for key, section in (("quotes", quotes), ("flows", flows)):
-        cached = previous.get(key, {})
-        if not (updated := _latest(cached, section, today)):
-            continue
-        snapshot[key] = updated
-        older = previous.get("prior", {}).get(key, {})
-        for candidate in (cached, archived_quotes if key == "quotes" else {}):
-            if candidate and candidate["date"] < updated["date"]:
-                older = _latest(older, candidate, today)
-        if older and older["date"] < updated["date"]:
-            prior[key] = older
+    for key, by_day in history.items():
+        dates = sorted(by_day)
+        if dates:
+            snapshot[key] = by_day[dates[-1]]
+        if len(dates) > 1:
+            prior[key] = by_day[dates[-2]]
     if prior:
         snapshot["prior"] = prior
     if not snapshot:
-        raise RuntimeError("No usable ETFTrack quotes or disclosures")
+        raise RuntimeError("No usable ETF quotes or disclosures")
 
     path = silver_dir / SNAPSHOT_FILENAME
     if snapshot != previous:

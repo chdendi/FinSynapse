@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from finsynapse.transform.divergence import PAIRS
+
 DEFAULT_LANG = "zh"
 SUPPORTED = ("zh", "en")
 
@@ -73,6 +75,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "zh": "沪深融资余额含合资格融资标的，分母为同日 A 股流通市值。估值采用乐咕乐股口径。美国月度读数采用 BLS 当前版本，首发和修订来自 ALFRED。市场涨跌按共同观测日期计算。",
         "en": "Financing covers eligible instruments on both exchanges and uses same-day A-share float cap. P/E is from Legulegu. US monthly changes use BLS; initial values and revisions use ALFRED. Market changes use shared observation dates.",
     },
+    "etf_stale": {"zh": "已过期，最后更新 {date}，待更新", "en": "Stale, last update {date}. Awaiting refresh"},
     "etf_close_date": {"zh": "收盘行情", "en": "Closing data"},
     "etf_share_date": {"zh": "份额日期", "en": "Share data"},
     "etf_sample_turnover": {"zh": "样本成交额", "en": "Sample turnover"},
@@ -341,25 +344,25 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
     "val_anchor_section": {"zh": "外部锚验证 (CNN F&G)", "en": "External anchor (CNN F&G)"},
 }
 
-# Divergence pair descriptions: stored canonically in English in
-# `transform/divergence.py` (so silver parquet stays one source of truth and
-# LLM prompts in english/chinese both work). Translation map below — keep keys
-# byte-identical to the source strings.
-DIVERGENCE_TRANSLATIONS: dict[str, str] = {
-    "SP500 ↑ + VIX ↓: risk-on as expected": "标普↑+VIX↓: 风险偏好如常",
-    "SP500 ↑ + VIX ↑: rising on rising fear — beware": "标普↑+VIX↑: 上涨伴恐慌, 需警惕",
-    "10Y ↑ + DXY ↑: tightening in sync": "10Y利率↑+美元↑: 紧缩同步",
-    "10Y ↑ + DXY ↓: yields up, dollar down — credit/inflation regime shift?": "10Y利率↑+美元↓: 利率涨美元跌 — 信用/通胀范式切换?",
-    "Gold ↑ + real yield ↓: classic safe-haven": "黄金↑+实际利率↓: 经典避险",
-    "Gold ↑ + real yield ↑: de-dollarization / sovereign hedge bid?": "黄金↑+实际利率↑: 去美元化/主权对冲买盘?",
-    "SP500 and 10Y move together: growth narrative dominant": "标普与10Y同向: 增长叙事主导",
-    "SP500 ↑ + 10Y ↓: liquidity-driven rally without growth confirmation": "标普↑+10Y↓: 流动性驱动反弹, 无增长背书",
-    "HSI ↑ + DXY ↓: weak USD supports HK / EM": "恒指↑+美元↓: 弱美元利好港股/EM",
-    "HSI ↑ + DXY ↑: HK rallies despite USD strength — domestic catalyst?": "恒指↑+美元↑: 港股逆美元上涨 — 本地催化?",
-    "CSI300 and A-share turnover move together: trend confirmed by participation": "沪深300与A股成交同向: 参与度确认行情",
-    "CSI300 ↑ + turnover ↓: rally without participation — distribution risk": "沪深300↑+成交↓: 缩量上涨 — 警惕派发",
-    "HSI and southbound 5d in sync: mainland flow drives HK as expected": "恒指与南向5日同向: 内地资金主导港股如常",
-    "HSI ↑ + southbound ↓: HK rises without mainland support — foreign-led rally?": "恒指↑+南向↓: 港股上涨无内地支撑 — 外资主导?",
+_SIGNAL_LABELS = {
+    "sp500": "标普500",
+    "vix": "VIX",
+    "us10y_yield": "美债10年期利率",
+    "dxy": "美元指数",
+    "gold_futures": "黄金",
+    "us10y_real_yield": "实际利率",
+    "hsi": "恒指",
+    "csi300": "沪深300",
+    "cn_a_turnover_5d": "A股5日均成交量",
+    "cn_south_5d": "南向5日净买额",
+}
+DIVERGENCE_TRANSLATIONS = {
+    pair.describe(
+        a, b
+    ): f"{_SIGNAL_LABELS[pair.a]}{'↑' if a > 0 else '↓'} + {_SIGNAL_LABELS[pair.b]}{'↑' if b > 0 else '↓'}"
+    for pair in PAIRS
+    for a in (1, -1)
+    for b in (1, -1)
 }
 
 
@@ -377,67 +380,23 @@ PAIR_PLAIN_NAMES: dict[str, dict[str, str]] = {
     "hsi_southbound": {"zh": "港股 vs 内地南向资金", "en": "HSI vs Southbound flow"},
 }
 
-# Plain-language explanation per *signal description*. Keyed on the canonical
-# English description string (same key as DIVERGENCE_TRANSLATIONS) so every
-# divergence row gets both a tagline (zh of the original) and a friendly
-# 1–2 sentence "what this means in plain English/Chinese" body.
-DIVERGENCE_PLAIN: dict[str, dict[str, str]] = {
-    "SP500 ↑ + VIX ↓: risk-on as expected": {
-        "zh": "美股上涨、恐慌指数下行，市场情绪健康，是常态走势。",
-        "en": "Stocks up while fear is down — healthy risk-on, as expected.",
-    },
-    "SP500 ↑ + VIX ↑: rising on rising fear — beware": {
-        "zh": "美股在涨，但恐慌指数同步上升 — 投资者一边追涨一边买保险，往往是情绪转折前兆。",
-        "en": "Stocks rise even as fear rises — investors are hedging on the way up. Often a turning-point tell.",
-    },
-    "10Y ↑ + DXY ↑: tightening in sync": {
-        "zh": "美债利率与美元同步走强，是货币紧缩的典型组合。",
-        "en": "Yields and the dollar tighten together — textbook tightening regime.",
-    },
-    "10Y ↑ + DXY ↓: yields up, dollar down — credit/inflation regime shift?": {
-        "zh": "利率涨美元却跌，反常组合，可能预示信用风险上升或通胀范式切换。",
-        "en": "Yields rise but the dollar falls — unusual; can flag credit stress or a regime shift on inflation expectations.",
-    },
-    "Gold ↑ + real yield ↓: classic safe-haven": {
-        "zh": "实际利率下降推动金价上涨，经典避险逻辑成立。",
-        "en": "Falling real yields lift gold — classic safe-haven mechanics.",
-    },
-    "Gold ↑ + real yield ↑: de-dollarization / sovereign hedge bid?": {
-        "zh": "实际利率上升金价反而涨，往往来自央行/主权对冲资金，去美元化叙事的信号。",
-        "en": "Gold rises despite higher real yields — typically central-bank or sovereign hedging. A de-dollarization tell.",
-    },
-    "SP500 and 10Y move together: growth narrative dominant": {
-        "zh": "股票与利率同向，市场以增长叙事为主导。",
-        "en": "Stocks and yields move together — growth narrative is leading.",
-    },
-    "SP500 ↑ + 10Y ↓: liquidity-driven rally without growth confirmation": {
-        "zh": "美股涨但利率下行，意味着这波上涨主要由流动性推动，缺乏增长基本面背书。",
-        "en": "Stocks up while yields drop — rally is liquidity-driven, lacking growth confirmation.",
-    },
-    "HSI ↑ + DXY ↓: weak USD supports HK / EM": {
-        "zh": "美元走弱时港股/新兴市场获得资金回流支撑，是惯常关系。",
-        "en": "Weak dollar supports HK / EM equities — the usual relationship.",
-    },
-    "HSI ↑ + DXY ↑: HK rallies despite USD strength — domestic catalyst?": {
-        "zh": "美元走强港股仍上涨，反常 — 通常意味着本地有独立催化（政策/盈利/事件）。",
-        "en": "HK rallies despite a strong dollar — atypical; usually points to a local catalyst (policy / earnings / event).",
-    },
-    "CSI300 and A-share turnover move together: trend confirmed by participation": {
-        "zh": "沪深300与成交量同向，行情被参与度确认，趋势更可靠。",
-        "en": "CSI 300 and turnover move together — the trend is confirmed by participation.",
-    },
-    "CSI300 ↑ + turnover ↓: rally without participation — distribution risk": {
-        "zh": "A 股在涨但成交在缩。买盘集中在少数手里，存量资金内部博弈，警惕高位派发。",
-        "en": "A-shares rise on shrinking turnover — narrow participation; watch for distribution into retail.",
-    },
-    "HSI and southbound 5d in sync: mainland flow drives HK as expected": {
-        "zh": "港股与南向资金同步，内地资金主导港股表现，关系稳定。",
-        "en": "HSI and southbound flow in sync — mainland money is driving HK as usual.",
-    },
-    "HSI ↑ + southbound ↓: HK rises without mainland support — foreign-led rally?": {
-        "zh": "港股上涨，但内地通过港股通的资金在撤。这波反弹靠外资推动，缺少本地买盘确认，持续性存疑。",
-        "en": "HK rallies while southbound money exits — driven by foreign capital, lacking domestic confirmation. Sustainability questionable.",
-    },
+# Explain the rule, without inferring a cause or a trading regime from two signs.
+DIVERGENCE_PLAIN = {
+    pair.describe(a, b): (
+        {
+            "zh": "这两个指标通常同向变动，本次方向相反。",
+            "en": "These indicators usually move together but moved in opposite directions.",
+        }
+        if pair.expected == "same"
+        else {
+            "zh": "这两个指标通常反向变动，本次方向一致。",
+            "en": "These indicators usually move in opposite directions but moved together.",
+        }
+    )
+    for pair in PAIRS
+    for a in (1, -1)
+    for b in (1, -1)
+    if (a == b) != (pair.expected == "same")
 }
 
 # Plain-language indicator names for the percentile-extreme takeaway. Keep
@@ -447,7 +406,7 @@ INDICATOR_PLAIN: dict[str, dict[str, str]] = {
     "us_pe_ttm": {"zh": "美股 PE-TTM 估值", "en": "US trailing P/E"},
     "csi300_pe_ttm": {"zh": "沪深 300 PE-TTM 估值", "en": "CSI 300 trailing P/E"},
     "csi300_pb": {"zh": "沪深 300 市净率", "en": "CSI 300 P/B"},
-    "cn_a_turnover_5d": {"zh": "A 股 5 日换手率", "en": "A-share 5-day turnover"},
+    "cn_a_turnover_5d": {"zh": "A 股 5 日均成交量", "en": "A-share 5-day mean volume"},
     "cn_social_financing_12m": {"zh": "中国社融 12 个月累计", "en": "CN social financing (12M)"},
     "cn_south_5d": {"zh": "南向资金 5 日净流入", "en": "Southbound flow (5D)"},
     "hsi": {"zh": "恒生指数", "en": "HSI"},

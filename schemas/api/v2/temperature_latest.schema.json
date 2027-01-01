@@ -8,6 +8,7 @@
   "properties": {
     "schema_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
     "asof": { "type": ["string", "null"] },
+    "target_sessions": { "$ref": "#/properties/market_asof" },
     "market_asof": {
       "type": "object",
       "properties": {

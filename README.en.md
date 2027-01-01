@@ -28,7 +28,7 @@
 
 <p align="center">
   <strong>📊 Live Bilingual Dashboard: <a href="https://chdendi.github.io/FinSynapse/en.html">English</a> ｜ <a href="https://chdendi.github.io/FinSynapse/">中文</a></strong><br/>
-  <sub>Refreshed twice daily via GitHub Actions (after CN/HK close & US close): composite thermometers · valuation / sentiment / liquidity sub-scores · weekly attribution · 5 divergence pairs · ETF & long-term observations · daily macro brief</sub>
+  <sub>Refreshed twice daily via GitHub Actions (after CN/HK close & US close): composite thermometers · valuation / sentiment / liquidity sub-scores · weekly attribution · 7 divergence pairs · ETF & long-term observations · daily macro brief</sub>
 </p>
 
 <!-- 📸 Add a dashboard screenshot under docs/img/ and uncomment:
@@ -143,7 +143,7 @@ Slow variables (PE / CAPE / M2 / TSF / real yield) use 10-year rolling percentil
 | **HK** | `0.60` | `0.25` | `0.15` | EWH yield (plus HSI monthly PDF candidate); Southbound/VHSI; HIBOR-1M + US rates/DXY |
 | **US** | `0.35` | `0.45` | `0.20` | S&P500 PE/CAPE/ERP; VIX/HY OAS/UMich; Real yield/DXY/NFCI/WALCL |
 
-Also includes **A-share Broad ETF flows** (inspired by [ETFTrack](https://dog.etftrack.cc.cd/)), **Long-term Market Observations** ([methodology](./docs/market-observations.md)), and **5 cross-market divergence pairs**.
+Also includes **A-share Broad ETF flows** (inspired by [ETFTrack](https://dog.etftrack.cc.cd/)), **Long-term Market Observations** ([methodology](./docs/market-observations.md)), and **7 cross-market divergence pairs**.
 
 ### Machine-Readable JSON API v2
 
@@ -151,7 +151,7 @@ Live entry point: `https://chdendi.github.io/FinSynapse/api/manifest.json` (cont
 
 | Endpoint | Contents |
 |----------|----------|
-| `/api/manifest.json` | Schema version (`2.0.0`), per-market `asof`, and endpoint index |
+| `/api/manifest.json` | Schema version (`2.1.0`), per-market `target_sessions` and `market_asof`, and endpoint index |
 | `/api/temperature_latest.json` | Latest composite & sub-temperatures, 7d attribution, `conf_ok`, and completeness flags |
 | `/api/temperature_history.json.gz` | Full historical time series (gzip) |
 | `/api/indicators_latest.json` | Latest available row per factor (`last_seen`, `days_stale`) + 5y/10y percentiles |

@@ -98,7 +98,7 @@ def _seed_silver(tmp_dir):
 
 def test_assemble_facts_extracts_three_markets_and_extremes(tmp_data_dir):
     _seed_silver(tmp_data_dir)
-    facts = assemble_facts()
+    facts = assemble_facts("2026-04-29T02:00:00Z")
 
     assert facts.asof == "2026-04-28"
     assert set(facts.markets) == {"cn", "hk", "us"}
@@ -115,7 +115,7 @@ def test_assemble_facts_extracts_three_markets_and_extremes(tmp_data_dir):
 
 def test_template_narrative_mentions_hottest_and_coldest_market(tmp_data_dir):
     _seed_silver(tmp_data_dir)
-    facts = assemble_facts()
+    facts = assemble_facts("2026-04-29T02:00:00Z")
     narrative = _template_narrative(facts)
     assert "CN" in narrative and "HK" in narrative
     assert "csi300_volume" in narrative or "sp500_vix" in narrative
@@ -123,7 +123,7 @@ def test_template_narrative_mentions_hottest_and_coldest_market(tmp_data_dir):
 
 def test_render_markdown_includes_all_sections_and_facts(tmp_data_dir):
     _seed_silver(tmp_data_dir)
-    facts = assemble_facts()
+    facts = assemble_facts("2026-04-29T02:00:00Z")
     narrative = _template_narrative(facts)
     md = render_markdown(facts, narrative, LLMResult(text="", provider="template"))
 
@@ -201,7 +201,7 @@ def test_load_latest_narrative_picks_lexically_last_md(tmp_data_dir):
 
 def test_write_brief_writes_idempotent_file(tmp_data_dir):
     _seed_silver(tmp_data_dir)
-    facts = assemble_facts()
+    facts = assemble_facts("2026-04-29T02:00:00Z")
     md = render_markdown(facts, "test narrative", LLMResult(text="x", provider="template"))
     p1 = write_brief(md, facts.asof)
     p2 = write_brief(md, facts.asof)
@@ -209,3 +209,20 @@ def test_write_brief_writes_idempotent_file(tmp_data_dir):
     assert p1.exists()
     assert p1.parent.name == "brief"
     assert p1.read_text(encoding="utf-8").startswith("# FinSynapse 宏观简评")
+
+
+def test_model_cannot_repeat_inverted_signal(tmp_data_dir, monkeypatch):
+    from finsynapse.report import brief
+
+    _seed_silver(tmp_data_dir)
+    monkeypatch.setenv("FINSYNAPSE_EDITION_UTC", "2026-04-29T02:00:00Z")
+    path = tmp_data_dir / "silver" / "divergence_daily.parquet"
+    df = pd.read_parquet(path)
+    df.loc[0, ["a_change", "b_change"]] = [-0.0068, 0.0033]
+    df.to_parquet(path)
+    for output in ["沪深300缩量上涨", "市场温度处于中性区间。"]:
+        monkeypatch.setattr(brief, "call_llm", lambda *a, output=output, **kw: LLMResult(provider="mock", text=output))
+        md, llm = brief.generate()
+        text = md.read_text()
+        assert "缩量上涨" not in text and "沪深300↓ + A股5日均成交量↑" in extract_narrative(text)
+        assert (llm.provider == "template") == ("缩量" in output)

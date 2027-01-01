@@ -51,11 +51,15 @@ def build_view(snapshot: dict, lang: str) -> dict | None:
         }
         groups.setdefault(t(f"etf_group_{group}", lang), []).append(row)
 
+    summary = [
+        _summary(quotes, "turnover_yi", "etf_sample_turnover", "etf_close_date", lang),
+        _summary(flows, "net_flow_yi", "etf_sample_flow", "etf_share_date", lang, signed=True),
+    ]
+    for key, item in zip(("quotes", "flows"), summary, strict=True):
+        if day := snapshot.get("stale", {}).get(key):
+            item["status"] = t("etf_stale", lang).format(date=day)
     return {
         "groups": groups,
         "headings": [t(label, lang) for _, label, _, _ in COLUMNS],
-        "summary": [
-            _summary(quotes, "turnover_yi", "etf_sample_turnover", "etf_close_date", lang),
-            _summary(flows, "net_flow_yi", "etf_sample_flow", "etf_share_date", lang, signed=True),
-        ],
+        "summary": summary,
     }

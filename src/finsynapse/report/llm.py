@@ -16,9 +16,9 @@ _SYSTEM_PROMPT = """你是 FinSynapse 的宏观市场观察员，负责为投资
 要求：
 1. 只引用我提供的事实数字，**严禁编造任何数字**。如果某个值缺失，直接说"暂缺"而非估算。
 2. 风格：克制、专业、短句。每段 2-3 句。不使用感叹号、不使用"震撼""暴涨"等情绪词。
-3. 围绕三件事展开：
+3. 围绕以下信息展开：
    - 三市场温度结构（哪个最热、哪个最冷、本周方向）
-   - 最值得注意的 1-2 个背离信号（解释为什么重要）
+   - 仅讨论温度和分位，不描述价格、成交量或资金涨跌，不撰写背离信号。背离由系统单独生成。
    - 1 句话风险提示（基于温度区间或极端百分位）
 4. 输出**纯 markdown**，不要包含 markdown 代码块围栏（```）。不要写标题（标题由我加）。
 5. 总长度 250-400 字。
@@ -33,7 +33,6 @@ def build_prompt(facts: FactPack) -> str:
             {
                 "asof": facts.asof,
                 "markets": facts.markets,
-                "recent_divergences": facts.divergences,
                 "notable_indicators_pct10y": facts.notable_indicators,
                 "data_health": {"fail": facts.health_fail_count, "warn": facts.health_warn_count},
             },

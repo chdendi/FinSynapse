@@ -12,6 +12,11 @@ from finsynapse.dashboard.api import API_SCHEMA_VERSION, _safe_float, build_mani
 from finsynapse.dashboard.data import DashboardData
 
 
+@pytest.fixture(autouse=True)
+def edition_clock(monkeypatch):
+    monkeypatch.setenv("FINSYNAPSE_EDITION_UTC", "2026-05-01T00:30:00Z")
+
+
 def _empty_dashboard_data(tmp_path: Path) -> DashboardData:
     return DashboardData(
         temperature=pd.DataFrame(),
@@ -106,7 +111,7 @@ def test_manifest_lists_endpoints_and_schema():
         latest_complete_date={"cn": "2026-04-29", "us": "2026-04-30"},
         raw_temperature_asof="2026-04-30",
     )
-    assert API_SCHEMA_VERSION == "2.0.0"
+    assert API_SCHEMA_VERSION == "2.1.0"
     assert manifest["schema_version"] == API_SCHEMA_VERSION
     assert manifest["asof"] == "2026-04-30"
     assert manifest["generated_at_utc"] == "2026-04-30T22:00:00Z"
@@ -241,6 +246,57 @@ def test_t1_uses_exchange_holidays_and_excludes_unclosed_us_session():
         "us": "2026-10-02",
     }
     assert closing_sessions("2026-10-02T16:30:00Z")["us"] == "2026-10-01"
+
+
+def test_same_t1_dates_across_brief_dashboard_and_api(tmp_path, monkeypatch):
+    from finsynapse.report import facts
+
+    data = _sample_dashboard_data(tmp_path)
+    rows = []
+    for market in ("cn", "hk", "us"):
+        for day in ("23", "24", "25", "26"):
+            row = data.temperature.iloc[0].to_dict()
+            row.update(date=f"2026-12-{day}", market=market, overall=float(day))
+            if market == "cn" and day == "25":
+                row.update(valuation=None, is_complete=False, subtemp_completeness=2)
+            rows.append(row)
+    data.temperature = pd.DataFrame(rows)
+    data.divergence.loc[0, "date"] = "2026-12-25"
+    monkeypatch.setattr(facts, "load", lambda: data)
+    stamp = "2026-12-27T01:15:00Z"
+    expected = {"cn": "2026-12-25", "hk": "2026-12-24", "us": "2026-12-24"}
+    brief = facts.assemble_facts(stamp)
+    assert {m: r["date"] for m, r in brief.markets.items()} == expected
+    assert not brief.divergences
+    assert brief.markets["cn"]["overall"] == 25
+    assert data.for_publication(stamp).market_asof() == expected
+    write_all(data, tmp_path, generated_at_utc=stamp)
+    for path in ("temperature_latest.json", "manifest.json"):
+        result = json.loads((tmp_path / "api" / path).read_text())
+        assert result["market_asof"] == result["target_sessions"] == expected
+        assert result["raw_temperature_asof"] == "2026-12-26"
+    data.temperature = data.temperature[data.temperature.date != "2026-12-25"]
+    assert data.for_publication(stamp).market_asof()["cn"] is None
+    assert "cn" not in facts.assemble_facts(stamp).markets
+
+
+def test_weekly_change_counts_exchange_sessions(tmp_path):
+    data = _sample_dashboard_data(tmp_path)
+    row = data.temperature.iloc[0].to_dict()
+    data.temperature = pd.DataFrame(
+        [{**row, "date": f"2026-12-{day}", "overall": float(day)} for day in (23, 24, 25, 26, 27, 28, 29, 30, 31)]
+    )
+    view = data.for_publication("2027-01-01T01:00:00Z")
+    assert view.latest_per_market()["us"]["overall_change_1w"] == 8.0
+    assert len(view.temperature) == 6
+    assert len(data.temperature) == 9
+
+
+def test_new_year_uses_verified_exchange_calendar():
+    from finsynapse.dashboard.market_desk import closing_sessions
+
+    assert closing_sessions("2027-01-04T01:00:00Z") == dict.fromkeys(("cn", "hk", "us"), "2026-12-31")
+    assert closing_sessions("2027-01-05T01:00:00Z")["cn"] == "2027-01-04"
 
 
 def test_t1_outside_calendar_requires_verified_close(monkeypatch):

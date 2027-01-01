@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-from pathlib import Path
-
 import pandas as pd
 import streamlit as st
 
@@ -11,9 +9,9 @@ from finsynapse.dashboard.i18n import DEFAULT_LANG, SUPPORTED, t, translate_div
 from finsynapse.providers import cn_etf as etftrack
 
 
-def _render_etf_section(silver_dir: Path, lang: str) -> None:
+def _render_etf_section(snapshot: dict, lang: str) -> None:
     st.subheader(t("section_cn_etf", lang))
-    view = cn_etf.build_view(etftrack.load(silver_dir), lang)
+    view = cn_etf.build_view(snapshot, lang)
     if view is None:
         st.info(t("etf_no_data", lang))
         return
@@ -56,6 +54,7 @@ def main() -> None:
         st.error(t("no_silver_data", lang))
         st.stop()
 
+    data = data.for_publication()
     st.title(t("header_title", lang))
     market_asof = data.market_asof()
     market_dates = " · ".join(f"{m.upper()} {d or '—'}" for m, d in market_asof.items())
@@ -88,7 +87,7 @@ def main() -> None:
                 st.warning(f"{t('data_quality_label', lang)}: {row['data_quality']}")
 
     st.divider()
-    _render_etf_section(data.silver_dir, lang)
+    _render_etf_section(etftrack.snapshot_asof(etftrack.load(data.silver_dir), data.sessions["cn"]), lang)
     if observations := market_observations.build_rows(data.macro, lang):
         st.subheader(t("section_observations", lang))
         columns = {

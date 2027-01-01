@@ -15,6 +15,17 @@ from finsynapse.report.facts import FactPack, _zone, _zone_emoji
 from finsynapse.report.llm import LLMResult
 
 
+def _change_pct(value: float) -> str:
+    # A rounded +0.00% under an up arrow looks self-contradictory.
+    return f"{value:+.3g}%" if 0 < abs(value) < 0.005 else f"{value:+.2f}%"
+
+
+def signal_summary(facts: FactPack) -> str:
+    top = facts.divergences[0]
+    zh = translate_div(top["description"], "zh")
+    return f"最近背离：**{top['pair']}**（{top['date']}）— {zh}。"
+
+
 def _template_narrative(facts: FactPack) -> str:
     """Rule-based narrative when no LLM is reachable. Picks the hottest/coldest
     market, the strongest divergence, and a percentile-extreme note. Boring
@@ -40,9 +51,7 @@ def _template_narrative(facts: FactPack) -> str:
                 parts.append(f"{m.upper()} 一周综合温度{direction} {abs(chg):.1f}°。")
 
     if facts.divergences:
-        top = facts.divergences[0]
-        zh = translate_div(top["description"], "zh")
-        parts.append(f"最近背离：**{top['pair']}**（{top['date']}）— {zh}。")
+        parts.append(signal_summary(facts))
 
     if facts.notable_indicators:
         for n in facts.notable_indicators[:2]:
@@ -69,6 +78,9 @@ def _fmt_signed(v: float | None, suffix: str = "°") -> str:
 
 def _etf_observation(snapshot: dict) -> list[str]:
     lines = []
+    for key, label in (("quotes", "收盘行情"), ("flows", "份额")):
+        if day := snapshot.get("stale", {}).get(key):
+            lines.append(f"- {label}已过期，最后更新于 {day}，本期待更新。")
     quotes = snapshot.get("quotes", {})
     if quotes:
         rows = quotes["rows"].values()
@@ -84,7 +96,9 @@ def _etf_observation(snapshot: dict) -> list[str]:
     flows = snapshot.get("flows", {})
     if flows:
         amounts = [row["net_flow_yi"] for row in flows["rows"].values() if row["net_flow_yi"] is not None]
-        if amounts:
+        if not amounts:
+            lines.append(f"- **{flows['date']} 份额** · 估算净申赎所需数据不足。")
+        else:
             subscriptions = sum(amount > 0 for amount in amounts)
             redemptions = sum(amount < 0 for amount in amounts)
             total = f"，样本合计 {sum(amounts):+,.2f} 亿元" if len(amounts) == len(SAMPLE) else ""
@@ -92,8 +106,13 @@ def _etf_observation(snapshot: dict) -> list[str]:
                 f"- **{flows['date']} 份额** · 估算覆盖 {len(amounts)}/{len(SAMPLE)}，"
                 f"{subscriptions} 只净申购、{redemptions} 只净赎回{total}。"
             )
-    if lines:
-        lines.extend(["", f"净申赎按披露的份额变化和同日价格估算。 [ETFTrack]({SOURCE_URL})"])
+    if quotes or flows:
+        lines.extend(
+            [
+                "",
+                f"净申赎按披露的份额变化和同日价格估算。来源为腾讯行情及沪深交易所披露，直接获取或经 [ETFTrack]({SOURCE_URL}) 汇总。",
+            ]
+        )
     return lines
 
 
@@ -165,8 +184,8 @@ def render_markdown(facts: FactPack, narrative: str, llm: LLMResult) -> str:
             zh = translate_div(d["description"], "zh")
             lines.append(
                 f"| {d['date']} | `{d['pair']}` "
-                f"| {d['a_change_pct']:+.2f}% "
-                f"| {d['b_change_pct']:+.2f}% "
+                f"| {_change_pct(d['a_change_pct'])} "
+                f"| {_change_pct(d['b_change_pct'])} "
                 f"| {d['strength']:.4f} "
                 f"| {zh} |"
             )
