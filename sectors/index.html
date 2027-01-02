@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>行业热点与轮动 · FinSynapse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif&family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet">
+<script src="../plotly.min.js" defer charset="utf-8"></script>
+
+
+<script type="text/javascript">
+  (function(c,l,a,r,i,t,y){
+    c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+    t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+    y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+  })(window, document, "clarity", "script", "wjndzfxjqa");
+  clarity("set", "page_type", "sectors");
+  clarity("set", "lang", "zh");
+</script>
+
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f4f3ed;
+    --paper: #fcfbf6;
+    --ink: #1e2d2a;
+    --muted: #54645e;
+    --line: #d7ddd1;
+    --focus: #256054;
+    --hot: #b5453a;
+    --hot-bg: rgba(181, 69, 58, 0.1);
+    --gold: #9b7a50;
+    --gold-bg: rgba(184, 149, 106, 0.14);
+    --cold: #4a6b7f;
+    --cold-bg: rgba(91, 123, 143, 0.12);
+    --good: #256054;
+    --good-bg: rgba(37, 96, 84, 0.1);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.55 "DM Sans", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--focus); text-underline-offset: .2em; }
+  nav { min-height: 62px; border-bottom: 1px solid var(--line); background: var(--paper); position: sticky; top: 0; z-index: 20; }
+  nav > div, main { width: min(1220px, calc(100% - 36px)); margin: auto; }
+  nav > div { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 62px; flex-wrap: wrap; padding: 8px 0; }
+  nav strong { font-size: 1.08rem; color: var(--ink); text-decoration: none; }
+  nav a.brand { text-decoration: none; }
+  .nav-links { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; font-size: .92rem; }
+  .nav-links a[aria-current="page"] { font-weight: 700; color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; }
+  header.hero { padding: 34px 0 22px; border-bottom: 1px solid var(--line); }
+  h1, h2, h3, p { margin: 0; }
+  h1 {
+    font-family: "Instrument Serif", "Noto Serif SC", Georgia, serif;
+    font-weight: 600;
+    font-size: clamp(2.1rem, 5.2vw, 3.35rem);
+    line-height: 1.1;
+    letter-spacing: -.02em;
+  }
+  h2 { font-family: "Noto Serif SC", "DM Sans", serif; font-size: 1.15rem; margin-bottom: 6px; }
+  .subtitle { margin-top: 10px; color: var(--muted); font-size: .95rem; }
+  .meta-strip { margin-top: 10px; display: flex; gap: 16px; flex-wrap: wrap; color: var(--muted); font-size: .82rem; }
+  .tabs { display: flex; gap: 8px; margin: 22px 0 18px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+  .tab-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tab-btn {
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--ink);
+    padding: 8px 16px;
+    border-radius: 999px;
+    font: 600 .9rem/1 "DM Sans", "PingFang SC", sans-serif;
+    cursor: pointer;
+    transition: all .15s ease;
+  }
+  .tab-btn:hover { border-color: var(--focus); }
+  .tab-btn[aria-selected="true"] { background: var(--focus); color: #fff; border-color: var(--focus); }
+  .market-meta { font-size: .84rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .summary-card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--focus);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .summary-card.hot { border-top-color: var(--hot); }
+  .summary-card.cold { border-top-color: var(--cold); }
+  .summary-card h3 { font-size: .84rem; font-weight: 600; color: var(--muted); margin-bottom: 10px; }
+  .pill-list { display: flex; flex-wrap: wrap; gap: 6px; min-height: 28px; align-items: center; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 999px; font-size: .8rem; font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .pill.good { background: var(--good-bg); color: var(--good); }
+  .pill.hot { background: var(--hot-bg); color: var(--hot); }
+  .pill.cold { background: var(--cold-bg); color: var(--cold); }
+  .pill.gold { background: var(--gold-bg); color: var(--gold); }
+  .pill.muted { background: rgba(84, 100, 94, 0.09); color: var(--muted); font-weight: 500; }
+  .charts-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 22px; }
+  .pane {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px;
+    min-width: 0;
+  }
+  .pane-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+  .pane-hint { font-size: .8rem; color: var(--muted); }
+  .toggle-group { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+  .toggle-btn {
+    border: 0; background: transparent; color: var(--muted); padding: 5px 11px;
+    font: 600 .78rem/1 "DM Sans", "PingFang SC", sans-serif; cursor: pointer;
+  }
+  .toggle-btn.active { background: var(--ink); color: #fff; }
+  .chart-box { width: 100%; height: 420px; }
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { width: 100%; border-collapse: collapse; font-size: .88rem; font-variant-numeric: tabular-nums; }
+  thead th {
+    text-align: left; font-size: .78rem; color: var(--muted); font-weight: 600;
+    padding: 10px 8px; border-bottom: 1.5px solid var(--line); white-space: nowrap; cursor: pointer; user-select: none;
+  }
+  thead th.num, tbody td.num { text-align: right; }
+  thead th[data-sort-dir]::after { content: " " attr(data-sort-arrow); color: var(--focus); }
+  tbody td { padding: 10px 8px; border-bottom: 1px solid rgba(215, 221, 209, 0.7); vertical-align: middle; white-space: nowrap; }
+  tbody tr:hover { background: rgba(37, 96, 84, 0.035); }
+  .etf-name { font-weight: 600; color: var(--ink); }
+  .etf-code { font-size: .78rem; color: var(--muted); margin-left: 4px; }
+  .pos { color: var(--good); font-weight: 600; }
+  .neg { color: var(--hot); font-weight: 600; }
+  .crowd-wrap { display: inline-flex; align-items: center; gap: 8px; justify-content: flex-end; min-width: 112px; }
+  .crowd-bar { width: 58px; height: 7px; border-radius: 999px; background: rgba(0, 0, 0, 0.08); overflow: hidden; }
+  .crowd-bar > span { display: block; height: 100%; border-radius: 999px; }
+  .method-box {
+    margin: 22px 0 42px; padding: 16px 18px; background: var(--paper);
+    border: 1px solid var(--line); border-radius: 10px; font-size: .84rem; color: var(--muted);
+  }
+  .method-box h3 { font-size: .92rem; color: var(--ink); margin-bottom: 8px; }
+  .method-foot { margin-top: 10px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: .8rem; }
+  @media (max-width: 960px) {
+    .charts-grid { grid-template-columns: 1fr; }
+    .summary-grid { grid-template-columns: 1fr; }
+    .chart-box { height: 350px; }
+  }
+  @media (max-width: 560px) {
+    nav > div, main { width: calc(100% - 22px); }
+    .nav-links { gap: 12px; font-size: .84rem; }
+    header.hero { padding-top: 22px; }
+    .chart-box { height: 320px; }
+  }
+</style>
+</head>
+<body>
+<nav aria-label="站点导航">
+  <div>
+    <a class="brand" href="../index.html"><strong>FinSynapse</strong></a>
+    <div class="nav-links">
+      <a href="../index.html">市场总览</a>
+      <a href="./" aria-current="page">行业热点</a>
+      <a href="../research/">研报雷达</a>
+      <a href="../us-economy.html">美国经济</a>
+      <a href="../briefs.html">简报归档</a>
+      <a href="../glossary.html">方法说明</a>
+      <a href="en.html" lang="en">English</a>
+    </div>
+  </div>
+</nav>
+<main>
+  <header class="hero">
+    <h1>行业热点与轮动</h1>
+    <p class="subtitle">30 只中港美行业/主题 ETF · 周频 RRG 轮动 × 3 年拥挤度刹车 · T+1 长线视角</p>
+    <div class="meta-strip">
+      <span>各市场按自身最近已收盘交易日对齐；默认按象限与相对强弱排序，不提供单日涨跌幅榜</span>
+      
+      <span>生成于 <time datetime="2027-01-02T02:28:50Z">2027-01-02 10:28 BJT</time></span>
+      
+    </div>
+  </header>
+
+  
+  <section class="tabs">
+    <div class="tab-group" role="tablist" aria-label="选择市场">
+      
+      
+      
+      <button
+        type="button"
+        class="tab-btn"
+        role="tab"
+        data-market="us"
+        aria-selected="true">
+        美股 (15)
+      </button>
+      
+      
+      
+      
+      <button
+        type="button"
+        class="tab-btn"
+        role="tab"
+        data-market="cn"
+        aria-selected="false">
+        A股 (10)
+      </button>
+      
+      
+      
+      
+      <button
+        type="button"
+        class="tab-btn"
+        role="tab"
+        data-market="hk"
+        aria-selected="false">
+        港股 (5)
+      </button>
+      
+      
+    </div>
+    <div class="market-meta" id="market-meta"></div>
+  </section>
+
+  <section class="summary-grid" aria-label="Actionable sector buckets">
+    <article class="summary-card">
+      <h3>黄金关注（改善/领涨 + 拥挤<60）</h3>
+      <div class="pill-list" id="bucket-golden"></div>
+    </article>
+    <article class="summary-card hot">
+      <h3>拥挤预警（≥80，警惕追高）</h3>
+      <div class="pill-list" id="bucket-overheated"></div>
+    </article>
+    <article class="summary-card cold">
+      <h3>深度冰点（落后 + 拥挤≤20）</h3>
+      <div class="pill-list" id="bucket-cold"></div>
+    </article>
+  </section>
+
+  <section class="charts-grid">
+    <article class="pane">
+      <div class="pane-head">
+        <div>
+          <h2>周频 RRG 相对轮动图（6 周尾迹）</h2>
+          <p class="pane-hint">顺时针轮动：改善 → 领涨 → 转弱 → 落后；气泡色深/红度代表拥挤度</p>
+        </div>
+        <div class="toggle-group" role="group" aria-label="RRG trail filter">
+          <button type="button" class="toggle-btn active" id="rrg-focus-btn">重点主线与预警</button>
+          <button type="button" class="toggle-btn" id="rrg-all-btn">全部标的</button>
+        </div>
+      </div>
+      <div class="chart-box" id="rrg-chart" role="region" aria-label="周频 RRG 相对轮动图（6 周尾迹）">
+        <p class="pane-hint">正在渲染图表…</p>
+      </div>
+      <noscript>交互图表需要 JavaScript。</noscript>
+    </article>
+
+    <article class="pane">
+      <div class="pane-head">
+        <div>
+          <h2>60D 超额动量 × 综合拥挤度风控矩阵</h2>
+          <p class="pane-hint">右下为低拥挤高动量赔率区，顶部 ≥80 为高拥挤防接盘带</p>
+        </div>
+      </div>
+      <div class="chart-box" id="crowding-chart" role="region" aria-label="60D 超额动量 × 综合拥挤度风控矩阵">
+        <p class="pane-hint">正在渲染图表…</p>
+      </div>
+      <noscript>交互图表需要 JavaScript。</noscript>
+    </article>
+  </section>
+
+  <section class="pane">
+    <div class="pane-head">
+      <h2>行业 / 主题明细（点击列头排序）</h2>
+    </div>
+    <div class="table-wrap">
+      <table id="sectors-table">
+        <thead>
+          <tr>
+            <th data-sort="name">行业 / 主题</th>
+            <th data-sort="quadrant">RRG 象限</th>
+            <th class="num" data-sort="rs_ratio">RS-Ratio / Mom</th>
+            <th class="num" data-sort="excess_20d">20D 超额</th>
+            <th class="num" data-sort="excess_60d">60D 超额</th>
+            <th class="num" data-sort="crowding_score">综合拥挤度</th>
+            <th class="num" data-sort="turnover_share_pct">成交占比 / 乖离分位</th>
+            <th class="num" id="th-cn-flow" data-sort="net_flow_yi" style="display:none;">净申赎 / 份额Δ (亿)</th>
+            <th data-sort="signal_tag">状态提示</th>
+          </tr>
+        </thead>
+        <tbody id="sectors-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="method-box">
+    <h3>口径与合规边界说明</h3>
+    <p>1) 周频 RRG 基于周五复权收盘价计算相对基准强弱：RS-Ratio = 100 × EMA10(RS) / EMA26(RS)（衡量中期相对趋势），RS-Momentum = 100 × RS-Ratio / EMA10(RS-Ratio)（衡量趋势加速度），天然过滤日内噪音并保持顺时针轮动特性。2) 综合拥挤度（0–100）由 50% 池内 5 日相对成交占比 3 年分位 + 50% 60 日相对强弱乖离 3 年分位等权合成（历史不足 3 年满 1 年即可起步）。3) A 股净申赎取自上交所/深交所官方每日规模披露与腾讯收盘价估算。4) 本页面仅为客观历史数据与结构监控，不构成任何买入、卖出或目标价建议。</p>
+    <div class="method-foot">
+      <a href="../api/sectors_latest.json">JSON API (sectors_latest.json)</a>
+      <a href="https://github.com/chdendi/FinSynapse" target="_blank" rel="noopener">FinSynapse GitHub</a>
+    </div>
+  </section>
+
+  <script type="application/json" id="sectors-data">{"asof": "2026-12-31", "generated_at_utc": "2027-01-02T02:28:50Z", "markets": {"cn": {"as_of": "2026-12-31", "benchmark": {"code": "510300", "en": "CSI 300", "ret_20d": -1.5, "ret_5d": 1.52, "ret_60d": -7.34, "symbol": "510300.SS", "zh": "\u6caa\u6df1300"}, "counts": {"quadrants": {"improving": 3, "lagging": 2, "leading": 4, "weakening": 1}, "total": 10}, "currency": "CNY", "flow_date": "2026-12-31", "items": [{"as_of": "2026-12-31", "category": "sector", "code": "512800", "crowding_partial": false, "crowding_score": 84.1, "crowding_zone": "overheated", "en": "Banks", "excess_20d": 4.17, "excess_60d": 14.9, "flow_date": "2026-12-31", "net_flow_yi": 1.54, "quadrant": "leading", "ret_20d": 2.67, "ret_5d": 1.76, "ret_60d": 7.57, "rs_dev_60d_pct": 4.43, "rs_dev_pct": 69.2, "rs_momentum": 100.7, "rs_ratio": 107.82, "share_change_yi": 1.66, "shares_yi": 126.0, "signal_tag": "overheated_warning", "style": "cyclical", "symbol": "512800.SS", "trail": [{"date": "2026-11-27", "rs_momentum": 102.63, "rs_ratio": 108.28}, {"date": "2026-12-04", "rs_momentum": 102.18, "rs_ratio": 108.32}, {"date": "2026-12-11", "rs_momentum": 101.65, "rs_ratio": 108.17}, {"date": "2026-12-18", "rs_momentum": 101.08, "rs_ratio": 107.81}, {"date": "2026-12-25", "rs_momentum": 101.0, "rs_ratio": 107.96}, {"date": "2026-12-31", "rs_momentum": 100.7, "rs_ratio": 107.82}], "turnover_share_in_pool_pct": 19.27, "turnover_share_pct": 98.9, "zh": "\u94f6\u884c"}, {"as_of": "2026-12-31", "category": "sector", "code": "159928", "crowding_partial": false, "crowding_score": 84.7, "crowding_zone": "overheated", "en": "Consumer Staples", "excess_20d": 6.05, "excess_60d": 19.89, "flow_date": "2026-12-31", "net_flow_yi": -1.16, "quadrant": "leading", "ret_20d": 4.55, "ret_5d": 1.38, "ret_60d": 12.56, "rs_dev_60d_pct": 5.83, "rs_dev_pct": 89.6, "rs_momentum": 101.91, "rs_ratio": 106.47, "share_change_yi": -1.58, "shares_yi": 227.97, "signal_tag": "overheated_warning", "style": "defensive", "symbol": "159928.SZ", "trail": [{"date": "2026-11-27", "rs_momentum": 102.98, "rs_ratio": 104.63}, {"date": "2026-12-04", "rs_momentum": 102.81, "rs_ratio": 105.1}, {"date": "2026-12-11", "rs_momentum": 102.94, "rs_ratio": 105.93}, {"date": "2026-12-18", "rs_momentum": 102.56, "rs_ratio": 106.14}, {"date": "2026-12-25", "rs_momentum": 102.34, "rs_ratio": 106.47}, {"date": "2026-12-31", "rs_momentum": 101.91, "rs_ratio": 106.47}], "turnover_share_in_pool_pct": 6.91, "turnover_share_pct": 79.8, "zh": "\u6d88\u8d39"}, {"as_of": "2026-12-31", "category": "theme", "code": "510880", "crowding_partial": false, "crowding_score": 65.6, "crowding_zone": "elevated", "en": "Dividend", "excess_20d": 5.64, "excess_60d": 10.35, "flow_date": "2026-12-31", "net_flow_yi": -0.16, "quadrant": "leading", "ret_20d": 4.14, "ret_5d": 1.76, "ret_60d": 3.02, "rs_dev_60d_pct": 3.97, "rs_dev_pct": 75.9, "rs_momentum": 100.42, "rs_ratio": 106.19, "share_change_yi": -0.04, "shares_yi": 54.85, "signal_tag": "mainline_hold", "style": "defensive", "symbol": "510880.SS", "trail": [{"date": "2026-11-27", "rs_momentum": 101.09, "rs_ratio": 106.26}, {"date": "2026-12-04", "rs_momentum": 100.74, "rs_ratio": 106.07}, {"date": "2026-12-11", "rs_momentum": 100.56, "rs_ratio": 106.01}, {"date": "2026-12-18", "rs_momentum": 100.44, "rs_ratio": 105.99}, {"date": "2026-12-25", "rs_momentum": 100.53, "rs_ratio": 106.21}, {"date": "2026-12-31", "rs_momentum": 100.42, "rs_ratio": 106.19}], "turnover_share_in_pool_pct": 8.14, "turnover_share_pct": 55.4, "zh": "\u7ea2\u5229"}, {"as_of": "2026-12-31", "category": "theme", "code": "562500", "crowding_partial": false, "crowding_score": 75.1, "crowding_zone": "elevated", "en": "Robotics", "excess_20d": 5.55, "excess_60d": 11.74, "flow_date": "2026-12-31", "net_flow_yi": -3.21, "quadrant": "leading", "ret_20d": 4.05, "ret_5d": -2.39, "ret_60d": 4.41, "rs_dev_60d_pct": 6.59, "rs_dev_pct": 84.5, "rs_momentum": 102.06, "rs_ratio": 100.7, "share_change_yi": -3.57, "shares_yi": 184.11, "signal_tag": "mainline_hold", "style": "growth", "symbol": "562500.SS", "trail": [{"date": "2026-11-27", "rs_momentum": 100.0, "rs_ratio": 97.28}, {"date": "2026-12-04", "rs_momentum": 100.32, "rs_ratio": 97.66}, {"date": "2026-12-11", "rs_momentum": 100.81, "rs_ratio": 98.31}, {"date": "2026-12-18", "rs_momentum": 101.28, "rs_ratio": 99.06}, {"date": "2026-12-25", "rs_momentum": 101.94, "rs_ratio": 100.13}, {"date": "2026-12-31", "rs_momentum": 102.06, "rs_ratio": 100.7}], "turnover_share_in_pool_pct": 12.18, "turnover_share_pct": 65.7, "zh": "\u673a\u5668\u4eba"}, {"as_of": "2026-12-31", "category": "sector", "code": "512660", "crowding_partial": false, "crowding_score": 36.1, "crowding_zone": "neutral", "en": "Defense", "excess_20d": -0.02, "excess_60d": -3.81, "flow_date": "2026-12-31", "net_flow_yi": -0.49, "quadrant": "improving", "ret_20d": -1.52, "ret_5d": 3.29, "ret_60d": -11.14, "rs_dev_60d_pct": -0.42, "rs_dev_pct": 50.9, "rs_momentum": 100.29, "rs_ratio": 96.76, "share_change_yi": -0.5, "shares_yi": 66.89, "signal_tag": "golden_watch", "style": "growth", "symbol": "512660.SS", "trail": [{"date": "2026-11-27", "rs_momentum": 99.55, "rs_ratio": 96.1}, {"date": "2026-12-04", "rs_momentum": 99.77, "rs_ratio": 96.26}, {"date": "2026-12-11", "rs_momentum": 99.83, "rs_ratio": 96.29}, {"date": "2026-12-18", "rs_momentum": 99.86, "rs_ratio": 96.29}, {"date": "2026-12-25", "rs_momentum": 100.0, "rs_ratio": 96.42}, {"date": "2026-12-31", "rs_momentum": 100.29, "rs_ratio": 96.76}], "turnover_share_in_pool_pct": 4.34, "turnover_share_pct": 21.4, "zh": "\u519b\u5de5"}, {"as_of": "2026-12-31", "category": "sector", "code": "512480", "crowding_partial": false, "crowding_score": 11.0, "crowding_zone": "cold", "en": "Semiconductors", "excess_20d": -11.1, "excess_60d": -12.25, "flow_date": "2026-12-31", "net_flow_yi": -1.09, "quadrant": "improving", "ret_20d": -12.6, "ret_5d": -2.26, "ret_60d": -19.58, "rs_dev_60d_pct": -5.97, "rs_dev_pct": 20.0, "rs_momentum": 101.5, "rs_ratio": 85.94, "share_change_yi": -1.48, "shares_yi": 214.74, "signal_tag": "golden_watch", "style": "growth", "symbol": "512480.SS", "trail": [{"date": "2026-11-27", "rs_momentum": 99.07, "rs_ratio": 82.61}, {"date": "2026-12-04", "rs_momentum": 100.43, "rs_ratio": 83.82}, {"date": "2026-12-11", "rs_momentum": 101.31, "rs_ratio": 84.8}, {"date": "2026-12-18", "rs_momentum": 101.96, "rs_ratio": 85.72}, {"date": "2026-12-25", "rs_momentum": 101.7, "rs_ratio": 85.82}, {"date": "2026-12-31", "rs_momentum": 101.5, "rs_ratio": 85.94}], "turnover_share_in_pool_pct": 12.53, "turnover_share_pct": 2.1, "zh": "\u534a\u5bfc\u4f53"}, {"as_of": "2026-12-31", "category": "theme", "code": "515880", "crowding_partial": false, "crowding_score": 47.4, "crowding_zone": "neutral", "en": "AI \u0026 Telecom", "excess_20d": -15.83, "excess_60d": -30.04, "flow_date": "2026-12-31", "net_flow_yi": -1.38, "quadrant": "improving", "ret_20d": -17.33, "ret_5d": -1.59, "ret_60d": -37.37, "rs_dev_60d_pct": -13.47, "rs_dev_pct": 18.6, "rs_momentum": 100.95, "rs_ratio": 70.47, "share_change_yi": -3.7, "shares_yi": 579.92, "signal_tag": "golden_watch", "style": "growth", "symbol": "515880.SS", "trail": [{"date": "2026-11-27", "rs_momentum": 97.59, "rs_ratio": 67.97}, {"date": "2026-12-04", "rs_momentum": 98.85, "rs_ratio": 68.67}, {"date": "2026-12-11", "rs_momentum": 99.6, "rs_ratio": 69.13}, {"date": "2026-12-18", "rs_momentum": 100.84, "rs_ratio": 70.12}, {"date": "2026-12-25", "rs_momentum": 100.72, "rs_ratio": 70.15}, {"date": "2026-12-31", "rs_momentum": 100.95, "rs_ratio": 70.47}], "turnover_share_in_pool_pct": 23.56, "turnover_share_pct": 76.1, "zh": "AI\u901a\u4fe1"}, {"as_of": "2026-12-31", "category": "sector", "code": "159992", "crowding_partial": false, "crowding_score": 32.7, "crowding_zone": "neutral", "en": "Biotech \u0026 Pharma", "excess_20d": 0.12, "excess_60d": 0.78, "flow_date": "2026-12-31", "net_flow_yi": -0.54, "quadrant": "weakening", "ret_20d": -1.38, "ret_5d": 0.13, "ret_60d": -6.56, "rs_dev_60d_pct": -0.41, "rs_dev_pct": 52.1, "rs_momentum": 99.73, "rs_ratio": 102.21, "share_change_yi": -0.69, "shares_yi": 172.18, "signal_tag": "weakening_watch", "style": "growth", "symbol": "159992.SZ", "trail": [{"date": "2026-11-27", "rs_momentum": 100.15, "rs_ratio": 102.77}, {"date": "2026-12-04", "rs_momentum": 100.0, "rs_ratio": 102.61}, {"date": "2026-12-11", "rs_momentum": 99.99, "rs_ratio": 102.61}, {"date": "2026-12-18", "rs_momentum": 99.88, "rs_ratio": 102.47}, {"date": "2026-12-25", "rs_momentum": 99.84, "rs_ratio": 102.39}, {"date": "2026-12-31", "rs_momentum": 99.73, "rs_ratio": 102.21}], "turnover_share_in_pool_pct": 5.24, "turnover_share_pct": 13.3, "zh": "\u521b\u65b0\u836f"}, {"as_of": "2026-12-31", "category": "sector", "code": "512400", "crowding_partial": false, "crowding_score": 51.5, "crowding_zone": "neutral", "en": "Non-Ferrous Metals", "excess_20d": 2.47, "excess_60d": -8.24, "flow_date": "2026-12-31", "net_flow_yi": -1.75, "quadrant": "lagging", "ret_20d": 0.97, "ret_5d": 4.15, "ret_60d": -15.58, "rs_dev_60d_pct": -0.7, "rs_dev_pct": 44.6, "rs_momentum": 99.51, "rs_ratio": 94.49, "share_change_yi": -1.29, "shares_yi": 107.23, "signal_tag": "neutral", "style": "cyclical", "symbol": "512400.SS", "trail": [{"date": "2026-11-27", "rs_momentum": 97.64, "rs_ratio": 94.22}, {"date": "2026-12-04", "rs_momentum": 97.67, "rs_ratio": 93.75}, {"date": "2026-12-11", "rs_momentum": 98.07, "rs_ratio": 93.74}, {"date": "2026-12-18", "rs_momentum": 98.55, "rs_ratio": 93.9}, {"date": "2026-12-25", "rs_momentum": 98.94, "rs_ratio": 94.04}, {"date": "2026-12-31", "rs_momentum": 99.51, "rs_ratio": 94.49}], "turnover_share_in_pool_pct": 6.63, "turnover_share_pct": 58.3, "zh": "\u6709\u8272\u91d1\u5c5e"}, {"as_of": "2026-12-31", "category": "sector", "code": "516160", "crowding_partial": false, "crowding_score": 16.6, "crowding_zone": "cold", "en": "New Energy", "excess_20d": -2.98, "excess_60d": -11.51, "flow_date": "2026-12-31", "net_flow_yi": -0.13, "quadrant": "lagging", "ret_20d": -4.48, "ret_5d": 0.72, "ret_60d": -18.85, "rs_dev_60d_pct": -4.79, "rs_dev_pct": 29.6, "rs_momentum": 99.77, "rs_ratio": 92.47, "share_change_yi": -0.07, "shares_yi": 13.84, "signal_tag": "contrarian_cold", "style": "cyclical", "symbol": "516160.SS", "trail": [{"date": "2026-11-27", "rs_momentum": 99.25, "rs_ratio": 92.6}, {"date": "2026-12-04", "rs_momentum": 99.13, "rs_ratio": 92.31}, {"date": "2026-12-11", "rs_momentum": 99.2, "rs_ratio": 92.22}, {"date": "2026-12-18", "rs_momentum": 99.35, "rs_ratio": 92.22}, {"date": "2026-12-25", "rs_momentum": 99.58, "rs_ratio": 92.35}, {"date": "2026-12-31", "rs_momentum": 99.77, "rs_ratio": 92.47}], "turnover_share_in_pool_pct": 1.18, "turnover_share_pct": 3.6, "zh": "\u65b0\u80fd\u6e90"}], "label_en": "CN", "label_zh": "A\u80a1", "market": "cn", "summary_buckets": {"contrarian_cold": ["516160"], "golden_watch": ["512660", "512480", "515880"], "overheated_warning": ["512800", "159928"]}, "target_session": "2026-12-31", "week_as_of": "2026-12-31"}, "hk": {"as_of": "2026-12-31", "benchmark": {"code": "2800.HK", "en": "Tracker Fund (HSI)", "ret_20d": 0.26, "ret_5d": 0.53, "ret_60d": -5.84, "symbol": "2800.HK", "zh": "\u76c8\u5bcc\u57fa\u91d1 (\u6052\u6307)"}, "counts": {"quadrants": {"improving": 0, "lagging": 2, "leading": 3, "weakening": 0}, "total": 5}, "currency": "HKD", "flow_date": null, "items": [{"as_of": "2026-12-31", "category": "sector", "code": "3069.HK", "crowding_partial": false, "crowding_score": 64.6, "crowding_zone": "neutral", "en": "Hang Seng Biotech", "excess_20d": 3.55, "excess_60d": -4.24, "quadrant": "leading", "ret_20d": 3.81, "ret_5d": 1.06, "ret_60d": -10.08, "rs_dev_60d_pct": 4.72, "rs_dev_pct": 75.3, "rs_momentum": 100.68, "rs_ratio": 103.26, "signal_tag": "mainline_hold", "style": "growth", "symbol": "3069.HK", "trail": [{"date": "2026-11-27", "rs_momentum": 99.24, "rs_ratio": 101.31}, {"date": "2026-12-04", "rs_momentum": 99.82, "rs_ratio": 101.87}, {"date": "2026-12-11", "rs_momentum": 100.2, "rs_ratio": 102.3}, {"date": "2026-12-18", "rs_momentum": 100.66, "rs_ratio": 102.92}, {"date": "2026-12-24", "rs_momentum": 100.71, "rs_ratio": 103.13}, {"date": "2026-12-31", "rs_momentum": 100.68, "rs_ratio": 103.26}], "turnover_share_in_pool_pct": 0.21, "turnover_share_pct": 53.9, "zh": "\u6052\u751f\u751f\u7269\u79d1\u6280"}, {"as_of": "2026-12-31", "category": "theme", "code": "3110.HK", "crowding_partial": false, "crowding_score": 56.3, "crowding_zone": "neutral", "en": "Hang Seng High Dividend", "excess_20d": 3.37, "excess_60d": 10.47, "quadrant": "leading", "ret_20d": 3.63, "ret_5d": 2.44, "ret_60d": 4.64, "rs_dev_60d_pct": 4.98, "rs_dev_pct": 91.3, "rs_momentum": 100.91, "rs_ratio": 103.02, "signal_tag": "golden_watch", "style": "defensive", "symbol": "3110.HK", "trail": [{"date": "2026-11-27", "rs_momentum": 100.92, "rs_ratio": 102.0}, {"date": "2026-12-04", "rs_momentum": 100.92, "rs_ratio": 102.2}, {"date": "2026-12-11", "rs_momentum": 100.94, "rs_ratio": 102.44}, {"date": "2026-12-18", "rs_momentum": 100.93, "rs_ratio": 102.64}, {"date": "2026-12-24", "rs_momentum": 100.85, "rs_ratio": 102.76}, {"date": "2026-12-31", "rs_momentum": 100.91, "rs_ratio": 103.02}], "turnover_share_in_pool_pct": 0.1, "turnover_share_pct": 21.4, "zh": "\u6052\u751f\u9ad8\u80a1\u606f"}, {"as_of": "2026-12-31", "category": "style", "code": "2828.HK", "crowding_partial": false, "crowding_score": 49.0, "crowding_zone": "neutral", "en": "Hang Seng China Enterprises", "excess_20d": 0.75, "excess_60d": 2.37, "quadrant": "leading", "ret_20d": 1.02, "ret_5d": 0.48, "ret_60d": -3.47, "rs_dev_60d_pct": 0.86, "rs_dev_pct": 80.9, "rs_momentum": 100.3, "rs_ratio": 100.24, "signal_tag": "golden_watch", "style": "cyclical", "symbol": "2828.HK", "trail": [{"date": "2026-11-27", "rs_momentum": 100.22, "rs_ratio": 99.9}, {"date": "2026-12-04", "rs_momentum": 100.13, "rs_ratio": 99.84}, {"date": "2026-12-11", "rs_momentum": 100.19, "rs_ratio": 99.94}, {"date": "2026-12-18", "rs_momentum": 100.24, "rs_ratio": 100.04}, {"date": "2026-12-24", "rs_momentum": 100.3, "rs_ratio": 100.17}, {"date": "2026-12-31", "rs_momentum": 100.3, "rs_ratio": 100.24}], "turnover_share_in_pool_pct": 42.83, "turnover_share_pct": 17.0, "zh": "\u6052\u751f\u56fd\u4f01"}, {"as_of": "2026-12-31", "category": "theme", "code": "2840.HK", "crowding_partial": false, "crowding_score": 6.0, "crowding_zone": "cold", "en": "Gold (HK)", "excess_20d": -2.47, "excess_60d": -8.7, "quadrant": "lagging", "ret_20d": -2.21, "ret_5d": -1.08, "ret_60d": -14.53, "rs_dev_60d_pct": -5.93, "rs_dev_pct": 9.2, "rs_momentum": 99.18, "rs_ratio": 96.92, "signal_tag": "contrarian_cold", "style": "hedge", "symbol": "2840.HK", "trail": [{"date": "2026-11-27", "rs_momentum": 98.8, "rs_ratio": 97.35}, {"date": "2026-12-04", "rs_momentum": 98.91, "rs_ratio": 97.23}, {"date": "2026-12-11", "rs_momentum": 99.23, "rs_ratio": 97.38}, {"date": "2026-12-18", "rs_momentum": 99.52, "rs_ratio": 97.55}, {"date": "2026-12-24", "rs_momentum": 99.38, "rs_ratio": 97.29}, {"date": "2026-12-31", "rs_momentum": 99.18, "rs_ratio": 96.92}], "turnover_share_in_pool_pct": 0.15, "turnover_share_pct": 2.8, "zh": "\u9ec4\u91d1 (\u6e2f\u80a1)"}, {"as_of": "2026-12-31", "category": "sector", "code": "3033.HK", "crowding_partial": false, "crowding_score": 49.6, "crowding_zone": "neutral", "en": "Hang Seng TECH", "excess_20d": -0.78, "excess_60d": -10.88, "quadrant": "lagging", "ret_20d": -0.52, "ret_5d": -2.1, "ret_60d": -16.71, "rs_dev_60d_pct": -4.81, "rs_dev_pct": 25.6, "rs_momentum": 99.81, "rs_ratio": 93.84, "signal_tag": "neutral", "style": "growth", "symbol": "3033.HK", "trail": [{"date": "2026-11-27", "rs_momentum": 98.95, "rs_ratio": 93.59}, {"date": "2026-12-04", "rs_momentum": 98.88, "rs_ratio": 93.28}, {"date": "2026-12-11", "rs_momentum": 99.22, "rs_ratio": 93.44}, {"date": "2026-12-18", "rs_momentum": 99.62, "rs_ratio": 93.74}, {"date": "2026-12-24", "rs_momentum": 99.85, "rs_ratio": 93.93}, {"date": "2026-12-31", "rs_momentum": 99.81, "rs_ratio": 93.84}], "turnover_share_in_pool_pct": 56.71, "turnover_share_pct": 73.6, "zh": "\u6052\u751f\u79d1\u6280"}], "label_en": "HK", "label_zh": "\u6e2f\u80a1", "market": "hk", "summary_buckets": {"contrarian_cold": ["2840.HK"], "golden_watch": ["3110.HK", "2828.HK"], "overheated_warning": []}, "target_session": "2026-12-31", "week_as_of": "2026-12-31"}, "us": {"as_of": "2026-12-31", "benchmark": {"code": "SPY", "en": "S\u0026P 500", "ret_20d": -1.77, "ret_5d": -1.5, "ret_60d": -6.84, "symbol": "SPY", "zh": "\u6807\u666e500"}, "counts": {"quadrants": {"improving": 1, "lagging": 3, "leading": 10, "weakening": 1}, "total": 15}, "currency": "USD", "flow_date": null, "items": [{"as_of": "2026-12-31", "category": "sector", "code": "XLV", "crowding_partial": false, "crowding_score": 63.2, "crowding_zone": "neutral", "en": "Health Care", "excess_20d": -0.11, "excess_60d": 14.8, "quadrant": "leading", "ret_20d": -1.88, "ret_5d": -0.06, "ret_60d": 7.96, "rs_dev_60d_pct": 1.86, "rs_dev_pct": 69.1, "rs_momentum": 100.12, "rs_ratio": 104.36, "signal_tag": "mainline_hold", "style": "defensive", "symbol": "XLV", "trail": [{"date": "2026-11-27", "rs_momentum": 102.01, "rs_ratio": 105.26}, {"date": "2026-12-04", "rs_momentum": 101.78, "rs_ratio": 105.44}, {"date": "2026-12-11", "rs_momentum": 101.49, "rs_ratio": 105.48}, {"date": "2026-12-18", "rs_momentum": 100.81, "rs_ratio": 104.97}, {"date": "2026-12-24", "rs_momentum": 100.36, "rs_ratio": 104.57}, {"date": "2026-12-31", "rs_momentum": 100.12, "rs_ratio": 104.36}], "turnover_share_in_pool_pct": 7.42, "turnover_share_pct": 57.2, "zh": "\u533b\u7597\u4fdd\u5065"}, {"as_of": "2026-12-31", "category": "sector", "code": "XLP", "crowding_partial": false, "crowding_score": 48.9, "crowding_zone": "neutral", "en": "Consumer Staples", "excess_20d": -1.39, "excess_60d": 15.36, "quadrant": "leading", "ret_20d": -3.17, "ret_5d": -0.55, "ret_60d": 8.52, "rs_dev_60d_pct": 1.5, "rs_dev_pct": 74.1, "rs_momentum": 100.69, "rs_ratio": 102.92, "signal_tag": "golden_watch", "style": "defensive", "symbol": "XLP", "trail": [{"date": "2026-11-27", "rs_momentum": 102.89, "rs_ratio": 103.22}, {"date": "2026-12-04", "rs_momentum": 102.68, "rs_ratio": 103.62}, {"date": "2026-12-11", "rs_momentum": 102.34, "rs_ratio": 103.82}, {"date": "2026-12-18", "rs_momentum": 101.66, "rs_ratio": 103.51}, {"date": "2026-12-24", "rs_momentum": 101.05, "rs_ratio": 103.14}, {"date": "2026-12-31", "rs_momentum": 100.69, "rs_ratio": 102.92}], "turnover_share_in_pool_pct": 4.27, "turnover_share_pct": 23.7, "zh": "\u5fc5\u9009\u6d88\u8d39"}, {"as_of": "2026-12-31", "category": "theme", "code": "IGV", "crowding_partial": false, "crowding_score": 69.7, "crowding_zone": "elevated", "en": "Software", "excess_20d": 6.07, "excess_60d": 1.05, "quadrant": "leading", "ret_20d": 4.3, "ret_5d": 1.1, "ret_60d": -5.79, "rs_dev_60d_pct": 4.16, "rs_dev_pct": 85.1, "rs_momentum": 100.52, "rs_ratio": 101.97, "signal_tag": "mainline_hold", "style": "growth", "symbol": "IGV", "trail": [{"date": "2026-11-27", "rs_momentum": 99.56, "rs_ratio": 100.86}, {"date": "2026-12-04", "rs_momentum": 99.77, "rs_ratio": 101.01}, {"date": "2026-12-11", "rs_momentum": 99.83, "rs_ratio": 101.04}, {"date": "2026-12-18", "rs_momentum": 100.21, "rs_ratio": 101.47}, {"date": "2026-12-24", "rs_momentum": 100.3, "rs_ratio": 101.63}, {"date": "2026-12-31", "rs_momentum": 100.52, "rs_ratio": 101.97}], "turnover_share_in_pool_pct": 2.93, "turnover_share_pct": 54.3, "zh": "\u8f6f\u4ef6"}, {"as_of": "2026-12-31", "category": "sector", "code": "XLRE", "crowding_partial": false, "crowding_score": 73.1, "crowding_zone": "elevated", "en": "Real Estate", "excess_20d": 2.54, "excess_60d": 14.2, "quadrant": "leading", "ret_20d": 0.77, "ret_5d": -2.11, "ret_60d": 7.36, "rs_dev_60d_pct": 3.63, "rs_dev_pct": 79.6, "rs_momentum": 101.28, "rs_ratio": 101.6, "signal_tag": "mainline_hold", "style": "defensive", "symbol": "XLRE", "trail": [{"date": "2026-11-27", "rs_momentum": 101.77, "rs_ratio": 100.25}, {"date": "2026-12-04", "rs_momentum": 101.81, "rs_ratio": 100.7}, {"date": "2026-12-11", "rs_momentum": 101.88, "rs_ratio": 101.18}, {"date": "2026-12-18", "rs_momentum": 101.66, "rs_ratio": 101.34}, {"date": "2026-12-24", "rs_momentum": 101.54, "rs_ratio": 101.56}, {"date": "2026-12-31", "rs_momentum": 101.28, "rs_ratio": 101.6}], "turnover_share_in_pool_pct": 1.47, "turnover_share_pct": 66.7, "zh": "\u623f\u5730\u4ea7"}, {"as_of": "2026-12-31", "category": "style", "code": "RSP", "crowding_partial": false, "crowding_score": 75.7, "crowding_zone": "elevated", "en": "S\u0026P 500 Equal Weight", "excess_20d": -0.73, "excess_60d": 7.69, "quadrant": "leading", "ret_20d": -2.5, "ret_5d": -1.27, "ret_60d": 0.84, "rs_dev_60d_pct": 1.24, "rs_dev_pct": 76.1, "rs_momentum": 100.39, "rs_ratio": 101.53, "signal_tag": "mainline_hold", "style": "breadth", "symbol": "RSP", "trail": [{"date": "2026-11-27", "rs_momentum": 101.14, "rs_ratio": 101.36}, {"date": "2026-12-04", "rs_momentum": 101.19, "rs_ratio": 101.68}, {"date": "2026-12-11", "rs_momentum": 101.11, "rs_ratio": 101.85}, {"date": "2026-12-18", "rs_momentum": 100.81, "rs_ratio": 101.73}, {"date": "2026-12-24", "rs_momentum": 100.57, "rs_ratio": 101.62}, {"date": "2026-12-31", "rs_momentum": 100.39, "rs_ratio": 101.53}], "turnover_share_in_pool_pct": 9.44, "turnover_share_pct": 75.2, "zh": "\u6807\u666e\u7b49\u6743"}, {"as_of": "2026-12-31", "category": "sector", "code": "XLY", "crowding_partial": false, "crowding_score": 52.3, "crowding_zone": "neutral", "en": "Consumer Discretionary", "excess_20d": -1.74, "excess_60d": 11.66, "quadrant": "leading", "ret_20d": -3.51, "ret_5d": -1.32, "ret_60d": 4.82, "rs_dev_60d_pct": 2.44, "rs_dev_pct": 85.1, "rs_momentum": 101.25, "rs_ratio": 101.35, "signal_tag": "golden_watch", "style": "growth", "symbol": "XLY", "trail": [{"date": "2026-11-27", "rs_momentum": 102.33, "rs_ratio": 100.38}, {"date": "2026-12-04", "rs_momentum": 102.36, "rs_ratio": 100.94}, {"date": "2026-12-11", "rs_momentum": 102.19, "rs_ratio": 101.26}, {"date": "2026-12-18", "rs_momentum": 101.84, "rs_ratio": 101.33}, {"date": "2026-12-24", "rs_momentum": 101.5, "rs_ratio": 101.33}, {"date": "2026-12-31", "rs_momentum": 101.25, "rs_ratio": 101.35}], "turnover_share_in_pool_pct": 3.45, "turnover_share_pct": 19.5, "zh": "\u53ef\u9009\u6d88\u8d39"}, {"as_of": "2026-12-31", "category": "sector", "code": "XLC", "crowding_partial": false, "crowding_score": 98.7, "crowding_zone": "overheated", "en": "Communication Services", "excess_20d": 5.14, "excess_60d": 9.21, "quadrant": "leading", "ret_20d": 3.36, "ret_5d": -2.32, "ret_60d": 2.36, "rs_dev_60d_pct": 7.38, "rs_dev_pct": 98.3, "rs_momentum": 102.32, "rs_ratio": 101.29, "signal_tag": "overheated_warning", "style": "growth", "symbol": "XLC", "trail": [{"date": "2026-11-27", "rs_momentum": 100.99, "rs_ratio": 97.77}, {"date": "2026-12-04", "rs_momentum": 101.24, "rs_ratio": 98.28}, {"date": "2026-12-11", "rs_momentum": 101.91, "rs_ratio": 99.35}, {"date": "2026-12-18", "rs_momentum": 102.17, "rs_ratio": 100.08}, {"date": "2026-12-24", "rs_momentum": 102.41, "rs_ratio": 100.86}, {"date": "2026-12-31", "rs_momentum": 102.32, "rs_ratio": 101.29}], "turnover_share_in_pool_pct": 3.96, "turnover_share_pct": 99.0, "zh": "\u901a\u4fe1\u670d\u52a1"}, {"as_of": "2026-12-31", "category": "sector", "code": "XLF", "crowding_partial": false, "crowding_score": 34.1, "crowding_zone": "neutral", "en": "Financials", "excess_20d": -1.89, "excess_60d": 8.89, "quadrant": "leading", "ret_20d": -3.66, "ret_5d": -1.12, "ret_60d": 2.04, "rs_dev_60d_pct": 0.49, "rs_dev_pct": 54.4, "rs_momentum": 100.16, "rs_ratio": 101.08, "signal_tag": "golden_watch", "style": "cyclical", "symbol": "XLF", "trail": [{"date": "2026-11-27", "rs_momentum": 101.35, "rs_ratio": 101.57}, {"date": "2026-12-04", "rs_momentum": 101.18, "rs_ratio": 101.67}, {"date": "2026-12-11", "rs_momentum": 100.95, "rs_ratio": 101.65}, {"date": "2026-12-18", "rs_momentum": 100.54, "rs_ratio": 101.36}, {"date": "2026-12-24", "rs_momentum": 100.31, "rs_ratio": 101.2}, {"date": "2026-12-31", "rs_momentum": 100.16, "rs_ratio": 101.08}], "turnover_share_in_pool_pct": 7.19, "turnover_share_pct": 13.7, "zh": "\u91d1\u878d"}, {"as_of": "2026-12-31", "category": "sector", "code": "XLU", "crowding_partial": false, "crowding_score": 39.2, "crowding_zone": "neutral", "en": "Utilities", "excess_20d": -1.67, "excess_60d": 11.24, "quadrant": "leading", "ret_20d": -3.44, "ret_5d": -1.68, "ret_60d": 4.4, "rs_dev_60d_pct": 1.97, "rs_dev_pct": 67.7, "rs_momentum": 101.28, "rs_ratio": 100.47, "signal_tag": "golden_watch", "style": "defensive", "symbol": "XLU", "trail": [{"date": "2026-11-27", "rs_momentum": 102.42, "rs_ratio": 99.55}, {"date": "2026-12-04", "rs_momentum": 102.48, "rs_ratio": 100.15}, {"date": "2026-12-11", "rs_momentum": 102.14, "rs_ratio": 100.29}, {"date": "2026-12-18", "rs_momentum": 101.77, "rs_ratio": 100.32}, {"date": "2026-12-24", "rs_momentum": 101.52, "rs_ratio": 100.42}, {"date": "2026-12-31", "rs_momentum": 101.28, "rs_ratio": 100.47}], "turnover_share_in_pool_pct": 3.25, "turnover_share_pct": 10.6, "zh": "\u516c\u7528\u4e8b\u4e1a"}, {"as_of": "2026-12-31", "category": "sector", "code": "XLB", "crowding_partial": false, "crowding_score": 51.6, "crowding_zone": "neutral", "en": "Materials", "excess_20d": -2.56, "excess_60d": 6.03, "quadrant": "leading", "ret_20d": -4.34, "ret_5d": -0.79, "ret_60d": -0.82, "rs_dev_60d_pct": -0.87, "rs_dev_pct": 54.2, "rs_momentum": 100.11, "rs_ratio": 100.1, "signal_tag": "golden_watch", "style": "cyclical", "symbol": "XLB", "trail": [{"date": "2026-11-27", "rs_momentum": 101.38, "rs_ratio": 100.48}, {"date": "2026-12-04", "rs_momentum": 101.52, "rs_ratio": 100.96}, {"date": "2026-12-11", "rs_momentum": 101.33, "rs_ratio": 101.07}, {"date": "2026-12-18", "rs_momentum": 100.69, "rs_ratio": 100.58}, {"date": "2026-12-24", "rs_momentum": 100.3, "rs_ratio": 100.27}, {"date": "2026-12-31", "rs_momentum": 100.11, "rs_ratio": 100.1}], "turnover_share_in_pool_pct": 2.49, "turnover_share_pct": 49.0, "zh": "\u539f\u6750\u6599"}, {"as_of": "2026-12-31", "category": "sector", "code": "XLI", "crowding_partial": false, "crowding_score": 44.9, "crowding_zone": "neutral", "en": "Industrials", "excess_20d": -1.12, "excess_60d": 3.55, "quadrant": "improving", "ret_20d": -2.89, "ret_5d": -1.89, "ret_60d": -3.29, "rs_dev_60d_pct": 1.7, "rs_dev_pct": 71.9, "rs_momentum": 100.77, "rs_ratio": 99.35, "signal_tag": "golden_watch", "style": "cyclical", "symbol": "XLI", "trail": [{"date": "2026-11-27", "rs_momentum": 100.36, "rs_ratio": 98.02}, {"date": "2026-12-04", "rs_momentum": 100.81, "rs_ratio": 98.64}, {"date": "2026-12-11", "rs_momentum": 100.97, "rs_ratio": 99.0}, {"date": "2026-12-18", "rs_momentum": 100.86, "rs_ratio": 99.09}, {"date": "2026-12-24", "rs_momentum": 100.84, "rs_ratio": 99.25}, {"date": "2026-12-31", "rs_momentum": 100.77, "rs_ratio": 99.35}], "turnover_share_in_pool_pct": 5.3, "turnover_share_pct": 17.9, "zh": "\u5de5\u4e1a"}, {"as_of": "2026-12-31", "category": "sector", "code": "XLE", "crowding_partial": false, "crowding_score": 66.9, "crowding_zone": "elevated", "en": "Energy", "excess_20d": 1.02, "excess_60d": 5.92, "quadrant": "weakening", "ret_20d": -0.76, "ret_5d": 1.95, "ret_60d": -0.93, "rs_dev_60d_pct": 1.5, "rs_dev_pct": 70.0, "rs_momentum": 99.3, "rs_ratio": 102.07, "signal_tag": "weakening_watch", "style": "cyclical", "symbol": "XLE", "trail": [{"date": "2026-11-27", "rs_momentum": 99.98, "rs_ratio": 103.56}, {"date": "2026-12-04", "rs_momentum": 99.83, "rs_ratio": 103.37}, {"date": "2026-12-11", "rs_momentum": 99.41, "rs_ratio": 102.8}, {"date": "2026-12-18", "rs_momentum": 99.03, "rs_ratio": 102.18}, {"date": "2026-12-24", "rs_momentum": 99.0, "rs_ratio": 101.92}, {"date": "2026-12-31", "rs_momentum": 99.3, "rs_ratio": 102.07}], "turnover_share_in_pool_pct": 8.77, "turnover_share_pct": 63.7, "zh": "\u80fd\u6e90"}, {"as_of": "2026-12-31", "category": "sector", "code": "XLK", "crowding_partial": false, "crowding_score": 41.5, "crowding_zone": "neutral", "en": "Technology", "excess_20d": 1.26, "excess_60d": -12.34, "quadrant": "lagging", "ret_20d": -0.51, "ret_5d": -2.29, "ret_60d": -19.19, "rs_dev_60d_pct": -2.6, "rs_dev_pct": 17.3, "rs_momentum": 98.98, "rs_ratio": 98.03, "signal_tag": "neutral", "style": "growth", "symbol": "XLK", "trail": [{"date": "2026-11-27", "rs_momentum": 97.5, "rs_ratio": 98.36}, {"date": "2026-12-04", "rs_momentum": 97.64, "rs_ratio": 97.98}, {"date": "2026-12-11", "rs_momentum": 97.86, "rs_ratio": 97.73}, {"date": "2026-12-18", "rs_momentum": 98.47, "rs_ratio": 98.01}, {"date": "2026-12-24", "rs_momentum": 98.76, "rs_ratio": 98.03}, {"date": "2026-12-31", "rs_momentum": 98.98, "rs_ratio": 98.03}], "turnover_share_in_pool_pct": 8.14, "turnover_share_pct": 65.7, "zh": "\u79d1\u6280"}, {"as_of": "2026-12-31", "category": "theme", "code": "GLD", "crowding_partial": false, "crowding_score": 39.2, "crowding_zone": "neutral", "en": "Gold", "excess_20d": -0.77, "excess_60d": -7.65, "quadrant": "lagging", "ret_20d": -2.54, "ret_5d": -1.34, "ret_60d": -14.49, "rs_dev_60d_pct": -5.19, "rs_dev_pct": 21.1, "rs_momentum": 99.52, "rs_ratio": 94.51, "signal_tag": "neutral", "style": "hedge", "symbol": "GLD", "trail": [{"date": "2026-11-27", "rs_momentum": 99.34, "rs_ratio": 94.65}, {"date": "2026-12-04", "rs_momentum": 99.62, "rs_ratio": 94.84}, {"date": "2026-12-11", "rs_momentum": 100.0, "rs_ratio": 95.2}, {"date": "2026-12-18", "rs_momentum": 99.81, "rs_ratio": 94.98}, {"date": "2026-12-24", "rs_momentum": 99.55, "rs_ratio": 94.64}, {"date": "2026-12-31", "rs_momentum": 99.52, "rs_ratio": 94.51}], "turnover_share_in_pool_pct": 13.57, "turnover_share_pct": 57.3, "zh": "\u9ec4\u91d1"}, {"as_of": "2026-12-31", "category": "theme", "code": "SMH", "crowding_partial": false, "crowding_score": 45.0, "crowding_zone": "neutral", "en": "Semiconductors", "excess_20d": -3.3, "excess_60d": -24.8, "quadrant": "lagging", "ret_20d": -5.07, "ret_5d": -4.53, "ret_60d": -31.65, "rs_dev_60d_pct": -8.93, "rs_dev_pct": 6.9, "rs_momentum": 97.59, "rs_ratio": 93.94, "signal_tag": "neutral", "style": "growth", "symbol": "SMH", "trail": [{"date": "2026-11-27", "rs_momentum": 95.55, "rs_ratio": 95.27}, {"date": "2026-12-04", "rs_momentum": 95.78, "rs_ratio": 94.61}, {"date": "2026-12-11", "rs_momentum": 96.15, "rs_ratio": 94.17}, {"date": "2026-12-18", "rs_momentum": 97.14, "rs_ratio": 94.54}, {"date": "2026-12-24", "rs_momentum": 97.41, "rs_ratio": 94.26}, {"date": "2026-12-31", "rs_momentum": 97.59, "rs_ratio": 93.94}], "turnover_share_in_pool_pct": 18.34, "turnover_share_pct": 83.1, "zh": "\u534a\u5bfc\u4f53"}], "label_en": "US", "label_zh": "\u7f8e\u80a1", "market": "us", "summary_buckets": {"contrarian_cold": [], "golden_watch": ["XLP", "XLY", "XLF", "XLU", "XLB", "XLI"], "overheated_warning": ["XLC"]}, "target_session": "2026-12-31", "week_as_of": "2026-12-31"}}, "methodology": {"crowding": {"cold_threshold": 20.0, "elevated_threshold": 65.0, "hot_threshold": 80.0, "min_percentile_days": 252, "percentile_window_days": 756, "rs_dev_weight": 0.5, "rs_ma_days": 60, "turnover_ma_days": 5, "turnover_weight": 0.5}, "rrg": {"frequency": "weekly_friday", "long_ema_weeks": 26, "min_weeks": 26, "momentum_ema_weeks": 10, "short_ema_weeks": 10, "trail_weeks": 6}}, "schema_version": "1.0.0"}</script>
+  <script>
+  window.addEventListener('DOMContentLoaded', () => {
+    const payload = JSON.parse(document.getElementById('sectors-data').textContent);
+    const copy = {"alt": "English", "alt_lang": "en", "api_link_label": "JSON API (sectors_latest.json)", "axis_crowding": "\u7efc\u5408\u62e5\u6324\u5ea6\u5206\u4f4d (0\u2013100)", "axis_excess60": "60 \u65e5\u76f8\u5bf9\u57fa\u51c6\u8d85\u989d\u6536\u76ca (%)", "axis_rs_momentum": "JdK RS-Momentum\uff08\u76f8\u5bf9\u52a8\u80fd\uff0c100 \u4e3a\u57fa\u51c6\uff09", "axis_rs_ratio": "JdK RS-Ratio\uff08\u76f8\u5bf9\u8d8b\u52bf\uff0c100 \u4e3a\u57fa\u51c6\uff09", "benchmark_label": "\u5bf9\u7167\u57fa\u51c6", "briefs": "\u7b80\u62a5\u5f52\u6863", "bucket_cold": "\u6df1\u5ea6\u51b0\u70b9\uff08\u843d\u540e + \u62e5\u6324\u226420\uff09", "bucket_empty": "\u4eca\u65e5\u65e0\u89e6\u53d1", "bucket_golden": "\u9ec4\u91d1\u5173\u6ce8\uff08\u6539\u5584/\u9886\u6da8 + \u62e5\u6324\u003c60\uff09", "bucket_overheated": "\u62e5\u6324\u9884\u8b66\uff08\u226580\uff0c\u8b66\u60d5\u8ffd\u9ad8\uff09", "chart_js": "\u4ea4\u4e92\u56fe\u8868\u9700\u8981 JavaScript\u3002", "chart_loading": "\u6b63\u5728\u6e32\u67d3\u56fe\u8868\u2026", "chart_unavailable": "\u56fe\u8868\u811a\u672c\u672a\u52a0\u8f7d\uff0c\u53ef\u76f4\u63a5\u67e5\u9605\u4e0b\u65b9\u660e\u7ec6\u8868\u6216 JSON API\u3002", "col_breakdown": "\u6210\u4ea4\u5360\u6bd4 / \u4e56\u79bb\u5206\u4f4d", "col_crowding": "\u7efc\u5408\u62e5\u6324\u5ea6", "col_etf": "\u884c\u4e1a / \u4e3b\u9898", "col_excess20": "20D \u8d85\u989d", "col_excess60": "60D \u8d85\u989d", "col_flow": "\u51c0\u7533\u8d4e / \u4efd\u989d\u0394 (\u4ebf)", "col_quadrant": "RRG \u8c61\u9650", "col_rrg": "RS-Ratio / Mom", "col_signal": "\u72b6\u6001\u63d0\u793a", "daily_as_of": "\u65e5\u7ebf\u622a\u81f3", "empty": "\u884c\u4e1a\u8f6e\u52a8\u6570\u636e\u5c1a\u672a\u751f\u6210\uff0c\u8bf7\u5148\u8fd0\u884c finsynapse ingest sectors \u4e0e finsynapse transform sectors\u3002", "flow_as_of": "\u4efd\u989d\u62ab\u9732", "generated": "\u751f\u6210\u4e8e", "glossary": "\u65b9\u6cd5\u8bf4\u660e", "home": "\u5e02\u573a\u603b\u89c8", "market_tabs_aria": "\u9009\u62e9\u5e02\u573a", "methodology_body": "1) \u5468\u9891 RRG \u57fa\u4e8e\u5468\u4e94\u590d\u6743\u6536\u76d8\u4ef7\u8ba1\u7b97\u76f8\u5bf9\u57fa\u51c6\u5f3a\u5f31\uff1aRS-Ratio = 100 \u00d7 EMA10(RS) / EMA26(RS)\uff08\u8861\u91cf\u4e2d\u671f\u76f8\u5bf9\u8d8b\u52bf\uff09\uff0cRS-Momentum = 100 \u00d7 RS-Ratio / EMA10(RS-Ratio)\uff08\u8861\u91cf\u8d8b\u52bf\u52a0\u901f\u5ea6\uff09\uff0c\u5929\u7136\u8fc7\u6ee4\u65e5\u5185\u566a\u97f3\u5e76\u4fdd\u6301\u987a\u65f6\u9488\u8f6e\u52a8\u7279\u6027\u30022) \u7efc\u5408\u62e5\u6324\u5ea6\uff080\u2013100\uff09\u7531 50% \u6c60\u5185 5 \u65e5\u76f8\u5bf9\u6210\u4ea4\u5360\u6bd4 3 \u5e74\u5206\u4f4d + 50% 60 \u65e5\u76f8\u5bf9\u5f3a\u5f31\u4e56\u79bb 3 \u5e74\u5206\u4f4d\u7b49\u6743\u5408\u6210\uff08\u5386\u53f2\u4e0d\u8db3 3 \u5e74\u6ee1 1 \u5e74\u5373\u53ef\u8d77\u6b65\uff09\u30023) A \u80a1\u51c0\u7533\u8d4e\u53d6\u81ea\u4e0a\u4ea4\u6240/\u6df1\u4ea4\u6240\u5b98\u65b9\u6bcf\u65e5\u89c4\u6a21\u62ab\u9732\u4e0e\u817e\u8baf\u6536\u76d8\u4ef7\u4f30\u7b97\u30024) \u672c\u9875\u9762\u4ec5\u4e3a\u5ba2\u89c2\u5386\u53f2\u6570\u636e\u4e0e\u7ed3\u6784\u76d1\u63a7\uff0c\u4e0d\u6784\u6210\u4efb\u4f55\u4e70\u5165\u3001\u5356\u51fa\u6216\u76ee\u6807\u4ef7\u5efa\u8bae\u3002", "methodology_title": "\u53e3\u5f84\u4e0e\u5408\u89c4\u8fb9\u754c\u8bf4\u660e", "nav_title": "\u884c\u4e1a\u70ed\u70b9", "navigation": "\u7ad9\u70b9\u5bfc\u822a", "quadrants": {"improving": "\u5e95\u90e8\u6539\u5584", "lagging": "\u843d\u540e\u627f\u538b", "leading": "\u9886\u6da8\u4e3b\u7ebf", "unknown": "\u6570\u636e\u4e0d\u8db3", "weakening": "\u52a8\u80fd\u8f6c\u5f31"}, "rrg_hint": "\u987a\u65f6\u9488\u8f6e\u52a8\uff1a\u6539\u5584 \u2192 \u9886\u6da8 \u2192 \u8f6c\u5f31 \u2192 \u843d\u540e\uff1b\u6c14\u6ce1\u8272\u6df1/\u7ea2\u5ea6\u4ee3\u8868\u62e5\u6324\u5ea6", "rrg_mode_all": "\u5168\u90e8\u6807\u7684", "rrg_mode_focus": "\u91cd\u70b9\u4e3b\u7ebf\u4e0e\u9884\u8b66", "rrg_title": "\u5468\u9891 RRG \u76f8\u5bf9\u8f6e\u52a8\u56fe\uff086 \u5468\u5c3e\u8ff9\uff09", "scatter_hint": "\u53f3\u4e0b\u4e3a\u4f4e\u62e5\u6324\u9ad8\u52a8\u91cf\u8d54\u7387\u533a\uff0c\u9876\u90e8 \u226580 \u4e3a\u9ad8\u62e5\u6324\u9632\u63a5\u76d8\u5e26", "scatter_title": "60D \u8d85\u989d\u52a8\u91cf \u00d7 \u7efc\u5408\u62e5\u6324\u5ea6\u98ce\u63a7\u77e9\u9635", "signals": {"contrarian_cold": "\u51b0\u70b9\u89c2\u5bdf", "golden_watch": "\u4f4e\u62e5\u6324\u5173\u6ce8", "mainline_hold": "\u4e3b\u7ebf\u6301\u6709", "neutral": "\u4e2d\u6027\u5e38\u6001", "overheated_warning": "\u62e5\u6324\u9884\u8b66", "weakening_watch": "\u8f6c\u5f31\u8b66\u60d5"}, "subtitle": "30 \u53ea\u4e2d\u6e2f\u7f8e\u884c\u4e1a/\u4e3b\u9898 ETF \u00b7 \u5468\u9891 RRG \u8f6e\u52a8 \u00d7 3 \u5e74\u62e5\u6324\u5ea6\u5239\u8f66 \u00b7 T+1 \u957f\u7ebf\u89c6\u89d2", "t1_rule": "\u5404\u5e02\u573a\u6309\u81ea\u8eab\u6700\u8fd1\u5df2\u6536\u76d8\u4ea4\u6613\u65e5\u5bf9\u9f50\uff1b\u9ed8\u8ba4\u6309\u8c61\u9650\u4e0e\u76f8\u5bf9\u5f3a\u5f31\u6392\u5e8f\uff0c\u4e0d\u63d0\u4f9b\u5355\u65e5\u6da8\u8dcc\u5e45\u699c", "table_title": "\u884c\u4e1a / \u4e3b\u9898\u660e\u7ec6\uff08\u70b9\u51fb\u5217\u5934\u6392\u5e8f\uff09", "title": "\u884c\u4e1a\u70ed\u70b9\u4e0e\u8f6e\u52a8", "us_economy": "\u7f8e\u56fd\u7ecf\u6d4e", "week_as_of": "\u5468\u9891 RRG \u622a\u81f3", "zone_cold": "\u6df1\u5ea6\u51b0\u70b9\u533a (\u226420)", "zone_golden": "\u9ec4\u91d1\u8d54\u7387\u533a", "zone_overheated": "\u9ad8\u62e5\u6324\u9884\u8b66\u533a (\u226580)"};
+    const lang = "zh";
+    const marketOrder = ["us", "cn", "hk"].filter(k => payload.markets && payload.markets[k]);
+    let activeMarket = marketOrder[0] || Object.keys(payload.markets)[0];
+    let rrgFocusOnly = true;
+    let sortKey = null;
+    let sortDir = 1;
+
+    const Q_ORDER = { leading: 0, improving: 1, weakening: 2, lagging: 3, unknown: 4 };
+    const SIGNAL_ORDER = { overheated_warning: 0, golden_watch: 1, mainline_hold: 2, weakening_watch: 3, contrarian_cold: 4, neutral: 5 };
+
+    function etfLabel(item) { return lang === 'zh' ? item.zh : item.en; }
+    function crowdColor(score) {
+      if (score === null || score === undefined) return '#7b8783';
+      if (score >= 80) return '#b5453a';
+      if (score >= 65) return '#b8956a';
+      if (score <= 20) return '#4a6b7f';
+      return '#256054';
+    }
+    function quadClass(q) {
+      if (q === 'leading') return 'good';
+      if (q === 'improving') return 'cold';
+      if (q === 'weakening') return 'gold';
+      if (q === 'lagging') return 'hot';
+      return 'muted';
+    }
+    function signalClass(s) {
+      if (s === 'overheated_warning') return 'hot';
+      if (s === 'golden_watch' || s === 'mainline_hold') return 'good';
+      if (s === 'contrarian_cold') return 'cold';
+      if (s === 'weakening_watch') return 'gold';
+      return 'muted';
+    }
+    function fmtSigned(v, suffix = '%') {
+      if (v === null || v === undefined || Number.isNaN(v)) return '—';
+      const sign = v > 0 ? '+' : '';
+      return `${sign}${v.toFixed(1)}${suffix}`;
+    }
+    function fmtNum(v, digits = 1) {
+      return (v === null || v === undefined || Number.isNaN(v)) ? '—' : v.toFixed(digits);
+    }
+
+    function renderBuckets(market) {
+      const byCode = Object.fromEntries(market.items.map(i => [i.code, i]));
+      const defs = [
+        ['bucket-golden', market.summary_buckets.golden_watch, 'good'],
+        ['bucket-overheated', market.summary_buckets.overheated_warning, 'hot'],
+        ['bucket-cold', market.summary_buckets.contrarian_cold, 'cold'],
+      ];
+      for (const [elId, codes, cls] of defs) {
+        const el = document.getElementById(elId);
+        el.innerHTML = '';
+        if (!codes || !codes.length) {
+          const span = document.createElement('span');
+          span.className = 'pill muted';
+          span.textContent = copy.bucket_empty;
+          el.appendChild(span);
+          continue;
+        }
+        for (const code of codes) {
+          const item = byCode[code];
+          if (!item) continue;
+          const span = document.createElement('span');
+          span.className = `pill ${cls}`;
+          span.textContent = `${etfLabel(item)} ${item.code} · ${fmtNum(item.crowding_score, 0)}`;
+          el.appendChild(span);
+        }
+      }
+    }
+
+    function renderMeta(market) {
+      const b = market.benchmark;
+      const bName = lang === 'zh' ? b.zh : b.en;
+      const parts = [
+        `${copy.benchmark_label}: ${bName} (${b.code})`,
+        `${copy.daily_as_of}: ${market.as_of || '—'}`,
+        `${copy.week_as_of}: ${market.week_as_of || '—'}`,
+      ];
+      if (market.market === 'cn' && market.flow_date) {
+        parts.push(`${copy.flow_as_of}: ${market.flow_date}`);
+      }
+      document.getElementById('market-meta').textContent = parts.join(' · ');
+    }
+
+    function renderRRG(market) {
+      const container = document.getElementById('rrg-chart');
+      if (!window.Plotly) {
+        container.innerHTML = `<p class="pane-hint">${copy.chart_unavailable}</p>`;
+        return;
+      }
+      let items = market.items.filter(i => i.rs_ratio !== null && i.rs_momentum !== null);
+      if (rrgFocusOnly && items.length > 7) {
+        const mustShow = items.filter(i => i.signal_tag === 'overheated_warning' || i.signal_tag === 'contrarian_cold');
+        const mustCodes = new Set(mustShow.map(i => i.code));
+        const candidates = items
+          .filter(i => !mustCodes.has(i.code) && (i.quadrant === 'leading' || i.quadrant === 'improving'))
+          .sort((a, b) => Math.hypot(b.rs_ratio - 100, b.rs_momentum - 100) - Math.hypot(a.rs_ratio - 100, a.rs_momentum - 100));
+        const picked = mustShow.concat(candidates.slice(0, Math.max(0, 7 - mustShow.length)));
+        if (picked.length >= 2) items = picked;
+      }
+
+      const traces = [];
+      let allX = [98.5, 101.5];
+      let allY = [98.5, 101.5];
+
+      for (const item of items) {
+        const trail = (item.trail || []).filter(p => p.rs_ratio !== null && p.rs_momentum !== null);
+        if (!trail.length) continue;
+        const xs = trail.map(p => p.rs_ratio);
+        const ys = trail.map(p => p.rs_momentum);
+        allX = allX.concat(xs);
+        allY = allY.concat(ys);
+        const color = crowdColor(item.crowding_score);
+        const label = `${etfLabel(item)} (${item.code})`;
+
+        traces.push({
+          type: 'scatter',
+          mode: 'lines+markers',
+          x: xs,
+          y: ys,
+          line: { color, width: 1.8 },
+          marker: { color, size: trail.map((_, idx) => idx === trail.length - 1 ? 11 : 4 + idx * 0.7), opacity: trail.map((_, idx) => idx === trail.length - 1 ? 0.96 : 0.32 + idx * 0.1) },
+          text: trail.map(p => `${label}<br>${p.date}<br>RS-Ratio: ${p.rs_ratio.toFixed(2)}<br>RS-Mom: ${p.rs_momentum.toFixed(2)}<br>${copy.col_crowding}: ${fmtNum(item.crowding_score, 1)}`),
+          hovertemplate: '%{text}<extra></extra>',
+          showlegend: false,
+        });
+        traces.push({
+          type: 'scatter',
+          mode: 'text',
+          x: [xs[xs.length - 1]],
+          y: [ys[ys.length - 1]],
+          text: [etfLabel(item)],
+          textposition: 'top center',
+          textfont: { size: 11, color: '#1e2d2a' },
+          hoverinfo: 'skip',
+          showlegend: false,
+        });
+      }
+
+      const xMin = Math.min(...allX) - 0.6;
+      const xMax = Math.max(...allX) + 0.6;
+      const yMin = Math.min(...allY) - 0.6;
+      const yMax = Math.max(...allY) + 0.6;
+
+      const layout = {
+        margin: { l: 52, r: 18, t: 14, b: 48 },
+        plot_bgcolor: '#fcfbf6',
+        paper_bgcolor: '#fcfbf6',
+        xaxis: { title: copy.axis_rs_ratio, range: [xMin, xMax], gridcolor: '#e3e7de', zeroline: false },
+        yaxis: { title: copy.axis_rs_momentum, range: [yMin, yMax], gridcolor: '#e3e7de', zeroline: false },
+        shapes: [
+          { type: 'rect', x0: 100, x1: xMax, y0: 100, y1: yMax, fillcolor: 'rgba(37,96,84,0.055)', line: { width: 0 }, layer: 'below' },
+          { type: 'rect', x0: xMin, x1: 100, y0: 100, y1: yMax, fillcolor: 'rgba(74,107,127,0.055)', line: { width: 0 }, layer: 'below' },
+          { type: 'rect', x0: 100, x1: xMax, y0: yMin, y1: 100, fillcolor: 'rgba(184,149,106,0.06)', line: { width: 0 }, layer: 'below' },
+          { type: 'rect', x0: xMin, x1: 100, y0: yMin, y1: 100, fillcolor: 'rgba(181,69,58,0.05)', line: { width: 0 }, layer: 'below' },
+          { type: 'line', x0: 100, x1: 100, y0: yMin, y1: yMax, line: { color: '#7e8c87', width: 1.2, dash: 'dot' } },
+          { type: 'line', x0: xMin, x1: xMax, y0: 100, y1: 100, line: { color: '#7e8c87', width: 1.2, dash: 'dot' } },
+        ],
+        annotations: [
+          { x: xMax - 0.15, y: yMax - 0.15, xanchor: 'right', yanchor: 'top', text: copy.quadrants.leading, showarrow: false, font: { size: 11, color: '#256054' } },
+          { x: xMin + 0.15, y: yMax - 0.15, xanchor: 'left', yanchor: 'top', text: copy.quadrants.improving, showarrow: false, font: { size: 11, color: '#4a6b7f' } },
+          { x: xMax - 0.15, y: yMin + 0.15, xanchor: 'right', yanchor: 'bottom', text: copy.quadrants.weakening, showarrow: false, font: { size: 11, color: '#9b7a50' } },
+          { x: xMin + 0.15, y: yMin + 0.15, xanchor: 'left', yanchor: 'bottom', text: copy.quadrants.lagging, showarrow: false, font: { size: 11, color: '#b5453a' } },
+        ],
+      };
+      container.innerHTML = '';
+      Plotly.react(container, traces, layout, { responsive: true, displaylogo: false });
+    }
+
+    function renderCrowdingScatter(market) {
+      const container = document.getElementById('crowding-chart');
+      if (!window.Plotly) {
+        container.innerHTML = `<p class="pane-hint">${copy.chart_unavailable}</p>`;
+        return;
+      }
+      const items = market.items.filter(i => i.excess_60d !== null && i.crowding_score !== null);
+      const xs = items.map(i => i.excess_60d);
+      const ys = items.map(i => i.crowding_score);
+      const xMin = Math.min(-5, ...(xs.length ? xs : [-5])) - 3;
+      const xMax = Math.max(5, ...(xs.length ? xs : [5])) + 3;
+
+      const trace = {
+        type: 'scatter',
+        mode: 'markers+text',
+        x: xs,
+        y: ys,
+        text: items.map(i => etfLabel(i)),
+        textposition: 'top center',
+        textfont: { size: 11, color: '#1e2d2a' },
+        marker: {
+          size: items.map(i => Math.max(10, Math.min(26, 9 + (i.turnover_share_in_pool_pct || 4) * 0.55))),
+          color: items.map(i => crowdColor(i.crowding_score)),
+          opacity: 0.88,
+          line: { color: '#fcfbf6', width: 1.5 },
+        },
+        customdata: items.map(i => [
+          i.code,
+          copy.quadrants[i.quadrant] || i.quadrant,
+          fmtSigned(i.excess_20d),
+          fmtSigned(i.excess_60d),
+          fmtNum(i.crowding_score, 1),
+          fmtNum(i.turnover_share_pct, 1),
+          fmtNum(i.rs_dev_pct, 1),
+          copy.signals[i.signal_tag] || i.signal_tag,
+        ]),
+        hovertemplate:
+          '<b>%{text}</b> (%{customdata[0]})<br>' +
+          `${copy.col_quadrant}: %{customdata[1]}<br>` +
+          `${copy.col_excess20}: %{customdata[2]} · ${copy.col_excess60}: %{customdata[3]}<br>` +
+          `${copy.col_crowding}: %{customdata[4]} (TO %{customdata[5]} / Dev %{customdata[6]})<br>` +
+          `${copy.col_signal}: %{customdata[7]}<extra></extra>`,
+      };
+
+      const layout = {
+        margin: { l: 52, r: 18, t: 18, b: 48 },
+        plot_bgcolor: '#fcfbf6',
+        paper_bgcolor: '#fcfbf6',
+        xaxis: { title: copy.axis_excess60, range: [xMin, xMax], gridcolor: '#e3e7de', zeroline: true, zerolinecolor: '#7e8c87' },
+        yaxis: { title: copy.axis_crowding, range: [0, 108], gridcolor: '#e3e7de' },
+        shapes: [
+          { type: 'rect', x0: xMin, x1: xMax, y0: 80, y1: 108, fillcolor: 'rgba(181,69,58,0.08)', line: { width: 0 }, layer: 'below' },
+          { type: 'rect', x0: xMin, x1: xMax, y0: 0, y1: 20, fillcolor: 'rgba(74,107,127,0.08)', line: { width: 0 }, layer: 'below' },
+          { type: 'rect', x0: 0, x1: xMax, y0: 20, y1: 60, fillcolor: 'rgba(37,96,84,0.065)', line: { width: 0 }, layer: 'below' },
+          { type: 'line', x0: xMin, x1: xMax, y0: 80, y1: 80, line: { color: '#b5453a', width: 1.1, dash: 'dash' } },
+          { type: 'line', x0: xMin, x1: xMax, y0: 20, y1: 20, line: { color: '#4a6b7f', width: 1.1, dash: 'dash' } },
+        ],
+        annotations: [
+          { x: xMin + 0.5, y: 105, xanchor: 'left', yanchor: 'top', text: copy.zone_overheated, showarrow: false, font: { size: 10.5, color: '#b5453a' } },
+          { x: xMax - 0.5, y: 24, xanchor: 'right', yanchor: 'bottom', text: copy.zone_golden, showarrow: false, font: { size: 10.5, color: '#256054' } },
+          { x: xMin + 0.5, y: 4, xanchor: 'left', yanchor: 'bottom', text: copy.zone_cold, showarrow: false, font: { size: 10.5, color: '#4a6b7f' } },
+        ],
+      };
+      container.innerHTML = '';
+      Plotly.react(container, [trace], layout, { responsive: true, displaylogo: false });
+    }
+
+    function sortedItems(items) {
+      const copyItems = items.slice();
+      if (!sortKey) return copyItems;
+      copyItems.sort((a, b) => {
+        let av, bv;
+        if (sortKey === 'name') { av = etfLabel(a); bv = etfLabel(b); return av.localeCompare(bv) * sortDir; }
+        if (sortKey === 'quadrant') { av = Q_ORDER[a.quadrant] ?? 9; bv = Q_ORDER[b.quadrant] ?? 9; return (av - bv) * sortDir; }
+        if (sortKey === 'signal_tag') { av = SIGNAL_ORDER[a.signal_tag] ?? 9; bv = SIGNAL_ORDER[b.signal_tag] ?? 9; return (av - bv) * sortDir; }
+        av = a[sortKey]; bv = b[sortKey];
+        if (av === null || av === undefined) return 1;
+        if (bv === null || bv === undefined) return -1;
+        return (av - bv) * sortDir;
+      });
+      return copyItems;
+    }
+
+    function renderTable(market) {
+      const showFlow = market.market === 'cn';
+      document.getElementById('th-cn-flow').style.display = showFlow ? '' : 'none';
+      const tbody = document.getElementById('sectors-tbody');
+      tbody.innerHTML = '';
+
+      for (const item of sortedItems(market.items)) {
+        const tr = document.createElement('tr');
+        const ex20Class = item.excess_20d > 0 ? 'pos' : (item.excess_20d < 0 ? 'neg' : '');
+        const ex60Class = item.excess_60d > 0 ? 'pos' : (item.excess_60d < 0 ? 'neg' : '');
+        const cScore = item.crowding_score;
+        const cWidth = cScore !== null ? Math.max(2, Math.min(100, cScore)) : 0;
+        const cColor = crowdColor(cScore);
+
+        let flowCell = '';
+        if (showFlow) {
+          const nf = item.net_flow_yi;
+          const sc = item.share_change_yi;
+          const nfClass = nf > 0 ? 'pos' : (nf < 0 ? 'neg' : '');
+          const nfText = nf !== null && nf !== undefined ? `${nf > 0 ? '+' : ''}${nf.toFixed(2)}` : '—';
+          const scText = sc !== null && sc !== undefined ? `${sc > 0 ? '+' : ''}${sc.toFixed(2)}` : '—';
+          flowCell = `<td class="num"><span class="${nfClass}">${nfText}</span> / ${scText}</td>`;
+        }
+
+        tr.innerHTML = `
+          <td><span class="etf-name">${etfLabel(item)}</span><span class="etf-code">${item.code}</span></td>
+          <td><span class="pill ${quadClass(item.quadrant)}">${copy.quadrants[item.quadrant] || item.quadrant}</span></td>
+          <td class="num">${fmtNum(item.rs_ratio, 2)} / ${fmtNum(item.rs_momentum, 2)}</td>
+          <td class="num ${ex20Class}">${fmtSigned(item.excess_20d)}</td>
+          <td class="num ${ex60Class}">${fmtSigned(item.excess_60d)}</td>
+          <td class="num">
+            <span class="crowd-wrap">
+              <strong>${fmtNum(cScore, 1)}</strong>
+              <span class="crowd-bar"><span style="width:${cWidth}%;background:${cColor};"></span></span>
+            </span>
+          </td>
+          <td class="num">${fmtNum(item.turnover_share_pct, 0)} / ${fmtNum(item.rs_dev_pct, 0)}</td>
+          ${flowCell}
+          <td><span class="pill ${signalClass(item.signal_tag)}">${copy.signals[item.signal_tag] || item.signal_tag}</span></td>
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+
+    function renderAll() {
+      const market = payload.markets[activeMarket];
+      if (!market) return;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.setAttribute('aria-selected', btn.dataset.market === activeMarket ? 'true' : 'false');
+      });
+      renderMeta(market);
+      renderBuckets(market);
+      renderRRG(market);
+      renderCrowdingScatter(market);
+      renderTable(market);
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeMarket = btn.dataset.market;
+        sortKey = null;
+        document.querySelectorAll('#sectors-table thead th').forEach(th => {
+          th.removeAttribute('data-sort-dir');
+          th.removeAttribute('data-sort-arrow');
+        });
+        renderAll();
+      });
+    });
+
+    const focusBtn = document.getElementById('rrg-focus-btn');
+    const allBtn = document.getElementById('rrg-all-btn');
+    focusBtn.addEventListener('click', () => {
+      rrgFocusOnly = true;
+      focusBtn.classList.add('active');
+      allBtn.classList.remove('active');
+      renderRRG(payload.markets[activeMarket]);
+    });
+    allBtn.addEventListener('click', () => {
+      rrgFocusOnly = false;
+      allBtn.classList.add('active');
+      focusBtn.classList.remove('active');
+      renderRRG(payload.markets[activeMarket]);
+    });
+
+    document.querySelectorAll('#sectors-table thead th[data-sort]').forEach(th => {
+      th.addEventListener('click', () => {
+        const key = th.dataset.sort;
+        if (sortKey === key) {
+          sortDir = -sortDir;
+        } else {
+          sortKey = key;
+          sortDir = (key === 'name' || key === 'quadrant' || key === 'signal_tag') ? 1 : -1;
+        }
+        document.querySelectorAll('#sectors-table thead th').forEach(other => {
+          other.removeAttribute('data-sort-dir');
+          other.removeAttribute('data-sort-arrow');
+        });
+        th.setAttribute('data-sort-dir', sortDir > 0 ? 'asc' : 'desc');
+        th.setAttribute('data-sort-arrow', sortDir > 0 ? '▲' : '▼');
+        renderTable(payload.markets[activeMarket]);
+      });
+    });
+
+    renderAll();
+  });
+  </script>
+  
+</main>
+</body>
+</html>

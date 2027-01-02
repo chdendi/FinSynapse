@@ -1,0 +1,299 @@
+{
+  "schema_version": "1.0.0",
+  "asof": "2027-01-02",
+  "generated_at_utc": "2027-01-02T02:28:50Z",
+  "counts": {
+    "total": 15,
+    "stocks": 9,
+    "industry": 6,
+    "overdue": 7,
+    "due_soon": 0,
+    "fresh": 0,
+    "unscheduled": 8
+  },
+  "reports": [
+    {
+      "kind": "industry",
+      "path": "research/industry/semiconductor/A股-AI半导体产业链深度调研-20260609.md",
+      "github_url": "https://github.com/chdendi/FinSynapse/blob/main/research/industry/semiconductor/A股-AI半导体产业链深度调研-20260609.md",
+      "title": "A股 AI 半导体产业链深度调研报告",
+      "as_of": "2026-06-09",
+      "stale_after": "2026-12-09",
+      "days_until_stale": -24,
+      "review_status": "overdue",
+      "tickers": [
+        "688012.SH",
+        "688256.SH",
+        "300308.SZ",
+        "688981.SH",
+        "600584.SH"
+      ],
+      "markets": [
+        "cn"
+      ],
+      "industry": "semiconductor",
+      "rating": null,
+      "confidence": "medium",
+      "template_version": "0.1"
+    },
+    {
+      "kind": "industry",
+      "path": "research/industry/ai/NVIDIA-路线图与供应链全景分析-20260530.md",
+      "github_url": "https://github.com/chdendi/FinSynapse/blob/main/research/industry/ai/NVIDIA-路线图与供应链全景分析-20260530.md",
+      "title": "NVIDIA 技术路线与供应链全景分析",
+      "as_of": "2026-05-30",
+      "stale_after": null,
+      "days_until_stale": null,
+      "review_status": "unscheduled",
+      "tickers": [],
+      "markets": [],
+      "industry": "ai",
+      "rating": null,
+      "confidence": null,
+      "template_version": "legacy"
+    },
+    {
+      "kind": "stock",
+      "path": "research/stocks/us/PDD-pinduoduo-20260528.md",
+      "github_url": "https://github.com/chdendi/FinSynapse/blob/main/research/stocks/us/PDD-pinduoduo-20260528.md",
+      "title": "拼多多 / PDD Holdings (PDD) 分析报告",
+      "as_of": "2026-05-28",
+      "stale_after": "2026-08-31",
+      "days_until_stale": -124,
+      "review_status": "overdue",
+      "tickers": [
+        "PDD"
+      ],
+      "markets": [
+        "us"
+      ],
+      "industry": "consumer",
+      "rating": "中性",
+      "confidence": "medium",
+      "template_version": "0.3"
+    },
+    {
+      "kind": "stock",
+      "path": "research/stocks/kr/005930-samsung-electronics-20260509.md",
+      "github_url": "https://github.com/chdendi/FinSynapse/blob/main/research/stocks/kr/005930-samsung-electronics-20260509.md",
+      "title": "Samsung Electronics / 三星电子 (005930) 分析报告",
+      "as_of": "2026-05-08",
+      "stale_after": "2026-12-31",
+      "days_until_stale": -2,
+      "review_status": "overdue",
+      "tickers": [
+        "005930.KS",
+        "005935.KS"
+      ],
+      "markets": [
+        "kr"
+      ],
+      "industry": "semiconductor",
+      "rating": "中性",
+      "confidence": "medium",
+      "template_version": "0.3"
+    },
+    {
+      "kind": "stock",
+      "path": "research/stocks/kr/000660-sk-hynix-20260509.md",
+      "github_url": "https://github.com/chdendi/FinSynapse/blob/main/research/stocks/kr/000660-sk-hynix-20260509.md",
+      "title": "SK hynix / SK 海力士 (000660) 分析报告",
+      "as_of": "2026-05-08",
+      "stale_after": "2026-12-31",
+      "days_until_stale": -2,
+      "review_status": "overdue",
+      "tickers": [
+        "000660.KS"
+      ],
+      "markets": [
+        "kr"
+      ],
+      "industry": "semiconductor",
+      "rating": "积极",
+      "confidence": "medium",
+      "template_version": "0.3"
+    },
+    {
+      "kind": "industry",
+      "path": "research/industry/semiconductor/芯片制造核心概念解读-20260504.md",
+      "github_url": "https://github.com/chdendi/FinSynapse/blob/main/research/industry/semiconductor/芯片制造核心概念解读-20260504.md",
+      "title": "芯片制造核心概念解读",
+      "as_of": "2026-05-04",
+      "stale_after": null,
+      "days_until_stale": null,
+      "review_status": "unscheduled",
+      "tickers": [],
+      "markets": [],
+      "industry": "semiconductor",
+      "rating": null,
+      "confidence": null,
+      "template_version": "legacy"
+    },
+    {
+      "kind": "industry",
+      "path": "research/industry/semiconductor/半导体行业周期性分析-20260504.md",
+      "github_url": "https://github.com/chdendi/FinSynapse/blob/main/research/industry/semiconductor/半导体行业周期性分析-20260504.md",
+      "title": "半导体行业周期性分析 & AI 的影响",
+      "as_of": "2026-05-04",
+      "stale_after": null,
+      "days_until_stale": null,
+      "review_status": "unscheduled",
+      "tickers": [],
+      "markets": [],
+      "industry": "semiconductor",
+      "rating": null,
+      "confidence": null,
+      "template_version": "legacy"
+    },
+    {
+      "kind": "stock",
+      "path": "research/stocks/cn/中芯国际SMIC深度分析-20260504.md",
+      "github_url": "https://github.com/chdendi/FinSynapse/blob/main/research/stocks/cn/中芯国际SMIC深度分析-20260504.md",
+      "title": "中芯国际 (SMIC) 深度分析报告",
+      "as_of": "2026-05-04",
+      "stale_after": null,
+      "days_until_stale": null,
+      "review_status": "unscheduled",
+      "tickers": [],
+      "markets": [
+        "cn"
+      ],
+      "industry": null,
+      "rating": null,
+      "confidence": null,
+      "template_version": "legacy"
+    },
+    {
+      "kind": "stock",
+      "path": "research/stocks/cn/中芯国际港股优劣势综合分析-20260504.md",
+      "github_url": "https://github.com/chdendi/FinSynapse/blob/main/research/stocks/cn/中芯国际港股优劣势综合分析-20260504.md",
+      "title": "中芯国际 (00981.HK) 优劣势综合分析",
+      "as_of": "2026-05-04",
+      "stale_after": null,
+      "days_until_stale": null,
+      "review_status": "unscheduled",
+      "tickers": [],
+      "markets": [
+        "cn"
+      ],
+      "industry": null,
+      "rating": null,
+      "confidence": null,
+      "template_version": "legacy"
+    },
+    {
+      "kind": "stock",
+      "path": "research/stocks/hk/中芯国际港股优劣势综合分析-20260504.md",
+      "github_url": "https://github.com/chdendi/FinSynapse/blob/main/research/stocks/hk/中芯国际港股优劣势综合分析-20260504.md",
+      "title": "中芯国际 (00981.HK) 优劣势综合分析",
+      "as_of": "2026-05-04",
+      "stale_after": null,
+      "days_until_stale": null,
+      "review_status": "unscheduled",
+      "tickers": [],
+      "markets": [
+        "hk"
+      ],
+      "industry": null,
+      "rating": null,
+      "confidence": null,
+      "template_version": "legacy"
+    },
+    {
+      "kind": "industry",
+      "path": "research/industry/semiconductor/中国AI芯片自主化全景图-20260504.md",
+      "github_url": "https://github.com/chdendi/FinSynapse/blob/main/research/industry/semiconductor/中国AI芯片自主化全景图-20260504.md",
+      "title": "中国 AI 芯片自主化全景图",
+      "as_of": "2026-05-04",
+      "stale_after": null,
+      "days_until_stale": null,
+      "review_status": "unscheduled",
+      "tickers": [],
+      "markets": [],
+      "industry": "semiconductor",
+      "rating": null,
+      "confidence": null,
+      "template_version": "legacy"
+    },
+    {
+      "kind": "industry",
+      "path": "research/industry/ai/DeepSeek-V4-产业链分析-20260503.md",
+      "github_url": "https://github.com/chdendi/FinSynapse/blob/main/research/industry/ai/DeepSeek-V4-产业链分析-20260503.md",
+      "title": "DeepSeek V4 产业链与工业链全景分析",
+      "as_of": "2026-05-03",
+      "stale_after": null,
+      "days_until_stale": null,
+      "review_status": "unscheduled",
+      "tickers": [],
+      "markets": [],
+      "industry": "ai",
+      "rating": null,
+      "confidence": null,
+      "template_version": "legacy"
+    },
+    {
+      "kind": "stock",
+      "path": "research/stocks/hk/9992-HK-popmart-20260505.md",
+      "github_url": "https://github.com/chdendi/FinSynapse/blob/main/research/stocks/hk/9992-HK-popmart-20260505.md",
+      "title": "泡泡玛特 (9992.HK) 公司分析",
+      "as_of": "2026-04-30",
+      "stale_after": "2026-08-31",
+      "days_until_stale": -124,
+      "review_status": "overdue",
+      "tickers": [
+        "9992.HK"
+      ],
+      "markets": [
+        "hk"
+      ],
+      "industry": "consumer",
+      "rating": "中性",
+      "confidence": "low",
+      "template_version": "0.2"
+    },
+    {
+      "kind": "stock",
+      "path": "research/stocks/cn/688981-smic-20260505.md",
+      "github_url": "https://github.com/chdendi/FinSynapse/blob/main/research/stocks/cn/688981-smic-20260505.md",
+      "title": "中芯国际 (688981) 公司分析",
+      "as_of": "2026-04-30",
+      "stale_after": "2026-08-31",
+      "days_until_stale": -124,
+      "review_status": "overdue",
+      "tickers": [
+        "688981",
+        "00981.HK"
+      ],
+      "markets": [
+        "cn",
+        "hk"
+      ],
+      "industry": "semiconductor",
+      "rating": "中性",
+      "confidence": "medium",
+      "template_version": "0.1"
+    },
+    {
+      "kind": "stock",
+      "path": "research/stocks/hk/00981-HK-smic-20260505.md",
+      "github_url": "https://github.com/chdendi/FinSynapse/blob/main/research/stocks/hk/00981-HK-smic-20260505.md",
+      "title": "中芯国际 (00981.HK) 公司分析",
+      "as_of": "2026-04-30",
+      "stale_after": "2026-08-31",
+      "days_until_stale": -124,
+      "review_status": "overdue",
+      "tickers": [
+        "00981.HK",
+        "688981"
+      ],
+      "markets": [
+        "hk",
+        "cn"
+      ],
+      "industry": "semiconductor",
+      "rating": "中性",
+      "confidence": "medium",
+      "template_version": "0.1"
+    }
+  ]
+}

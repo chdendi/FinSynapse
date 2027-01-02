@@ -1,0 +1,1906 @@
+{
+  "schema_version": "1.0.0",
+  "asof": "2026-12-31",
+  "generated_at_utc": "2027-01-02T02:28:50Z",
+  "methodology": {
+    "rrg": {
+      "frequency": "weekly_friday",
+      "short_ema_weeks": 10,
+      "long_ema_weeks": 26,
+      "momentum_ema_weeks": 10,
+      "min_weeks": 26,
+      "trail_weeks": 6
+    },
+    "crowding": {
+      "turnover_ma_days": 5,
+      "rs_ma_days": 60,
+      "percentile_window_days": 756,
+      "min_percentile_days": 252,
+      "turnover_weight": 0.5,
+      "rs_dev_weight": 0.5,
+      "hot_threshold": 80.0,
+      "elevated_threshold": 65.0,
+      "cold_threshold": 20.0
+    }
+  },
+  "markets": {
+    "us": {
+      "market": "us",
+      "label_zh": "美股",
+      "label_en": "US",
+      "currency": "USD",
+      "as_of": "2026-12-31",
+      "target_session": "2026-12-31",
+      "week_as_of": "2026-12-31",
+      "flow_date": null,
+      "benchmark": {
+        "symbol": "SPY",
+        "code": "SPY",
+        "zh": "标普500",
+        "en": "S&P 500",
+        "ret_5d": -1.5,
+        "ret_20d": -1.77,
+        "ret_60d": -6.84
+      },
+      "counts": {
+        "total": 15,
+        "quadrants": {
+          "leading": 10,
+          "improving": 1,
+          "weakening": 1,
+          "lagging": 3
+        }
+      },
+      "summary_buckets": {
+        "golden_watch": [
+          "XLP",
+          "XLY",
+          "XLF",
+          "XLU",
+          "XLB",
+          "XLI"
+        ],
+        "overheated_warning": [
+          "XLC"
+        ],
+        "contrarian_cold": []
+      },
+      "items": [
+        {
+          "symbol": "XLV",
+          "code": "XLV",
+          "zh": "医疗保健",
+          "en": "Health Care",
+          "category": "sector",
+          "style": "defensive",
+          "as_of": "2026-12-31",
+          "rs_ratio": 104.36,
+          "rs_momentum": 100.12,
+          "quadrant": "leading",
+          "trail": [
+            {
+              "date": "2026-11-27",
+              "rs_ratio": 105.26,
+              "rs_momentum": 102.01
+            },
+            {
+              "date": "2026-12-04",
+              "rs_ratio": 105.44,
+              "rs_momentum": 101.78
+            },
+            {
+              "date": "2026-12-11",
+              "rs_ratio": 105.48,
+              "rs_momentum": 101.49
+            },
+            {
+              "date": "2026-12-18",
+              "rs_ratio": 104.97,
+              "rs_momentum": 100.81
+            },
+            {
+              "date": "2026-12-24",
+              "rs_ratio": 104.57,
+              "rs_momentum": 100.36
+            },
+            {
+              "date": "2026-12-31",
+              "rs_ratio": 104.36,
+              "rs_momentum": 100.12
+            }
+          ],
+          "ret_5d": -0.06,
+          "ret_20d": -1.88,
+          "ret_60d": 7.96,
+          "excess_20d": -0.11,
+          "excess_60d": 14.8,
+          "turnover_share_in_pool_pct": 7.42,
+          "turnover_share_pct": 57.2,
+          "rs_dev_60d_pct": 1.86,
+          "rs_dev_pct": 69.1,
+          "crowding_score": 63.2,
+          "crowding_zone": "neutral",
+          "crowding_partial": false,
+          "signal_tag": "mainline_hold"
+        },
+        {
+          "symbol": "XLP",
+          "code": "XLP",
+          "zh": "必选消费",
+          "en": "Consumer Staples",
+          "category": "sector",
+          "style": "defensive",
+          "as_of": "2026-12-31",
+          "rs_ratio": 102.92,
+          "rs_momentum": 100.69,
+          "quadrant": "leading",
+          "trail": [
+            {
+              "date": "2026-11-27",
+              "rs_ratio": 103.22,
+              "rs_momentum": 102.89
+            },
+            {
+              "date": "2026-12-04",
+              "rs_ratio": 103.62,
+              "rs_momentum": 102.68
+            },
+            {
+              "date": "2026-12-11",
+              "rs_ratio": 103.82,
+              "rs_momentum": 102.34
+            },
+            {
+              "date": "2026-12-18",
+              "rs_ratio": 103.51,
+              "rs_momentum": 101.66
+            },
+            {
+              "date": "2026-12-24",
+              "rs_ratio": 103.14,
+              "rs_momentum": 101.05
+            },
+            {
+              "date": "2026-12-31",
+              "rs_ratio": 102.92,
+              "rs_momentum": 100.69
+            }
+          ],
+          "ret_5d": -0.55,
+          "ret_20d": -3.17,
+          "ret_60d": 8.52,
+          "excess_20d": -1.39,
+          "excess_60d": 15.36,
+          "turnover_share_in_pool_pct": 4.27,
+          "turnover_share_pct": 23.7,
+          "rs_dev_60d_pct": 1.5,
+          "rs_dev_pct": 74.1,
+          "crowding_score": 48.9,
+          "crowding_zone": "neutral",
+          "crowding_partial": false,
+          "signal_tag": "golden_watch"
+        },
+        {
+          "symbol": "IGV",
+          "code": "IGV",
+          "zh": "软件",
+          "en": "Software",
+          "category": "theme",
+          "style": "growth",
+          "as_of": "2026-12-31",
+          "rs_ratio": 101.97,
+          "rs_momentum": 100.52,
+          "quadrant": "leading",
+          "trail": [
+            {
+              "date": "2026-11-27",
+              "rs_ratio": 100.86,
+              "rs_momentum": 99.56
+            },
+            {
+              "date": "2026-12-04",
+              "rs_ratio": 101.01,
+              "rs_momentum": 99.77
+            },
+            {
+              "date": "2026-12-11",
+              "rs_ratio": 101.04,
+              "rs_momentum": 99.83
+            },
+            {
+              "date": "2026-12-18",
+              "rs_ratio": 101.47,
+              "rs_momentum": 100.21
+            },
+            {
+              "date": "2026-12-24",
+              "rs_ratio": 101.63,
+              "rs_momentum": 100.3
+            },
+            {
+              "date": "2026-12-31",
+              "rs_ratio": 101.97,
+              "rs_momentum": 100.52
+            }
+          ],
+          "ret_5d": 1.1,
+          "ret_20d": 4.3,
+          "ret_60d": -5.79,
+          "excess_20d": 6.07,
+          "excess_60d": 1.05,
+          "turnover_share_in_pool_pct": 2.93,
+          "turnover_share_pct": 54.3,
+          "rs_dev_60d_pct": 4.16,
+          "rs_dev_pct": 85.1,
+          "crowding_score": 69.7,
+          "crowding_zone": "elevated",
+          "crowding_partial": false,
+          "signal_tag": "mainline_hold"
+        },
+        {
+          "symbol": "XLRE",
+          "code": "XLRE",
+          "zh": "房地产",
+          "en": "Real Estate",
+          "category": "sector",
+          "style": "defensive",
+          "as_of": "2026-12-31",
+          "rs_ratio": 101.6,
+          "rs_momentum": 101.28,
+          "quadrant": "leading",
+          "trail": [
+            {
+              "date": "2026-11-27",
+              "rs_ratio": 100.25,
+              "rs_momentum": 101.77
+            },
+            {
+              "date": "2026-12-04",
+              "rs_ratio": 100.7,
+              "rs_momentum": 101.81
+            },
+            {
+              "date": "2026-12-11",
+              "rs_ratio": 101.18,
+              "rs_momentum": 101.88
+            },
+            {
+              "date": "2026-12-18",
+              "rs_ratio": 101.34,
+              "rs_momentum": 101.66
+            },
+            {
+              "date": "2026-12-24",
+              "rs_ratio": 101.56,
+              "rs_momentum": 101.54
+            },
+            {
+              "date": "2026-12-31",
+              "rs_ratio": 101.6,
+              "rs_momentum": 101.28
+            }
+          ],
+          "ret_5d": -2.11,
+          "ret_20d": 0.77,
+          "ret_60d": 7.36,
+          "excess_20d": 2.54,
+          "excess_60d": 14.2,
+          "turnover_share_in_pool_pct": 1.47,
+          "turnover_share_pct": 66.7,
+          "rs_dev_60d_pct": 3.63,
+          "rs_dev_pct": 79.6,
+          "crowding_score": 73.1,
+          "crowding_zone": "elevated",
+          "crowding_partial": false,
+          "signal_tag": "mainline_hold"
+        },
+        {
+          "symbol": "RSP",
+          "code": "RSP",
+          "zh": "标普等权",
+          "en": "S&P 500 Equal Weight",
+          "category": "style",
+          "style": "breadth",
+          "as_of": "2026-12-31",
+          "rs_ratio": 101.53,
+          "rs_momentum": 100.39,
+          "quadrant": "leading",
+          "trail": [
+            {
+              "date": "2026-11-27",
+              "rs_ratio": 101.36,
+              "rs_momentum": 101.14
+            },
+            {
+              "date": "2026-12-04",
+              "rs_ratio": 101.68,
+              "rs_momentum": 101.19
+            },
+            {
+              "date": "2026-12-11",
+              "rs_ratio": 101.85,
+              "rs_momentum": 101.11
+            },
+            {
+              "date": "2026-12-18",
+              "rs_ratio": 101.73,
+              "rs_momentum": 100.81
+            },
+            {
+              "date": "2026-12-24",
+              "rs_ratio": 101.62,
+              "rs_momentum": 100.57
+            },
+            {
+              "date": "2026-12-31",
+              "rs_ratio": 101.53,
+              "rs_momentum": 100.39
+            }
+          ],
+          "ret_5d": -1.27,
+          "ret_20d": -2.5,
+          "ret_60d": 0.84,
+          "excess_20d": -0.73,
+          "excess_60d": 7.69,
+          "turnover_share_in_pool_pct": 9.44,
+          "turnover_share_pct": 75.2,
+          "rs_dev_60d_pct": 1.24,
+          "rs_dev_pct": 76.1,
+          "crowding_score": 75.7,
+          "crowding_zone": "elevated",
+          "crowding_partial": false,
+          "signal_tag": "mainline_hold"
+        },
+        {
+          "symbol": "XLY",
+          "code": "XLY",
+          "zh": "可选消费",
+          "en": "Consumer Discretionary",
+          "category": "sector",
+          "style": "growth",
+          "as_of": "2026-12-31",
+          "rs_ratio": 101.35,
+          "rs_momentum": 101.25,
+          "quadrant": "leading",
+          "trail": [
+            {
+              "date": "2026-11-27",
+              "rs_ratio": 100.38,
+              "rs_momentum": 102.33
+            },
+            {
+              "date": "2026-12-04",
+              "rs_ratio": 100.94,
+              "rs_momentum": 102.36
+            },
+            {
+              "date": "2026-12-11",
+              "rs_ratio": 101.26,
+              "rs_momentum": 102.19
+            },
+            {
+              "date": "2026-12-18",
+              "rs_ratio": 101.33,
+              "rs_momentum": 101.84
+            },
+            {
+              "date": "2026-12-24",
+              "rs_ratio": 101.33,
+              "rs_momentum": 101.5
+            },
+            {
+              "date": "2026-12-31",
+              "rs_ratio": 101.35,
+              "rs_momentum": 101.25
+            }
+          ],
+          "ret_5d": -1.32,
+          "ret_20d": -3.51,
+          "ret_60d": 4.82,
+          "excess_20d": -1.74,
+          "excess_60d": 11.66,
+          "turnover_share_in_pool_pct": 3.45,
+          "turnover_share_pct": 19.5,
+          "rs_dev_60d_pct": 2.44,
+          "rs_dev_pct": 85.1,
+          "crowding_score": 52.3,
+          "crowding_zone": "neutral",
+          "crowding_partial": false,
+          "signal_tag": "golden_watch"
+        },
+        {
+          "symbol": "XLC",
+          "code": "XLC",
+          "zh": "通信服务",
+          "en": "Communication Services",
+          "category": "sector",
+          "style": "growth",
+          "as_of": "2026-12-31",
+          "rs_ratio": 101.29,
+          "rs_momentum": 102.32,
+          "quadrant": "leading",
+          "trail": [
+            {
+              "date": "2026-11-27",
+              "rs_ratio": 97.77,
+              "rs_momentum": 100.99
+            },
+            {
+              "date": "2026-12-04",
+              "rs_ratio": 98.28,
+              "rs_momentum": 101.24
+            },
+            {
+              "date": "2026-12-11",
+              "rs_ratio": 99.35,
+              "rs_momentum": 101.91
+            },
+            {
+              "date": "2026-12-18",
+              "rs_ratio": 100.08,
+              "rs_momentum": 102.17
+            },
+            {
+              "date": "2026-12-24",
+              "rs_ratio": 100.86,
+              "rs_momentum": 102.41
+            },
+            {
+              "date": "2026-12-31",
+              "rs_ratio": 101.29,
+              "rs_momentum": 102.32
+            }
+          ],
+          "ret_5d": -2.32,
+          "ret_20d": 3.36,
+          "ret_60d": 2.36,
+          "excess_20d": 5.14,
+          "excess_60d": 9.21,
+          "turnover_share_in_pool_pct": 3.96,
+          "turnover_share_pct": 99.0,
+          "rs_dev_60d_pct": 7.38,
+          "rs_dev_pct": 98.3,
+          "crowding_score": 98.7,
+          "crowding_zone": "overheated",
+          "crowding_partial": false,
+          "signal_tag": "overheated_warning"
+        },
+        {
+          "symbol": "XLF",
+          "code": "XLF",
+          "zh": "金融",
+          "en": "Financials",
+          "category": "sector",
+          "style": "cyclical",
+          "as_of": "2026-12-31",
+          "rs_ratio": 101.08,
+          "rs_momentum": 100.16,
+          "quadrant": "leading",
+          "trail": [
+            {
+              "date": "2026-11-27",
+              "rs_ratio": 101.57,
+              "rs_momentum": 101.35
+            },
+            {
+              "date": "2026-12-04",
+              "rs_ratio": 101.67,
+              "rs_momentum": 101.18
+            },
+            {
+              "date": "2026-12-11",
+              "rs_ratio": 101.65,
+              "rs_momentum": 100.95
+            },
+            {
+              "date": "2026-12-18",
+              "rs_ratio": 101.36,
+              "rs_momentum": 100.54
+            },
+            {
+              "date": "2026-12-24",
+              "rs_ratio": 101.2,
+              "rs_momentum": 100.31
+            },
+            {
+              "date": "2026-12-31",
+              "rs_ratio": 101.08,
+              "rs_momentum": 100.16
+            }
+          ],
+          "ret_5d": -1.12,
+          "ret_20d": -3.66,
+          "ret_60d": 2.04,
+          "excess_20d": -1.89,
+          "excess_60d": 8.89,
+          "turnover_share_in_pool_pct": 7.19,
+          "turnover_share_pct": 13.7,
+          "rs_dev_60d_pct": 0.49,
+          "rs_dev_pct": 54.4,
+          "crowding_score": 34.1,
+          "crowding_zone": "neutral",
+          "crowding_partial": false,
+          "signal_tag": "golden_watch"
+        },
+        {
+          "symbol": "XLU",
+          "code": "XLU",
+          "zh": "公用事业",
+          "en": "Utilities",
+          "category": "sector",
+          "style": "defensive",
+          "as_of": "2026-12-31",
+          "rs_ratio": 100.47,
+          "rs_momentum": 101.28,
+          "quadrant": "leading",
+          "trail": [
+            {
+              "date": "2026-11-27",
+              "rs_ratio": 99.55,
+              "rs_momentum": 102.42
+            },
+            {
+              "date": "2026-12-04",
+              "rs_ratio": 100.15,
+              "rs_momentum": 102.48
+            },
+            {
+              "date": "2026-12-11",
+              "rs_ratio": 100.29,
+              "rs_momentum": 102.14
+            },
+            {
+              "date": "2026-12-18",
+              "rs_ratio": 100.32,
+              "rs_momentum": 101.77
+            },
+            {
+              "date": "2026-12-24",
+              "rs_ratio": 100.42,
+              "rs_momentum": 101.52
+            },
+            {
+              "date": "2026-12-31",
+              "rs_ratio": 100.47,
+              "rs_momentum": 101.28
+            }
+          ],
+          "ret_5d": -1.68,
+          "ret_20d": -3.44,
+          "ret_60d": 4.4,
+          "excess_20d": -1.67,
+          "excess_60d": 11.24,
+          "turnover_share_in_pool_pct": 3.25,
+          "turnover_share_pct": 10.6,
+          "rs_dev_60d_pct": 1.97,
+          "rs_dev_pct": 67.7,
+          "crowding_score": 39.2,
+          "crowding_zone": "neutral",
+          "crowding_partial": false,
+          "signal_tag": "golden_watch"
+        },
+        {
+          "symbol": "XLB",
+          "code": "XLB",
+          "zh": "原材料",
+          "en": "Materials",
+          "category": "sector",
+          "style": "cyclical",
+          "as_of": "2026-12-31",
+          "rs_ratio": 100.1,
+          "rs_momentum": 100.11,
+          "quadrant": "leading",
+          "trail": [
+            {
+              "date": "2026-11-27",
+              "rs_ratio": 100.48,
+              "rs_momentum": 101.38
+            },
+            {
+              "date": "2026-12-04",
+              "rs_ratio": 100.96,
+              "rs_momentum": 101.52
+            },
+            {
+              "date": "2026-12-11",
+              "rs_ratio": 101.07,
+              "rs_momentum": 101.33
+            },
+            {
+              "date": "2026-12-18",
+              "rs_ratio": 100.58,
+              "rs_momentum": 100.69
+            },
+            {
+              "date": "2026-12-24",
+              "rs_ratio": 100.27,
+              "rs_momentum": 100.3
+            },
+            {
+              "date": "2026-12-31",
+              "rs_ratio": 100.1,
+              "rs_momentum": 100.11
+            }
+          ],
+          "ret_5d": -0.79,
+          "ret_20d": -4.34,
+          "ret_60d": -0.82,
+          "excess_20d": -2.56,
+          "excess_60d": 6.03,
+          "turnover_share_in_pool_pct": 2.49,
+          "turnover_share_pct": 49.0,
+          "rs_dev_60d_pct": -0.87,
+          "rs_dev_pct": 54.2,
+          "crowding_score": 51.6,
+          "crowding_zone": "neutral",
+          "crowding_partial": false,
+          "signal_tag": "golden_watch"
+        },
+        {
+          "symbol": "XLI",
+          "code": "XLI",
+          "zh": "工业",
+          "en": "Industrials",
+          "category": "sector",
+          "style": "cyclical",
+          "as_of": "2026-12-31",
+          "rs_ratio": 99.35,
+          "rs_momentum": 100.77,
+          "quadrant": "improving",
+          "trail": [
+            {
+              "date": "2026-11-27",
+              "rs_ratio": 98.02,
+              "rs_momentum": 100.36
+            },
+            {
+              "date": "2026-12-04",
+              "rs_ratio": 98.64,
+              "rs_momentum": 100.81
+            },
+            {
+              "date": "2026-12-11",
+              "rs_ratio": 99.0,
+              "rs_momentum": 100.97
+            },
+            {
+              "date": "2026-12-18",
+              "rs_ratio": 99.09,
+              "rs_momentum": 100.86
+            },
+            {
+              "date": "2026-12-24",
+              "rs_ratio": 99.25,
+              "rs_momentum": 100.84
+            },
+            {
+              "date": "2026-12-31",
+              "rs_ratio": 99.35,
+              "rs_momentum": 100.77
+            }
+          ],
+          "ret_5d": -1.89,
+          "ret_20d": -2.89,
+          "ret_60d": -3.29,
+          "excess_20d": -1.12,
+          "excess_60d": 3.55,
+          "turnover_share_in_pool_pct": 5.3,
+          "turnover_share_pct": 17.9,
+          "rs_dev_60d_pct": 1.7,
+          "rs_dev_pct": 71.9,
+          "crowding_score": 44.9,
+          "crowding_zone": "neutral",
+          "crowding_partial": false,
+          "signal_tag": "golden_watch"
+        },
+        {
+          "symbol": "XLE",
+          "code": "XLE",
+          "zh": "能源",
+          "en": "Energy",
+          "category": "sector",
+          "style": "cyclical",
+          "as_of": "2026-12-31",
+          "rs_ratio": 102.07,
+          "rs_momentum": 99.3,
+          "quadrant": "weakening",
+          "trail": [
+            {
+              "date": "2026-11-27",
+              "rs_ratio": 103.56,
+              "rs_momentum": 99.98
+            },
+            {
+              "date": "2026-12-04",
+              "rs_ratio": 103.37,
+              "rs_momentum": 99.83
+            },
+            {
+              "date": "2026-12-11",
+              "rs_ratio": 102.8,
+              "rs_momentum": 99.41
+            },
+            {
+              "date": "2026-12-18",
+              "rs_ratio": 102.18,
+              "rs_momentum": 99.03
+            },
+            {
+              "date": "2026-12-24",
+              "rs_ratio": 101.92,
+              "rs_momentum": 99.0
+            },
+            {
+              "date": "2026-12-31",
+              "rs_ratio": 102.07,
+              "rs_momentum": 99.3
+            }
+          ],
+          "ret_5d": 1.95,
+          "ret_20d": -0.76,
+          "ret_60d": -0.93,
+          "excess_20d": 1.02,
+          "excess_60d": 5.92,
+          "turnover_share_in_pool_pct": 8.77,
+          "turnover_share_pct": 63.7,
+          "rs_dev_60d_pct": 1.5,
+          "rs_dev_pct": 70.0,
+          "crowding_score": 66.9,
+          "crowding_zone": "elevated",
+          "crowding_partial": false,
+          "signal_tag": "weakening_watch"
+        },
+        {
+          "symbol": "XLK",
+          "code": "XLK",
+          "zh": "科技",
+          "en": "Technology",
+          "category": "sector",
+          "style": "growth",
+          "as_of": "2026-12-31",
+          "rs_ratio": 98.03,
+          "rs_momentum": 98.98,
+          "quadrant": "lagging",
+          "trail": [
+            {
+              "date": "2026-11-27",
+              "rs_ratio": 98.36,
+              "rs_momentum": 97.5
+            },
+            {
+              "date": "2026-12-04",
+              "rs_ratio": 97.98,
+              "rs_momentum": 97.64
+            },
+            {
+              "date": "2026-12-11",
+              "rs_ratio": 97.73,
+              "rs_momentum": 97.86
+            },
+            {
+              "date": "2026-12-18",
+              "rs_ratio": 98.01,
+              "rs_momentum": 98.47
+            },
+            {
+              "date": "2026-12-24",
+              "rs_ratio": 98.03,
+              "rs_momentum": 98.76
+            },
+            {
+              "date": "2026-12-31",
+              "rs_ratio": 98.03,
+              "rs_momentum": 98.98
+            }
+          ],
+          "ret_5d": -2.29,
+          "ret_20d": -0.51,
+          "ret_60d": -19.19,
+          "excess_20d": 1.26,
+          "excess_60d": -12.34,
+          "turnover_share_in_pool_pct": 8.14,
+          "turnover_share_pct": 65.7,
+          "rs_dev_60d_pct": -2.6,
+          "rs_dev_pct": 17.3,
+          "crowding_score": 41.5,
+          "crowding_zone": "neutral",
+          "crowding_partial": false,
+          "signal_tag": "neutral"
+        },
+        {
+          "symbol": "GLD",
+          "code": "GLD",
+          "zh": "黄金",
+          "en": "Gold",
+          "category": "theme",
+          "style": "hedge",
+          "as_of": "2026-12-31",
+          "rs_ratio": 94.51,
+          "rs_momentum": 99.52,
+          "quadrant": "lagging",
+          "trail": [
+            {
+              "date": "2026-11-27",
+              "rs_ratio": 94.65,
+              "rs_momentum": 99.34
+            },
+            {
+              "date": "2026-12-04",
+              "rs_ratio": 94.84,
+              "rs_momentum": 99.62
+            },
+            {
+              "date": "2026-12-11",
+              "rs_ratio": 95.2,
+              "rs_momentum": 100.0
+            },
+            {
+              "date": "2026-12-18",
+              "rs_ratio": 94.98,
+              "rs_momentum": 99.81
+            },
+            {
+              "date": "2026-12-24",
+              "rs_ratio": 94.64,
+              "rs_momentum": 99.55
+            },
+            {
+              "date": "2026-12-31",
+              "rs_ratio": 94.51,
+              "rs_momentum": 99.52
+            }
+          ],
+          "ret_5d": -1.34,
+          "ret_20d": -2.54,
+          "ret_60d": -14.49,
+          "excess_20d": -0.77,
+          "excess_60d": -7.65,
+          "turnover_share_in_pool_pct": 13.57,
+          "turnover_share_pct": 57.3,
+          "rs_dev_60d_pct": -5.19,
+          "rs_dev_pct": 21.1,
+          "crowding_score": 39.2,
+          "crowding_zone": "neutral",
+          "crowding_partial": false,
+          "signal_tag": "neutral"
+        },
+        {
+          "symbol": "SMH",
+          "code": "SMH",
+          "zh": "半导体",
+          "en": "Semiconductors",
+          "category": "theme",
+          "style": "growth",
+          "as_of": "2026-12-31",
+          "rs_ratio": 93.94,
+          "rs_momentum": 97.59,
+          "quadrant": "lagging",
+          "trail": [
+            {
+              "date": "2026-11-27",
+              "rs_ratio": 95.27,
+              "rs_momentum": 95.55
+            },
+            {
+              "date": "2026-12-04",
+              "rs_ratio": 94.61,
+              "rs_momentum": 95.78
+            },
+            {
+              "date": "2026-12-11",
+              "rs_ratio": 94.17,
+              "rs_momentum": 96.15
+            },
+            {
+              "date": "2026-12-18",
+              "rs_ratio": 94.54,
+              "rs_momentum": 97.14
+            },
+            {
+              "date": "2026-12-24",
+              "rs_ratio": 94.26,
+              "rs_momentum": 97.41
+            },
+            {
+              "date": "2026-12-31",
+              "rs_ratio": 93.94,
+              "rs_momentum": 97.59
+            }
+          ],
+          "ret_5d": -4.53,
+          "ret_20d": -5.07,
+          "ret_60d": -31.65,
+          "excess_20d": -3.3,
+          "excess_60d": -24.8,
+          "turnover_share_in_pool_pct": 18.34,
+          "turnover_share_pct": 83.1,
+          "rs_dev_60d_pct": -8.93,
+          "rs_dev_pct": 6.9,
+          "crowding_score": 45.0,
+          "crowding_zone": "neutral",
+          "crowding_partial": false,
+          "signal_tag": "neutral"
+        }
+      ]
+    },
+    "cn": {
+      "market": "cn",
+      "label_zh": "A股",
+      "label_en": "CN",
+      "currency": "CNY",
+      "as_of": "2026-12-31",
+      "target_session": "2026-12-31",
+      "week_as_of": "2026-12-31",
+      "flow_date": "2026-12-31",
+      "benchmark": {
+        "symbol": "510300.SS",
+        "code": "510300",
+        "zh": "沪深300",
+        "en": "CSI 300",
+        "ret_5d": 1.52,
+        "ret_20d": -1.5,
+        "ret_60d": -7.34
+      },
+      "counts": {
+        "total": 10,
+        "quadrants": {
+          "leading": 4,
+          "improving": 3,
+          "weakening": 1,
+          "lagging": 2
+        }
+      },
+      "summary_buckets": {
+        "golden_watch": [
+          "512660",
+          "512480",
+          "515880"
+        ],
+        "overheated_warning": [
+          "512800",
+          "159928"
+        ],
+        "contrarian_cold": [
+          "516160"
+        ]
+      },
+      "items": [
+        {
+          "symbol": "512800.SS",
+          "code": "512800",
+          "zh": "银行",
+          "en": "Banks",
+          "category": "sector",
+          "style": "cyclical",
+          "as_of": "2026-12-31",
+          "rs_ratio": 107.82,
+          "rs_momentum": 100.7,
+          "quadrant": "leading",
+          "trail": [
+            {
+              "date": "2026-11-27",
+              "rs_ratio": 108.28,
+              "rs_momentum": 102.63
+            },
+            {
+              "date": "2026-12-04",
+              "rs_ratio": 108.32,
+              "rs_momentum": 102.18
+            },
+            {
+              "date": "2026-12-11",
+              "rs_ratio": 108.17,
+              "rs_momentum": 101.65
+            },
+            {
+              "date": "2026-12-18",
+              "rs_ratio": 107.81,
+              "rs_momentum": 101.08
+            },
+            {
+              "date": "2026-12-25",
+              "rs_ratio": 107.96,
+              "rs_momentum": 101.0
+            },
+            {
+              "date": "2026-12-31",
+              "rs_ratio": 107.82,
+              "rs_momentum": 100.7
+            }
+          ],
+          "ret_5d": 1.76,
+          "ret_20d": 2.67,
+          "ret_60d": 7.57,
+          "excess_20d": 4.17,
+          "excess_60d": 14.9,
+          "turnover_share_in_pool_pct": 19.27,
+          "turnover_share_pct": 98.9,
+          "rs_dev_60d_pct": 4.43,
+          "rs_dev_pct": 69.2,
+          "crowding_score": 84.1,
+          "crowding_zone": "overheated",
+          "crowding_partial": false,
+          "signal_tag": "overheated_warning",
+          "flow_date": "2026-12-31",
+          "shares_yi": 126.0,
+          "share_change_yi": 1.66,
+          "net_flow_yi": 1.54
+        },
+        {
+          "symbol": "159928.SZ",
+          "code": "159928",
+          "zh": "消费",
+          "en": "Consumer Staples",
+          "category": "sector",
+          "style": "defensive",
+          "as_of": "2026-12-31",
+          "rs_ratio": 106.47,
+          "rs_momentum": 101.91,
+          "quadrant": "leading",
+          "trail": [
+            {
+              "date": "2026-11-27",
+              "rs_ratio": 104.63,
+              "rs_momentum": 102.98
+            },
+            {
+              "date": "2026-12-04",
+              "rs_ratio": 105.1,
+              "rs_momentum": 102.81
+            },
+            {
+              "date": "2026-12-11",
+              "rs_ratio": 105.93,
+              "rs_momentum": 102.94
+            },
+            {
+              "date": "2026-12-18",
+              "rs_ratio": 106.14,
+              "rs_momentum": 102.56
+            },
+            {
+              "date": "2026-12-25",
+              "rs_ratio": 106.47,
+              "rs_momentum": 102.34
+            },
+            {
+              "date": "2026-12-31",
+              "rs_ratio": 106.47,
+              "rs_momentum": 101.91
+            }
+          ],
+          "ret_5d": 1.38,
+          "ret_20d": 4.55,
+          "ret_60d": 12.56,
+          "excess_20d": 6.05,
+          "excess_60d": 19.89,
+          "turnover_share_in_pool_pct": 6.91,
+          "turnover_share_pct": 79.8,
+          "rs_dev_60d_pct": 5.83,
+          "rs_dev_pct": 89.6,
+          "crowding_score": 84.7,
+          "crowding_zone": "overheated",
+          "crowding_partial": false,
+          "signal_tag": "overheated_warning",
+          "flow_date": "2026-12-31",
+          "shares_yi": 227.97,
+          "share_change_yi": -1.58,
+          "net_flow_yi": -1.16
+        },
+        {
+          "symbol": "510880.SS",
+          "code": "510880",
+          "zh": "红利",
+          "en": "Dividend",
+          "category": "theme",
+          "style": "defensive",
+          "as_of": "2026-12-31",
+          "rs_ratio": 106.19,
+          "rs_momentum": 100.42,
+          "quadrant": "leading",
+          "trail": [
+            {
+              "date": "2026-11-27",
+              "rs_ratio": 106.26,
+              "rs_momentum": 101.09
+            },
+            {
+              "date": "2026-12-04",
+              "rs_ratio": 106.07,
+              "rs_momentum": 100.74
+            },
+            {
+              "date": "2026-12-11",
+              "rs_ratio": 106.01,
+              "rs_momentum": 100.56
+            },
+            {
+              "date": "2026-12-18",
+              "rs_ratio": 105.99,
+              "rs_momentum": 100.44
+            },
+            {
+              "date": "2026-12-25",
+              "rs_ratio": 106.21,
+              "rs_momentum": 100.53
+            },
+            {
+              "date": "2026-12-31",
+              "rs_ratio": 106.19,
+              "rs_momentum": 100.42
+            }
+          ],
+          "ret_5d": 1.76,
+          "ret_20d": 4.14,
+          "ret_60d": 3.02,
+          "excess_20d": 5.64,
+          "excess_60d": 10.35,
+          "turnover_share_in_pool_pct": 8.14,
+          "turnover_share_pct": 55.4,
+          "rs_dev_60d_pct": 3.97,
+          "rs_dev_pct": 75.9,
+          "crowding_score": 65.6,
+          "crowding_zone": "elevated",
+          "crowding_partial": false,
+          "signal_tag": "mainline_hold",
+          "flow_date": "2026-12-31",
+          "shares_yi": 54.85,
+          "share_change_yi": -0.04,
+          "net_flow_yi": -0.16
+        },
+        {
+          "symbol": "562500.SS",
+          "code": "562500",
+          "zh": "机器人",
+          "en": "Robotics",
+          "category": "theme",
+          "style": "growth",
+          "as_of": "2026-12-31",
+          "rs_ratio": 100.7,
+          "rs_momentum": 102.06,
+          "quadrant": "leading",
+          "trail": [
+            {
+              "date": "2026-11-27",
+              "rs_ratio": 97.28,
+              "rs_momentum": 100.0
+            },
+            {
+              "date": "2026-12-04",
+              "rs_ratio": 97.66,
+              "rs_momentum": 100.32
+            },
+            {
+              "date": "2026-12-11",
+              "rs_ratio": 98.31,
+              "rs_momentum": 100.81
+            },
+            {
+              "date": "2026-12-18",
+              "rs_ratio": 99.06,
+              "rs_momentum": 101.28
+            },
+            {
+              "date": "2026-12-25",
+              "rs_ratio": 100.13,
+              "rs_momentum": 101.94
+            },
+            {
+              "date": "2026-12-31",
+              "rs_ratio": 100.7,
+              "rs_momentum": 102.06
+            }
+          ],
+          "ret_5d": -2.39,
+          "ret_20d": 4.05,
+          "ret_60d": 4.41,
+          "excess_20d": 5.55,
+          "excess_60d": 11.74,
+          "turnover_share_in_pool_pct": 12.18,
+          "turnover_share_pct": 65.7,
+          "rs_dev_60d_pct": 6.59,
+          "rs_dev_pct": 84.5,
+          "crowding_score": 75.1,
+          "crowding_zone": "elevated",
+          "crowding_partial": false,
+          "signal_tag": "mainline_hold",
+          "flow_date": "2026-12-31",
+          "shares_yi": 184.11,
+          "share_change_yi": -3.57,
+          "net_flow_yi": -3.21
+        },
+        {
+          "symbol": "512660.SS",
+          "code": "512660",
+          "zh": "军工",
+          "en": "Defense",
+          "category": "sector",
+          "style": "growth",
+          "as_of": "2026-12-31",
+          "rs_ratio": 96.76,
+          "rs_momentum": 100.29,
+          "quadrant": "improving",
+          "trail": [
+            {
+              "date": "2026-11-27",
+              "rs_ratio": 96.1,
+              "rs_momentum": 99.55
+            },
+            {
+              "date": "2026-12-04",
+              "rs_ratio": 96.26,
+              "rs_momentum": 99.77
+            },
+            {
+              "date": "2026-12-11",
+              "rs_ratio": 96.29,
+              "rs_momentum": 99.83
+            },
+            {
+              "date": "2026-12-18",
+              "rs_ratio": 96.29,
+              "rs_momentum": 99.86
+            },
+            {
+              "date": "2026-12-25",
+              "rs_ratio": 96.42,
+              "rs_momentum": 100.0
+            },
+            {
+              "date": "2026-12-31",
+              "rs_ratio": 96.76,
+              "rs_momentum": 100.29
+            }
+          ],
+          "ret_5d": 3.29,
+          "ret_20d": -1.52,
+          "ret_60d": -11.14,
+          "excess_20d": -0.02,
+          "excess_60d": -3.81,
+          "turnover_share_in_pool_pct": 4.34,
+          "turnover_share_pct": 21.4,
+          "rs_dev_60d_pct": -0.42,
+          "rs_dev_pct": 50.9,
+          "crowding_score": 36.1,
+          "crowding_zone": "neutral",
+          "crowding_partial": false,
+          "signal_tag": "golden_watch",
+          "flow_date": "2026-12-31",
+          "shares_yi": 66.89,
+          "share_change_yi": -0.5,
+          "net_flow_yi": -0.49
+        },
+        {
+          "symbol": "512480.SS",
+          "code": "512480",
+          "zh": "半导体",
+          "en": "Semiconductors",
+          "category": "sector",
+          "style": "growth",
+          "as_of": "2026-12-31",
+          "rs_ratio": 85.94,
+          "rs_momentum": 101.5,
+          "quadrant": "improving",
+          "trail": [
+            {
+              "date": "2026-11-27",
+              "rs_ratio": 82.61,
+              "rs_momentum": 99.07
+            },
+            {
+              "date": "2026-12-04",
+              "rs_ratio": 83.82,
+              "rs_momentum": 100.43
+            },
+            {
+              "date": "2026-12-11",
+              "rs_ratio": 84.8,
+              "rs_momentum": 101.31
+            },
+            {
+              "date": "2026-12-18",
+              "rs_ratio": 85.72,
+              "rs_momentum": 101.96
+            },
+            {
+              "date": "2026-12-25",
+              "rs_ratio": 85.82,
+              "rs_momentum": 101.7
+            },
+            {
+              "date": "2026-12-31",
+              "rs_ratio": 85.94,
+              "rs_momentum": 101.5
+            }
+          ],
+          "ret_5d": -2.26,
+          "ret_20d": -12.6,
+          "ret_60d": -19.58,
+          "excess_20d": -11.1,
+          "excess_60d": -12.25,
+          "turnover_share_in_pool_pct": 12.53,
+          "turnover_share_pct": 2.1,
+          "rs_dev_60d_pct": -5.97,
+          "rs_dev_pct": 20.0,
+          "crowding_score": 11.0,
+          "crowding_zone": "cold",
+          "crowding_partial": false,
+          "signal_tag": "golden_watch",
+          "flow_date": "2026-12-31",
+          "shares_yi": 214.74,
+          "share_change_yi": -1.48,
+          "net_flow_yi": -1.09
+        },
+        {
+          "symbol": "515880.SS",
+          "code": "515880",
+          "zh": "AI通信",
+          "en": "AI & Telecom",
+          "category": "theme",
+          "style": "growth",
+          "as_of": "2026-12-31",
+          "rs_ratio": 70.47,
+          "rs_momentum": 100.95,
+          "quadrant": "improving",
+          "trail": [
+            {
+              "date": "2026-11-27",
+              "rs_ratio": 67.97,
+              "rs_momentum": 97.59
+            },
+            {
+              "date": "2026-12-04",
+              "rs_ratio": 68.67,
+              "rs_momentum": 98.85
+            },
+            {
+              "date": "2026-12-11",
+              "rs_ratio": 69.13,
+              "rs_momentum": 99.6
+            },
+            {
+              "date": "2026-12-18",
+              "rs_ratio": 70.12,
+              "rs_momentum": 100.84
+            },
+            {
+              "date": "2026-12-25",
+              "rs_ratio": 70.15,
+              "rs_momentum": 100.72
+            },
+            {
+              "date": "2026-12-31",
+              "rs_ratio": 70.47,
+              "rs_momentum": 100.95
+            }
+          ],
+          "ret_5d": -1.59,
+          "ret_20d": -17.33,
+          "ret_60d": -37.37,
+          "excess_20d": -15.83,
+          "excess_60d": -30.04,
+          "turnover_share_in_pool_pct": 23.56,
+          "turnover_share_pct": 76.1,
+          "rs_dev_60d_pct": -13.47,
+          "rs_dev_pct": 18.6,
+          "crowding_score": 47.4,
+          "crowding_zone": "neutral",
+          "crowding_partial": false,
+          "signal_tag": "golden_watch",
+          "flow_date": "2026-12-31",
+          "shares_yi": 579.92,
+          "share_change_yi": -3.7,
+          "net_flow_yi": -1.38
+        },
+        {
+          "symbol": "159992.SZ",
+          "code": "159992",
+          "zh": "创新药",
+          "en": "Biotech & Pharma",
+          "category": "sector",
+          "style": "growth",
+          "as_of": "2026-12-31",
+          "rs_ratio": 102.21,
+          "rs_momentum": 99.73,
+          "quadrant": "weakening",
+          "trail": [
+            {
+              "date": "2026-11-27",
+              "rs_ratio": 102.77,
+              "rs_momentum": 100.15
+            },
+            {
+              "date": "2026-12-04",
+              "rs_ratio": 102.61,
+              "rs_momentum": 100.0
+            },
+            {
+              "date": "2026-12-11",
+              "rs_ratio": 102.61,
+              "rs_momentum": 99.99
+            },
+            {
+              "date": "2026-12-18",
+              "rs_ratio": 102.47,
+              "rs_momentum": 99.88
+            },
+            {
+              "date": "2026-12-25",
+              "rs_ratio": 102.39,
+              "rs_momentum": 99.84
+            },
+            {
+              "date": "2026-12-31",
+              "rs_ratio": 102.21,
+              "rs_momentum": 99.73
+            }
+          ],
+          "ret_5d": 0.13,
+          "ret_20d": -1.38,
+          "ret_60d": -6.56,
+          "excess_20d": 0.12,
+          "excess_60d": 0.78,
+          "turnover_share_in_pool_pct": 5.24,
+          "turnover_share_pct": 13.3,
+          "rs_dev_60d_pct": -0.41,
+          "rs_dev_pct": 52.1,
+          "crowding_score": 32.7,
+          "crowding_zone": "neutral",
+          "crowding_partial": false,
+          "signal_tag": "weakening_watch",
+          "flow_date": "2026-12-31",
+          "shares_yi": 172.18,
+          "share_change_yi": -0.69,
+          "net_flow_yi": -0.54
+        },
+        {
+          "symbol": "512400.SS",
+          "code": "512400",
+          "zh": "有色金属",
+          "en": "Non-Ferrous Metals",
+          "category": "sector",
+          "style": "cyclical",
+          "as_of": "2026-12-31",
+          "rs_ratio": 94.49,
+          "rs_momentum": 99.51,
+          "quadrant": "lagging",
+          "trail": [
+            {
+              "date": "2026-11-27",
+              "rs_ratio": 94.22,
+              "rs_momentum": 97.64
+            },
+            {
+              "date": "2026-12-04",
+              "rs_ratio": 93.75,
+              "rs_momentum": 97.67
+            },
+            {
+              "date": "2026-12-11",
+              "rs_ratio": 93.74,
+              "rs_momentum": 98.07
+            },
+            {
+              "date": "2026-12-18",
+              "rs_ratio": 93.9,
+              "rs_momentum": 98.55
+            },
+            {
+              "date": "2026-12-25",
+              "rs_ratio": 94.04,
+              "rs_momentum": 98.94
+            },
+            {
+              "date": "2026-12-31",
+              "rs_ratio": 94.49,
+              "rs_momentum": 99.51
+            }
+          ],
+          "ret_5d": 4.15,
+          "ret_20d": 0.97,
+          "ret_60d": -15.58,
+          "excess_20d": 2.47,
+          "excess_60d": -8.24,
+          "turnover_share_in_pool_pct": 6.63,
+          "turnover_share_pct": 58.3,
+          "rs_dev_60d_pct": -0.7,
+          "rs_dev_pct": 44.6,
+          "crowding_score": 51.5,
+          "crowding_zone": "neutral",
+          "crowding_partial": false,
+          "signal_tag": "neutral",
+          "flow_date": "2026-12-31",
+          "shares_yi": 107.23,
+          "share_change_yi": -1.29,
+          "net_flow_yi": -1.75
+        },
+        {
+          "symbol": "516160.SS",
+          "code": "516160",
+          "zh": "新能源",
+          "en": "New Energy",
+          "category": "sector",
+          "style": "cyclical",
+          "as_of": "2026-12-31",
+          "rs_ratio": 92.47,
+          "rs_momentum": 99.77,
+          "quadrant": "lagging",
+          "trail": [
+            {
+              "date": "2026-11-27",
+              "rs_ratio": 92.6,
+              "rs_momentum": 99.25
+            },
+            {
+              "date": "2026-12-04",
+              "rs_ratio": 92.31,
+              "rs_momentum": 99.13
+            },
+            {
+              "date": "2026-12-11",
+              "rs_ratio": 92.22,
+              "rs_momentum": 99.2
+            },
+            {
+              "date": "2026-12-18",
+              "rs_ratio": 92.22,
+              "rs_momentum": 99.35
+            },
+            {
+              "date": "2026-12-25",
+              "rs_ratio": 92.35,
+              "rs_momentum": 99.58
+            },
+            {
+              "date": "2026-12-31",
+              "rs_ratio": 92.47,
+              "rs_momentum": 99.77
+            }
+          ],
+          "ret_5d": 0.72,
+          "ret_20d": -4.48,
+          "ret_60d": -18.85,
+          "excess_20d": -2.98,
+          "excess_60d": -11.51,
+          "turnover_share_in_pool_pct": 1.18,
+          "turnover_share_pct": 3.6,
+          "rs_dev_60d_pct": -4.79,
+          "rs_dev_pct": 29.6,
+          "crowding_score": 16.6,
+          "crowding_zone": "cold",
+          "crowding_partial": false,
+          "signal_tag": "contrarian_cold",
+          "flow_date": "2026-12-31",
+          "shares_yi": 13.84,
+          "share_change_yi": -0.07,
+          "net_flow_yi": -0.13
+        }
+      ]
+    },
+    "hk": {
+      "market": "hk",
+      "label_zh": "港股",
+      "label_en": "HK",
+      "currency": "HKD",
+      "as_of": "2026-12-31",
+      "target_session": "2026-12-31",
+      "week_as_of": "2026-12-31",
+      "flow_date": null,
+      "benchmark": {
+        "symbol": "2800.HK",
+        "code": "2800.HK",
+        "zh": "盈富基金 (恒指)",
+        "en": "Tracker Fund (HSI)",
+        "ret_5d": 0.53,
+        "ret_20d": 0.26,
+        "ret_60d": -5.84
+      },
+      "counts": {
+        "total": 5,
+        "quadrants": {
+          "leading": 3,
+          "improving": 0,
+          "weakening": 0,
+          "lagging": 2
+        }
+      },
+      "summary_buckets": {
+        "golden_watch": [
+          "3110.HK",
+          "2828.HK"
+        ],
+        "overheated_warning": [],
+        "contrarian_cold": [
+          "2840.HK"
+        ]
+      },
+      "items": [
+        {
+          "symbol": "3069.HK",
+          "code": "3069.HK",
+          "zh": "恒生生物科技",
+          "en": "Hang Seng Biotech",
+          "category": "sector",
+          "style": "growth",
+          "as_of": "2026-12-31",
+          "rs_ratio": 103.26,
+          "rs_momentum": 100.68,
+          "quadrant": "leading",
+          "trail": [
+            {
+              "date": "2026-11-27",
+              "rs_ratio": 101.31,
+              "rs_momentum": 99.24
+            },
+            {
+              "date": "2026-12-04",
+              "rs_ratio": 101.87,
+              "rs_momentum": 99.82
+            },
+            {
+              "date": "2026-12-11",
+              "rs_ratio": 102.3,
+              "rs_momentum": 100.2
+            },
+            {
+              "date": "2026-12-18",
+              "rs_ratio": 102.92,
+              "rs_momentum": 100.66
+            },
+            {
+              "date": "2026-12-24",
+              "rs_ratio": 103.13,
+              "rs_momentum": 100.71
+            },
+            {
+              "date": "2026-12-31",
+              "rs_ratio": 103.26,
+              "rs_momentum": 100.68
+            }
+          ],
+          "ret_5d": 1.06,
+          "ret_20d": 3.81,
+          "ret_60d": -10.08,
+          "excess_20d": 3.55,
+          "excess_60d": -4.24,
+          "turnover_share_in_pool_pct": 0.21,
+          "turnover_share_pct": 53.9,
+          "rs_dev_60d_pct": 4.72,
+          "rs_dev_pct": 75.3,
+          "crowding_score": 64.6,
+          "crowding_zone": "neutral",
+          "crowding_partial": false,
+          "signal_tag": "mainline_hold"
+        },
+        {
+          "symbol": "3110.HK",
+          "code": "3110.HK",
+          "zh": "恒生高股息",
+          "en": "Hang Seng High Dividend",
+          "category": "theme",
+          "style": "defensive",
+          "as_of": "2026-12-31",
+          "rs_ratio": 103.02,
+          "rs_momentum": 100.91,
+          "quadrant": "leading",
+          "trail": [
+            {
+              "date": "2026-11-27",
+              "rs_ratio": 102.0,
+              "rs_momentum": 100.92
+            },
+            {
+              "date": "2026-12-04",
+              "rs_ratio": 102.2,
+              "rs_momentum": 100.92
+            },
+            {
+              "date": "2026-12-11",
+              "rs_ratio": 102.44,
+              "rs_momentum": 100.94
+            },
+            {
+              "date": "2026-12-18",
+              "rs_ratio": 102.64,
+              "rs_momentum": 100.93
+            },
+            {
+              "date": "2026-12-24",
+              "rs_ratio": 102.76,
+              "rs_momentum": 100.85
+            },
+            {
+              "date": "2026-12-31",
+              "rs_ratio": 103.02,
+              "rs_momentum": 100.91
+            }
+          ],
+          "ret_5d": 2.44,
+          "ret_20d": 3.63,
+          "ret_60d": 4.64,
+          "excess_20d": 3.37,
+          "excess_60d": 10.47,
+          "turnover_share_in_pool_pct": 0.1,
+          "turnover_share_pct": 21.4,
+          "rs_dev_60d_pct": 4.98,
+          "rs_dev_pct": 91.3,
+          "crowding_score": 56.3,
+          "crowding_zone": "neutral",
+          "crowding_partial": false,
+          "signal_tag": "golden_watch"
+        },
+        {
+          "symbol": "2828.HK",
+          "code": "2828.HK",
+          "zh": "恒生国企",
+          "en": "Hang Seng China Enterprises",
+          "category": "style",
+          "style": "cyclical",
+          "as_of": "2026-12-31",
+          "rs_ratio": 100.24,
+          "rs_momentum": 100.3,
+          "quadrant": "leading",
+          "trail": [
+            {
+              "date": "2026-11-27",
+              "rs_ratio": 99.9,
+              "rs_momentum": 100.22
+            },
+            {
+              "date": "2026-12-04",
+              "rs_ratio": 99.84,
+              "rs_momentum": 100.13
+            },
+            {
+              "date": "2026-12-11",
+              "rs_ratio": 99.94,
+              "rs_momentum": 100.19
+            },
+            {
+              "date": "2026-12-18",
+              "rs_ratio": 100.04,
+              "rs_momentum": 100.24
+            },
+            {
+              "date": "2026-12-24",
+              "rs_ratio": 100.17,
+              "rs_momentum": 100.3
+            },
+            {
+              "date": "2026-12-31",
+              "rs_ratio": 100.24,
+              "rs_momentum": 100.3
+            }
+          ],
+          "ret_5d": 0.48,
+          "ret_20d": 1.02,
+          "ret_60d": -3.47,
+          "excess_20d": 0.75,
+          "excess_60d": 2.37,
+          "turnover_share_in_pool_pct": 42.83,
+          "turnover_share_pct": 17.0,
+          "rs_dev_60d_pct": 0.86,
+          "rs_dev_pct": 80.9,
+          "crowding_score": 49.0,
+          "crowding_zone": "neutral",
+          "crowding_partial": false,
+          "signal_tag": "golden_watch"
+        },
+        {
+          "symbol": "2840.HK",
+          "code": "2840.HK",
+          "zh": "黄金 (港股)",
+          "en": "Gold (HK)",
+          "category": "theme",
+          "style": "hedge",
+          "as_of": "2026-12-31",
+          "rs_ratio": 96.92,
+          "rs_momentum": 99.18,
+          "quadrant": "lagging",
+          "trail": [
+            {
+              "date": "2026-11-27",
+              "rs_ratio": 97.35,
+              "rs_momentum": 98.8
+            },
+            {
+              "date": "2026-12-04",
+              "rs_ratio": 97.23,
+              "rs_momentum": 98.91
+            },
+            {
+              "date": "2026-12-11",
+              "rs_ratio": 97.38,
+              "rs_momentum": 99.23
+            },
+            {
+              "date": "2026-12-18",
+              "rs_ratio": 97.55,
+              "rs_momentum": 99.52
+            },
+            {
+              "date": "2026-12-24",
+              "rs_ratio": 97.29,
+              "rs_momentum": 99.38
+            },
+            {
+              "date": "2026-12-31",
+              "rs_ratio": 96.92,
+              "rs_momentum": 99.18
+            }
+          ],
+          "ret_5d": -1.08,
+          "ret_20d": -2.21,
+          "ret_60d": -14.53,
+          "excess_20d": -2.47,
+          "excess_60d": -8.7,
+          "turnover_share_in_pool_pct": 0.15,
+          "turnover_share_pct": 2.8,
+          "rs_dev_60d_pct": -5.93,
+          "rs_dev_pct": 9.2,
+          "crowding_score": 6.0,
+          "crowding_zone": "cold",
+          "crowding_partial": false,
+          "signal_tag": "contrarian_cold"
+        },
+        {
+          "symbol": "3033.HK",
+          "code": "3033.HK",
+          "zh": "恒生科技",
+          "en": "Hang Seng TECH",
+          "category": "sector",
+          "style": "growth",
+          "as_of": "2026-12-31",
+          "rs_ratio": 93.84,
+          "rs_momentum": 99.81,
+          "quadrant": "lagging",
+          "trail": [
+            {
+              "date": "2026-11-27",
+              "rs_ratio": 93.59,
+              "rs_momentum": 98.95
+            },
+            {
+              "date": "2026-12-04",
+              "rs_ratio": 93.28,
+              "rs_momentum": 98.88
+            },
+            {
+              "date": "2026-12-11",
+              "rs_ratio": 93.44,
+              "rs_momentum": 99.22
+            },
+            {
+              "date": "2026-12-18",
+              "rs_ratio": 93.74,
+              "rs_momentum": 99.62
+            },
+            {
+              "date": "2026-12-24",
+              "rs_ratio": 93.93,
+              "rs_momentum": 99.85
+            },
+            {
+              "date": "2026-12-31",
+              "rs_ratio": 93.84,
+              "rs_momentum": 99.81
+            }
+          ],
+          "ret_5d": -2.1,
+          "ret_20d": -0.52,
+          "ret_60d": -16.71,
+          "excess_20d": -0.78,
+          "excess_60d": -10.88,
+          "turnover_share_in_pool_pct": 56.71,
+          "turnover_share_pct": 73.6,
+          "rs_dev_60d_pct": -4.81,
+          "rs_dev_pct": 25.6,
+          "crowding_score": 49.6,
+          "crowding_zone": "neutral",
+          "crowding_partial": false,
+          "signal_tag": "neutral"
+        }
+      ]
+    }
+  }
+}

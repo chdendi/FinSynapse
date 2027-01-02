@@ -1,0 +1,91 @@
+{
+  "schema_version": "2.1.0",
+  "asof": "2026-12-31",
+  "market_asof": {
+    "cn": "2026-12-31",
+    "hk": "2026-12-31",
+    "us": "2026-12-31"
+  },
+  "latest_complete_date": {
+    "cn": "2026-12-31",
+    "hk": "2026-12-31",
+    "us": "2026-12-31"
+  },
+  "raw_temperature_asof": "2026-12-31",
+  "markets": {
+    "cn": {
+      "available": true,
+      "asof": "2026-12-31",
+      "latest_complete_date": "2026-12-31",
+      "overall": 55.634673954175355,
+      "sub_temperatures": {
+        "valuation": 49.791666666666664,
+        "sentiment": 70.89682539682539,
+        "liquidity": 41.88492063492063
+      },
+      "change_1w": {
+        "overall": -0.28005971429895027,
+        "attribution": {
+          "valuation": 1.0416666666666643,
+          "sentiment": -0.2989417989417973,
+          "liquidity": -12.33134920634921
+        }
+      },
+      "data_quality": "ok",
+      "subtemp_completeness": 3,
+      "conf_ok": 0,
+      "is_complete": true
+    },
+    "hk": {
+      "available": true,
+      "asof": "2026-12-31",
+      "latest_complete_date": "2026-12-31",
+      "overall": 65.1904761904762,
+      "sub_temperatures": {
+        "valuation": 99.76190476190476,
+        "sentiment": 65.1904761904762,
+        "liquidity": 20.452380952380956
+      },
+      "change_1w": {
+        "overall": 24.603174603174622,
+        "attribution": {
+          "valuation": 0.03968253968253066,
+          "sentiment": 24.603174603174622,
+          "liquidity": 2.8908730158730265
+        }
+      },
+      "data_quality": "ok",
+      "subtemp_completeness": 3,
+      "conf_ok": 0,
+      "is_complete": true
+    },
+    "us": {
+      "available": true,
+      "asof": "2026-12-31",
+      "latest_complete_date": "2026-12-31",
+      "overall": 32.37103174603175,
+      "sub_temperatures": {
+        "valuation": 92.75641025641025,
+        "sentiment": 30.161021804333902,
+        "liquidity": 32.37103174603175
+      },
+      "change_1w": {
+        "overall": -9.469953559742287,
+        "attribution": {
+          "valuation": 12.924068986568983,
+          "sentiment": -11.679963501440131,
+          "liquidity": -0.6279761904761898
+        }
+      },
+      "data_quality": "ok",
+      "subtemp_completeness": 3,
+      "conf_ok": 0,
+      "is_complete": true
+    }
+  },
+  "target_sessions": {
+    "cn": "2026-12-31",
+    "hk": "2026-12-31",
+    "us": "2026-12-31"
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "schema_version": "2.1.0",
+  "window_days": 90,
+  "asof": "2026-12-31",
+  "signals": [
+    {
+      "date": "2026-12-11",
+      "pair": "hsi_southbound",
+      "strength": 134.07956194260396,
+      "description": "HSI ↓ + Southbound net purchases (5D) ↑",
+      "a_change_pct": -0.8785932752609721,
+      "b_change_pct": 15260.708876103994
+    },
+    {
+      "date": "2026-11-20",
+      "pair": "gold_real_rate",
+      "strength": 0.1762821524874836,
+      "description": "Gold ↓ + Real yield ↓",
+      "a_change_pct": -4.615387265126849,
+      "b_change_pct": -3.8194444444444406
+    },
+    {
+      "date": "2026-11-25",
+      "pair": "csi300_volume",
+      "strength": 0.032084881420434634,
+      "description": "CSI 300 ↓ + A-share volume (5D mean) ↑",
+      "a_change_pct": -1.6544646326018937,
+      "b_change_pct": 1.9392908611153776
+    },
+    {
+      "date": "2026-12-31",
+      "pair": "sp500_us10y",
+      "strength": 0.025573444015193396,
+      "description": "S&P 500 ↓ + US 10Y yield ↑",
+      "a_change_pct": -0.8979147159510533,
+      "b_change_pct": 2.8480927599127845
+    },
+    {
+      "date": "2026-10-05",
+      "pair": "sp500_vix",
+      "strength": 0.009099092084345905,
+      "description": "S&P 500 ↑ + VIX ↑",
+      "a_change_pct": 0.6633670396382023,
+      "b_change_pct": 1.3716527262657658
+    },
+    {
+      "date": "2026-12-17",
+      "pair": "us10y_dxy",
+      "strength": 0.008300381472671287,
+      "description": "US 10Y yield ↑ + DXY ↓",
+      "a_change_pct": 1.5526090688290817,
+      "b_change_pct": -0.5346085913906915
+    },
+    {
+      "date": "2026-10-15",
+      "pair": "hsi_dxy",
+      "strength": 0.005546515931096283,
+      "description": "HSI ↓ + DXY ↓",
+      "a_change_pct": -1.0341673993311031,
+      "b_change_pct": -0.5363267044275186
+    }
+  ]
+}

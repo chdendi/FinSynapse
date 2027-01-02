@@ -1,0 +1,130 @@
+{
+  "schema_version": "1.0.0",
+  "model_version": "v2.1-equal-weight",
+  "status": "shadow_mode_only",
+  "asof": "2026-12-31",
+  "generated_at_utc": "2027-01-02T02:28:32Z",
+  "note": "Shadow Mode Challenger (zero-tuned equal-weight v2.1) tracked in parallel with v1 (100 - overall). Does not alter production thermometer weights; descriptive research metric only.",
+  "promotion_criteria": {
+    "min_prospective_oos_sessions": 252,
+    "require_block_bootstrap_ci_gt_zero": true,
+    "require_non_negative_cn_delta": true,
+    "require_lower_us_drawdown_ic": true
+  },
+  "markets": {
+    "cn": {
+      "market": "cn",
+      "date": "2026-12-31",
+      "v1_score": 44.4,
+      "v2_score": 44.4,
+      "delta_v2_minus_v1": 0.0,
+      "history_rows": 3666,
+      "components": [
+        {
+          "id": "cn_v1_passthrough",
+          "label_zh": "A股保持原逆向温度 (100 - 综合温度)",
+          "label_en": "CN Inverse Temperature Passthrough (100 - overall)",
+          "weight": 1.0,
+          "value": 44.4
+        }
+      ]
+    },
+    "hk": {
+      "market": "hk",
+      "date": "2026-12-31",
+      "v1_score": 34.8,
+      "v2_score": 48.3,
+      "delta_v2_minus_v1": 13.5,
+      "history_rows": 3683,
+      "components": [
+        {
+          "id": "hk_val_inv",
+          "label_zh": "逆向估值 (100 - HK估值温度)",
+          "label_en": "Contrarian Valuation (100 - HK val temp)",
+          "weight": 0.3333,
+          "value": 0.2
+        },
+        {
+          "id": "hk_liq_inv",
+          "label_zh": "逆向流动性 (100 - HK流动性温度)",
+          "label_en": "Contrarian Liquidity (100 - HK liq temp)",
+          "weight": 0.3333,
+          "value": 79.5
+        },
+        {
+          "id": "hk_pro_sent",
+          "label_zh": "顺周期资金情绪 (南向流入 + 低VHSI)",
+          "label_en": "Pro-Cyclical Flow/Sentiment (Southbound + calm VHSI)",
+          "weight": 0.3333,
+          "value": 65.2
+        }
+      ]
+    },
+    "us": {
+      "market": "us",
+      "date": "2026-12-31",
+      "v1_score": 67.6,
+      "v2_score": 37.9,
+      "delta_v2_minus_v1": -29.7,
+      "history_rows": 3696,
+      "components": [
+        {
+          "id": "us_baa_level_pct",
+          "label_zh": "信用利差水平 (BAA10Y 10Y分位)",
+          "label_en": "Credit Spread Level (BAA10Y 10Y pct)",
+          "weight": 0.3333,
+          "value": 13.5
+        },
+        {
+          "id": "us_baa_heal_pct",
+          "label_zh": "信用利差修复 (-BAA10Y 63D变化 5Y分位)",
+          "label_en": "Credit Spread Healing (-63D BAA10Y 5Y pct)",
+          "weight": 0.3333,
+          "value": 21.6
+        },
+        {
+          "id": "us_sp500_rev_pct",
+          "label_zh": "12M 收益反转 (-SP500 252D收益 10Y分位)",
+          "label_en": "12M Equity Reversal (-252D S&P 500 10Y pct)",
+          "weight": 0.3333,
+          "value": 78.7
+        }
+      ]
+    }
+  },
+  "scoreboard": {
+    "as_of": "2026-12-31",
+    "holding_sessions": 252,
+    "overall_v2_rank_ic": 0.3245,
+    "overall_rank_ic_delta": 0.1285,
+    "by_market": {
+      "cn": {
+        "matured_cases": 3418,
+        "pending_cases": 253,
+        "paired_cases": 3104,
+        "v1_rank_ic": 0.2973,
+        "v2_rank_ic": 0.2973,
+        "rank_ic_delta": 0.0,
+        "v2_drawdown_ic": -0.4461
+      },
+      "hk": {
+        "matured_cases": 3465,
+        "pending_cases": 253,
+        "paired_cases": 3155,
+        "v1_rank_ic": 0.2176,
+        "v2_rank_ic": 0.3601,
+        "rank_ic_delta": 0.1425,
+        "v2_drawdown_ic": -0.1556
+      },
+      "us": {
+        "matured_cases": 3545,
+        "pending_cases": 253,
+        "paired_cases": 3243,
+        "v1_rank_ic": 0.073,
+        "v2_rank_ic": 0.316,
+        "rank_ic_delta": 0.243,
+        "v2_drawdown_ic": -0.3087
+      }
+    }
+  }
+}

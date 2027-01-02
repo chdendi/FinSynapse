@@ -1,0 +1,210 @@
+{
+  "schema_version": "1.0.0",
+  "asof": "2026-12-31",
+  "generated_at_utc": "2027-01-02T02:28:50Z",
+  "holding_sessions": 252,
+  "note": "Overlapping 252-session rolling windows; descriptive historical conditional distributions only, not investment advice.",
+  "markets": {
+    "cn": {
+      "market": "cn",
+      "as_of": "2026-12-31",
+      "current_temperature": 55.6,
+      "current_zone": "mid",
+      "holding_sessions": 252,
+      "total_mature_cases": 3104,
+      "current_band": {
+        "band_low": 45.6,
+        "band_high": 65.6,
+        "n_cases": 574,
+        "win_rate_pct": 65.2,
+        "return_p10_pct": -12.0,
+        "return_p25_pct": -4.8,
+        "return_p50_pct": 8.4,
+        "return_p75_pct": 16.3,
+        "return_p90_pct": 25.7,
+        "max_drawdown_p50_pct": 14.8,
+        "max_drawdown_p90_pct": 26.4
+      },
+      "current_zone_stats": {
+        "n_cases": 1283,
+        "win_rate_pct": 59.8,
+        "return_p10_pct": -13.8,
+        "return_p25_pct": -7.3,
+        "return_p50_pct": 7.6,
+        "return_p75_pct": 18.1,
+        "return_p90_pct": 26.6,
+        "max_drawdown_p50_pct": 16.1,
+        "max_drawdown_p90_pct": 26.4
+      },
+      "by_zone": {
+        "cold": {
+          "n_cases": 665,
+          "win_rate_pct": 74.1,
+          "return_p10_pct": -11.3,
+          "return_p25_pct": -1.5,
+          "return_p50_pct": 13.4,
+          "return_p75_pct": 22.4,
+          "return_p90_pct": 32.0,
+          "max_drawdown_p50_pct": 15.7,
+          "max_drawdown_p90_pct": 21.8
+        },
+        "mid": {
+          "n_cases": 1283,
+          "win_rate_pct": 59.8,
+          "return_p10_pct": -13.8,
+          "return_p25_pct": -7.3,
+          "return_p50_pct": 7.6,
+          "return_p75_pct": 18.1,
+          "return_p90_pct": 26.6,
+          "max_drawdown_p50_pct": 16.1,
+          "max_drawdown_p90_pct": 26.4
+        },
+        "hot": {
+          "n_cases": 1156,
+          "win_rate_pct": 44.6,
+          "return_p10_pct": -22.1,
+          "return_p25_pct": -16.4,
+          "return_p50_pct": -3.7,
+          "return_p75_pct": 17.4,
+          "return_p90_pct": 52.4,
+          "max_drawdown_p50_pct": 24.7,
+          "max_drawdown_p90_pct": 43.5
+        }
+      }
+    },
+    "hk": {
+      "market": "hk",
+      "as_of": "2026-12-31",
+      "current_temperature": 65.2,
+      "current_zone": "mid",
+      "holding_sessions": 252,
+      "total_mature_cases": 3155,
+      "current_band": {
+        "band_low": 55.2,
+        "band_high": 75.2,
+        "n_cases": 542,
+        "win_rate_pct": 58.7,
+        "return_p10_pct": -15.1,
+        "return_p25_pct": -9.0,
+        "return_p50_pct": 2.2,
+        "return_p75_pct": 17.1,
+        "return_p90_pct": 23.7,
+        "max_drawdown_p50_pct": 20.1,
+        "max_drawdown_p90_pct": 32.3
+      },
+      "current_zone_stats": {
+        "n_cases": 1521,
+        "win_rate_pct": 55.5,
+        "return_p10_pct": -15.5,
+        "return_p25_pct": -8.0,
+        "return_p50_pct": 1.5,
+        "return_p75_pct": 15.9,
+        "return_p90_pct": 23.8,
+        "max_drawdown_p50_pct": 18.9,
+        "max_drawdown_p90_pct": 34.5
+      },
+      "by_zone": {
+        "cold": {
+          "n_cases": 1156,
+          "win_rate_pct": 52.3,
+          "return_p10_pct": -14.0,
+          "return_p25_pct": -7.4,
+          "return_p50_pct": 1.0,
+          "return_p75_pct": 21.0,
+          "return_p90_pct": 35.9,
+          "max_drawdown_p50_pct": 20.0,
+          "max_drawdown_p90_pct": 28.0
+        },
+        "mid": {
+          "n_cases": 1521,
+          "win_rate_pct": 55.5,
+          "return_p10_pct": -15.5,
+          "return_p25_pct": -8.0,
+          "return_p50_pct": 1.5,
+          "return_p75_pct": 15.9,
+          "return_p90_pct": 23.8,
+          "max_drawdown_p50_pct": 18.9,
+          "max_drawdown_p90_pct": 34.5
+        },
+        "hot": {
+          "n_cases": 478,
+          "win_rate_pct": 22.6,
+          "return_p10_pct": -29.1,
+          "return_p25_pct": -25.4,
+          "return_p50_pct": -13.0,
+          "return_p75_pct": -0.8,
+          "return_p90_pct": 8.7,
+          "max_drawdown_p50_pct": 26.8,
+          "max_drawdown_p90_pct": 37.5
+        }
+      }
+    },
+    "us": {
+      "market": "us",
+      "as_of": "2026-12-31",
+      "current_temperature": 32.4,
+      "current_zone": "mid",
+      "holding_sessions": 252,
+      "total_mature_cases": 3243,
+      "current_band": {
+        "band_low": 22.4,
+        "band_high": 42.4,
+        "n_cases": 515,
+        "win_rate_pct": 98.4,
+        "return_p10_pct": 8.5,
+        "return_p25_pct": 13.1,
+        "return_p50_pct": 18.0,
+        "return_p75_pct": 25.2,
+        "return_p90_pct": 31.9,
+        "max_drawdown_p50_pct": 10.3,
+        "max_drawdown_p90_pct": 19.8
+      },
+      "current_zone_stats": {
+        "n_cases": 1584,
+        "win_rate_pct": 85.5,
+        "return_p10_pct": -4.7,
+        "return_p25_pct": 6.1,
+        "return_p50_pct": 14.5,
+        "return_p75_pct": 21.2,
+        "return_p90_pct": 28.4,
+        "max_drawdown_p50_pct": 13.0,
+        "max_drawdown_p90_pct": 29.5
+      },
+      "by_zone": {
+        "cold": {
+          "n_cases": 262,
+          "win_rate_pct": 87.8,
+          "return_p10_pct": -5.3,
+          "return_p25_pct": 10.9,
+          "return_p50_pct": 16.0,
+          "return_p75_pct": 24.1,
+          "return_p90_pct": 33.2,
+          "max_drawdown_p50_pct": 10.3,
+          "max_drawdown_p90_pct": 20.5
+        },
+        "mid": {
+          "n_cases": 1584,
+          "win_rate_pct": 85.5,
+          "return_p10_pct": -4.7,
+          "return_p25_pct": 6.1,
+          "return_p50_pct": 14.5,
+          "return_p75_pct": 21.2,
+          "return_p90_pct": 28.4,
+          "max_drawdown_p50_pct": 13.0,
+          "max_drawdown_p90_pct": 29.5
+        },
+        "hot": {
+          "n_cases": 1397,
+          "win_rate_pct": 82.7,
+          "return_p10_pct": -3.7,
+          "return_p25_pct": 4.1,
+          "return_p50_pct": 13.1,
+          "return_p75_pct": 16.9,
+          "return_p90_pct": 23.3,
+          "max_drawdown_p50_pct": 10.2,
+          "max_drawdown_p90_pct": 23.6
+        }
+      }
+    }
+  }
+}

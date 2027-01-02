@@ -1,0 +1,2259 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+<meta charset="utf-8">
+<title>FinSynapse — Macro Thermometer (2027-01-02)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "ink": "#1c1b1b",
+          "ink-soft": "#4A4540",
+          "ink-muted": "#8B8578",
+          "navy": "#5B7B8F",
+          "coral": "#B5453A",
+          "gold": "#B8956A",
+          "indigo-soft": "#7B8FA1",
+          "emerald-soft": "#7B9B8A",
+          "hot-zone": "rgba(181,69,58,0.08)",
+          "mid-zone": "rgba(184,149,106,0.07)",
+          "cold-zone": "rgba(91,123,143,0.08)",
+        },
+        fontFamily: {
+          sans: ["Manrope", "-apple-system", "BlinkMacSystemFont", '"PingFang SC"', '"Hiragino Sans GB"', '"Microsoft YaHei"', '"Noto Sans CJK SC"', "sans-serif"],
+          serif: ['"Noto Serif SC"', '"Source Han Serif SC"', '"SimSun"', "serif"],
+        },
+      }
+    }
+  }
+</script>
+<style>
+  :root {
+    --bg: #F5F0E8;
+    --ink: #1c1b1b;
+    --ink-soft: #4A4540;
+    --ink-muted: #8B8578;
+  }
+  body {
+    background-color: var(--bg);
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+    color: var(--ink);
+    font-family: 'Manrope', -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2 { font-family: 'Noto Serif SC', 'Manrope', "PingFang SC", serif; }
+  .glass {
+    background: rgba(252,250,245,0.75);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(139,133,120,0.15);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.03), 0 0 0 1px rgba(139,133,120,0.06);
+  }
+  .glass-strong {
+    background: rgba(252,250,245,0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(139,133,120,0.18);
+  }
+  /* Accent helpers — keep both bg and text variants in one place. */
+  .accent-navy   { color:#4A6B7F; }
+  .accent-gold   { color:#9B7A50; }
+  .accent-coral  { color:#A03A30; }
+  .bg-accent-navy   { background:#5B7B8F; }
+  .bg-accent-gold   { background:#B8956A; }
+  .bg-accent-coral  { background:#B5453A; }
+  .ring-accent-navy   { box-shadow: 0 0 0 1px rgba(91,123,143,0.25); }
+  .ring-accent-gold   { box-shadow: 0 0 0 1px rgba(184,149,106,0.35); }
+  .ring-accent-coral  { box-shadow: 0 0 0 1px rgba(181,69,58,0.30); }
+  .gradient-navy  { background: linear-gradient(90deg, #5B7B8F, #93B5C6); }
+  .gradient-gold  { background: linear-gradient(90deg, #B8956A, #D4C4A8); }
+  .gradient-coral { background: linear-gradient(90deg, #B5453A, #D4867E); }
+  /* Sub-temp bar */
+  .sub-bar { background: rgba(0,0,0,0.06); height: 6px; border-radius: 999px; overflow: hidden; }
+  .sub-bar > span { display: block; height: 100%; border-radius: 999px; }
+  /* Attribution diverging mini-bars */
+  .attrib-row { display: grid; grid-template-columns: 64px 1fr 60px; align-items: center; gap: 8px; font-size: 12px; }
+  .attrib-bar { position: relative; height: 8px; background: rgba(0,0,0,0.04); border-radius: 999px; }
+  .attrib-bar .pos, .attrib-bar .neg { position: absolute; top: 0; bottom: 0; border-radius: 999px; }
+  .attrib-bar .axis { position: absolute; top: -2px; bottom: -2px; left: 50%; width: 1px; background: rgba(0,0,0,0.2); }
+  details > summary { list-style: none; cursor: pointer; }
+  details > summary::-webkit-details-marker { display: none; }
+  /* Stars for risk strength */
+  .stars { display: inline-flex; gap: 2px; }
+  .stars span { display: inline-block; width: 5px; height: 16px; border-radius: 2px; background: rgba(0,0,0,0.08); }
+  .stars span.on { background: currentColor; }
+  /* Print-friendlier: drop heavy backdrop-filter when reduced. */
+  @media (prefers-reduced-transparency: reduce) {
+    .glass, .glass-strong { backdrop-filter: none; -webkit-backdrop-filter: none; background: #fff; }
+  }
+  .market-desk {
+    --desk-bg: transparent;
+    --desk-panel: rgba(252, 250, 245, 0.80);
+    --desk-head: rgba(245, 240, 232, 0.65);
+    --desk-line: rgba(139, 133, 120, 0.18);
+    --desk-line-soft: rgba(139, 133, 120, 0.12);
+    --desk-text: #1c1b1b;
+    --desk-soft: #4A4540;
+    --desk-muted: #6D665B;
+    --desk-accent: #4A6B7F;
+    --desk-cold: #5B7B8F;
+    --desk-mid: #B8956A;
+    --desk-hot: #B5453A;
+    --desk-cold-text: #3B596B;
+    --desk-mid-text: #7A5C36;
+    --desk-hot-text: #96342B;
+    background: var(--desk-bg);
+    color: var(--desk-text);
+    font-family: inherit;
+    border-bottom: 1px solid var(--desk-line);
+  }
+  .desk-wrap { width: 100%; max-width: 1280px; padding-inline: 24px; margin-inline: auto; }
+  .desk-header {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(252, 250, 245, 0.88);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--desk-line);
+  }
+  .desk-nav, .desk-nav-links, .desk-brand { display: flex; align-items: center; }
+  .desk-nav { justify-content: space-between; min-height: 64px; gap: 16px; }
+  .desk-nav-links { align-self: stretch; gap: clamp(12px, 2vw, 25px); font-size: 13px; font-weight: 600; color: var(--desk-soft); }
+  .desk-nav-links a { transition: color .15s ease; }
+  .desk-nav-links a:hover { color: var(--desk-text); }
+  .desk-nav-links [aria-current] { display: grid; align-self: stretch; place-items: center; border-bottom: 2px solid var(--desk-accent); color: var(--desk-accent); }
+  .desk-brand { gap: 9px; font-size: 20px; font-weight: 800; letter-spacing: -.03em; color: var(--desk-text); }
+  .desk-mark { display: inline-flex; width: 25px; height: 25px; align-items: end; justify-content: center; gap: 2px; padding-bottom: 5px; background: #4A6B7F; border-radius: 6px; }
+  .desk-mark i { width: 2px; border-radius: 2px; background: #FCFAF5; }
+  .desk-mark i:nth-child(1) { height: 6px; }
+  .desk-mark i:nth-child(2) { height: 11px; }
+  .desk-mark i:nth-child(3) { height: 8px; }
+  .desk-mark i:nth-child(4) { height: 15px; }
+  .desk-content { padding-block: 32px 36px; }
+  .desk-hero { margin-bottom: 22px; }
+  .desk-date { color: var(--desk-muted); font-size: 13px; }
+  .desk-hero h1 { font-family: 'Noto Serif SC', 'Manrope', "PingFang SC", serif; font-weight: 700; font-size: clamp(28px, 3.2vw, 44px); line-height: 1.22; letter-spacing: -.02em; margin-top: 8px; color: var(--desk-text); }
+  .desk-grid { display: grid; grid-template-columns: minmax(0, 1.83fr) minmax(0, 1fr); grid-template-areas: "overall notes" "dimensions resources"; gap: 16px; }
+  .desk-overall-panel { grid-area: overall; }
+  .desk-dimension-panel { grid-area: dimensions; }
+  .desk-notes { grid-area: notes; }
+  .desk-resources { grid-area: resources; }
+  .desk-panel {
+    min-width: 0; overflow: hidden;
+    background: var(--desk-panel);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--desk-line);
+    border-radius: 16px;
+    box-shadow: 0 12px 32px rgba(28, 27, 27, 0.03), 0 0 0 1px rgba(139, 133, 120, 0.05);
+  }
+  .desk-panel-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 3px 10px; padding: 14px 18px; }
+  .desk-panel-head h2 { font-family: 'Noto Serif SC', 'Manrope', "PingFang SC", serif; font-weight: 700; font-size: 17px; line-height: 1.35; color: var(--desk-text); }
+  .desk-panel-head a, .desk-panel-head > span { color: var(--desk-muted); font-size: 12px; }
+  .desk-panel-head a:hover { color: var(--desk-accent); }
+  .market-desk a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .desk-note:hover, .desk-resources > a:hover, .desk-brand:hover, .desk-nav-links a:hover { text-decoration: none; }
+  .market-desk a:focus-visible { outline: 2px solid var(--desk-accent); outline-offset: 2px; }
+  .desk-focus a { color: var(--desk-accent); font-weight: 500; }
+  .desk-panel table { border-collapse: collapse; width: 100%; text-align: left; font-variant-numeric: tabular-nums; font-size: 13px; }
+  .desk-panel th, .desk-panel td { border-top: 1px solid var(--desk-line-soft); padding: 9px 10px; }
+  .desk-panel tr > :first-child { padding-left: 18px; }
+  .desk-panel tr > :last-child { padding-right: 18px; }
+  .desk-panel thead { background: var(--desk-head); color: var(--desk-muted); }
+  .desk-panel thead th { font-size: 12px; font-weight: 600; border-top-color: var(--desk-line); }
+  .desk-ledger tbody th, .desk-ledger td { height: 68px; }
+  .desk-ledger tbody th a, .desk-dimensions tbody th a { color: var(--desk-text); font-weight: 600; }
+  .desk-ledger time, .desk-row-date { display: block; font-size: 11px; color: var(--desk-muted); font-weight: 500; white-space: nowrap; }
+  .desk-code { color: var(--desk-muted); font-size: 10px; font-weight: 700; margin-inline-end: 4px; letter-spacing: .04em; }
+  .desk-reading strong { font-size: 22px; line-height: 1.2; letter-spacing: -.025em; color: var(--desk-text); }
+  .desk-reading span { margin-inline-start: 4px; color: var(--desk-muted); font-size: 11px; font-weight: 600; }
+  .desk-meter { width: min(100%, 130px); height: 6px; background: rgba(28, 27, 27, 0.07); margin-top: 6px; border-radius: 999px; overflow: hidden; }
+  .desk-meter i { display: block; height: 100%; background: var(--desk-cold); border-radius: inherit; }
+  .desk-ledger tr[data-zone="zone_cold"] .desk-reading span { color: var(--desk-cold-text); }
+  .desk-ledger tr[data-zone="zone_cold"] .desk-meter i { background: var(--desk-cold); }
+  .desk-ledger tr[data-zone="zone_mid"] .desk-reading span { color: var(--desk-mid-text); }
+  .desk-ledger tr[data-zone="zone_mid"] .desk-meter i { background: var(--desk-mid); }
+  .desk-ledger tr[data-zone="zone_hot"] .desk-reading span { color: var(--desk-hot-text); }
+  .desk-ledger tr[data-zone="zone_hot"] .desk-meter i { background: var(--desk-hot); }
+  .desk-pending { display: inline-block; color: var(--desk-mid-text); background: rgba(184, 149, 106, 0.14); border: 1px solid rgba(184, 149, 106, 0.28); padding: 2px 8px; border-radius: 999px; font-weight: 600; font-size: 12px; }
+  .desk-weekly { white-space: nowrap; font-weight: 600; color: var(--desk-muted); }
+  .desk-weekly[data-dir="up"] { color: var(--desk-hot-text); }
+  .desk-weekly[data-dir="down"] { color: var(--desk-cold-text); }
+  .desk-note, .desk-resources > a { display: block; padding: 10px 18px; border-top: 1px solid var(--desk-line-soft); transition: background-color .15s ease; }
+  .desk-note:hover, .desk-resources > a:hover { background: rgba(245, 240, 232, 0.65); }
+  .desk-tag { display: block; color: var(--desk-accent); font-size: 11px; font-weight: 700; letter-spacing: .02em; }
+  .desk-note h3 { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 700; color: var(--desk-text); margin-top: 2px; }
+  .desk-note:hover h3 { color: var(--desk-accent); }
+  .desk-note h3 span, .desk-resources > a span { color: var(--desk-accent); }
+  .desk-note p { color: var(--desk-soft); font-size: 12px; margin-top: 3px; line-height: 1.5; }
+  .desk-dimensions td span {
+    display: inline-block; min-width: 4.2em; padding: 2px 8px; border-radius: 6px;
+    font-weight: 600; text-align: center;
+    background: rgba(139, 133, 120, 0.10); border: 1px solid rgba(139, 133, 120, 0.18); color: var(--desk-soft);
+  }
+  .desk-dimensions td span[data-zone="cold"] {
+    background: rgba(91, 123, 143, 0.13); border-color: rgba(91, 123, 143, 0.24); color: var(--desk-cold-text);
+  }
+  .desk-dimensions td span[data-zone="mid"] {
+    background: rgba(184, 149, 106, 0.15); border-color: rgba(184, 149, 106, 0.28); color: var(--desk-mid-text);
+  }
+  .desk-dimensions td span[data-zone="hot"] {
+    background: rgba(181, 69, 58, 0.12); border-color: rgba(181, 69, 58, 0.24); color: var(--desk-hot-text);
+  }
+  .desk-resources > a { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--desk-text); font-weight: 500; }
+  .desk-resources > a:hover { color: var(--desk-accent); }
+  .desk-resources time { color: var(--desk-muted); font-size: 12px; font-weight: 500; }
+  @media (prefers-reduced-transparency: reduce) {
+    .desk-header, .desk-panel { backdrop-filter: none; -webkit-backdrop-filter: none; background: #FCFAF5; }
+  }
+  @media (max-width: 840px) {
+    .desk-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "overall" "dimensions" "notes" "resources"; }
+  }
+  @media (max-width: 620px) {
+    .desk-wrap { padding-inline: 16px; }
+    .desk-content { padding-block: 20px 24px; }
+    .desk-nav { min-height: 58px; }
+    .desk-brand { font-size: 17px; gap: 6px; }
+    .desk-nav-links { font-size: 12px; flex-wrap: wrap; align-content: center; justify-content: flex-end; gap: 3px 12px; }
+    .desk-nav-links [aria-current] { display: none; }
+    .desk-focus, .desk-code { display: none; }
+    .desk-panel th, .desk-panel td { padding-inline: 6px; }
+    .desk-panel tr > :first-child, .desk-panel-head { padding-left: 12px; }
+    .desk-panel tr > :last-child { padding-right: 12px; }
+    .desk-ledger tbody th, .desk-ledger td { height: 58px; }
+    .desk-reading strong { font-size: 20px; }
+  }
+</style>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+
+
+<script type="text/javascript">
+  (function(c,l,a,r,i,t,y){
+    c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+    t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+    y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+  })(window, document, "clarity", "script", "wjndzfxjqa");
+  clarity("set", "page_type", "dashboard");
+  clarity("set", "lang", "en");
+</script>
+
+</head>
+<body class="min-h-screen pb-20 text-ink">
+
+<main id="main">
+  <div class="market-desk">
+  <header class="desk-header">
+    <nav class="desk-wrap desk-nav" aria-label="Macro Daily">
+      <a class="desk-brand" href="#main">
+        <span class="desk-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        FinSynapse
+      </a>
+      <div class="desk-nav-links">
+        <a href="#main" aria-current="page">Macro Daily</a>
+        <a href="sectors/en.html">Sectors</a>
+        <a href="research/en.html">Research</a>
+        <a href="briefs.en.html">Brief archive</a>
+        <a href="us-economy.en.html">US economy</a>
+        <a href="index.html" title="Switch language">中文</a>
+      </div>
+    </nav>
+  </header>
+
+  <div class="desk-wrap desk-content">
+    <div class="desk-hero">
+      <p class="desk-date">Beijing edition · Each market uses its previous closed trading session</p>
+      <h1>T+1 market overview</h1>
+      
+      <div class="mt-3 px-4 py-2.5 rounded-xl border text-xs sm:text-sm flex flex-wrap items-center gap-2 bg-emerald-900/5 border-emerald-900/15 text-ink-soft">
+        <span class="px-2 py-0.5 rounded-full font-semibold bg-emerald-900/10 text-emerald-900">All Quiet</span>
+        <span>No structural regime crossing or new crowding alert across CN / HK / US — stay on plan.</span>
+      </div>
+      
+      
+      <div class="mt-2 px-4 py-2 rounded-xl border border-black/10 bg-white/55 text-xs flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <strong class="text-ink">Sectors</strong>
+          
+          <span class="px-2 py-0.5 rounded-full bg-red-900/10 text-red-900">US Crowded: Communication Services(XLC)</span>
+          
+          <span class="px-2 py-0.5 rounded-full bg-emerald-900/10 text-emerald-900">US Golden: Consumer Staples(XLP), Consumer Discretionary(XLY)</span>
+          
+          <span class="px-2 py-0.5 rounded-full bg-red-900/10 text-red-900">CN Crowded: Banks(512800), Consumer Staples(159928)</span>
+          
+          <span class="px-2 py-0.5 rounded-full bg-emerald-900/10 text-emerald-900">CN Golden: Defense(512660), Semiconductors(512480)</span>
+          
+          <span class="px-2 py-0.5 rounded-full bg-emerald-900/10 text-emerald-900">HK Golden: Hang Seng High Dividend(3110.HK), Hang Seng China Enterprises(2828.HK)</span>
+          
+        </div>
+        <a href="sectors/en.html" class="underline font-semibold whitespace-nowrap">Open Weekly RRG & Crowding →</a>
+      </div>
+      
+    </div>
+
+    <div class="desk-grid">
+      <section class="desk-panel desk-overall-panel" aria-labelledby="desk-ledger-title">
+        <div class="desk-panel-head">
+          <h2 id="desk-ledger-title">Market temperatures</h2>
+          <a href="glossary.en.html">0–100° · How to read the scale <span aria-hidden="true">↗</span></a>
+        </div>
+        <table class="desk-ledger" aria-labelledby="desk-ledger-title">
+          <thead>
+            <tr>
+              <th scope="col">Market / session</th>
+              <th scope="col">Overall temperature</th>
+              <th scope="col">1-week change</th>
+              <th scope="col" class="desk-focus">In focus</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+            <tr data-market="cn" data-zone="zone_mid">
+              <th scope="row">
+                <a href="#market-cn"><span class="desk-code" aria-hidden="true">CN</span> A-shares</a>
+                <time datetime="2026-12-31">2026-12-31</time>
+                
+              </th>
+              <td>
+                
+                <div class="desk-reading"><strong>55.6°</strong> <span>Neutral</span></div>
+                <div class="desk-meter" aria-hidden="true"><i style="width: 55.634673954175355%"></i></div>
+                
+              </td>
+              
+              <td class="desk-weekly" data-dir="down">-0.3°</td>
+              <td class="desk-focus"><a href="#cn-etf">Broad-market ETF activity <span aria-hidden="true">↓</span></a></td>
+            </tr>
+            
+            <tr data-market="hk" data-zone="zone_mid">
+              <th scope="row">
+                <a href="#market-hk"><span class="desk-code" aria-hidden="true">HK</span> Hong Kong stocks</a>
+                <time datetime="2026-12-31">2026-12-31</time>
+                
+              </th>
+              <td>
+                
+                <div class="desk-reading"><strong>65.2°</strong> <span>Neutral</span></div>
+                <div class="desk-meter" aria-hidden="true"><i style="width: 65.1904761904762%"></i></div>
+                
+              </td>
+              
+              <td class="desk-weekly" data-dir="up">+24.6°</td>
+              <td class="desk-focus"><a href="#signal-hsi_southbound-2026-12-29">Hang Seng and southbound flow diverge <span aria-hidden="true">↓</span></a></td>
+            </tr>
+            
+            <tr data-market="us" data-zone="zone_mid">
+              <th scope="row">
+                <a href="#market-us"><span class="desk-code" aria-hidden="true">US</span> US stocks</a>
+                <time datetime="2026-12-31">2026-12-31</time>
+                
+              </th>
+              <td>
+                
+                <div class="desk-reading"><strong>32.4°</strong> <span>Neutral</span></div>
+                <div class="desk-meter" aria-hidden="true"><i style="width: 32.37103174603175%"></i></div>
+                
+              </td>
+              
+              <td class="desk-weekly" data-dir="down">-9.5°</td>
+              <td class="desk-focus"><a href="#market-us">US stocks temperature breakdown <span aria-hidden="true">↓</span></a></td>
+            </tr>
+            
+          </tbody>
+        </table>
+      </section>
+
+      <section class="desk-panel desk-dimension-panel" aria-labelledby="desk-dimensions-title">
+        <div class="desk-panel-head"><h2 id="desk-dimensions-title">Valuation, sentiment and liquidity</h2><span>0–100°</span></div>
+        <table class="desk-dimensions" aria-labelledby="desk-dimensions-title">
+          <thead><tr><th scope="col">Market</th><th scope="col">Valuation</th><th scope="col">Sentiment</th><th scope="col">Liquidity</th></tr></thead>
+          <tbody>
+            
+            <tr data-market="cn">
+              <th scope="row"><a href="#market-cn">A-shares</a></th>
+              
+              <td><span data-zone="mid">49.8°</span></td>
+              
+              <td><span data-zone="hot">70.9°</span></td>
+              
+              <td><span data-zone="mid">41.9°</span></td>
+              
+            </tr>
+            
+            <tr data-market="hk">
+              <th scope="row"><a href="#market-hk">Hong Kong stocks</a></th>
+              
+              <td><span data-zone="hot">99.8°</span></td>
+              
+              <td><span data-zone="mid">65.2°</span></td>
+              
+              <td><span data-zone="cold">20.5°</span></td>
+              
+            </tr>
+            
+            <tr data-market="us">
+              <th scope="row"><a href="#market-us">US stocks</a></th>
+              
+              <td><span data-zone="hot">92.8°</span></td>
+              
+              <td><span data-zone="mid">30.2°</span></td>
+              
+              <td><span data-zone="mid">32.4°</span></td>
+              
+            </tr>
+            
+          </tbody>
+        </table>
+      </section>
+
+      <section class="desk-panel desk-notes" aria-labelledby="desk-notes-title">
+        <div class="desk-panel-head"><h2 id="desk-notes-title">Market notes</h2></div>
+        
+        <a href="#cn-etf" class="desk-note">
+          <span class="desk-tag">A-shares</span>
+          <h3>Broad-market ETF activity <span aria-hidden="true">↓</span></h3>
+          <p>2026-12-31 close · 0 fell, quotes available for 6/6.</p>
+        </a>
+        
+        <a href="#signal-hsi_southbound-2026-12-29" class="desk-note">
+          <span class="desk-tag">Hong Kong stocks</span>
+          <h3>Hang Seng and southbound flow diverge <span aria-hidden="true">↓</span></h3>
+          <p>2026-12-29 · Hang Seng +0.50%, five-day net southbound flow indicator -219.35%.</p>
+        </a>
+        
+        <a href="#market-us" class="desk-note">
+          <span class="desk-tag">US stocks</span>
+          <h3>US stocks temperature breakdown <span aria-hidden="true">↓</span></h3>
+          <p>Overall temperature 32.4° (Neutral).</p>
+        </a>
+        
+      </section>
+
+      <section class="desk-panel desk-resources" aria-labelledby="desk-evidence-title">
+        <div class="desk-panel-head"><h2 id="desk-evidence-title">Explore the data</h2></div>
+        <a href="#market-evidence">Market data and evidence <span aria-hidden="true">↓</span></a>
+        
+        <a href="brief/2026-12-31.html">Full macro brief (Chinese) <time datetime="2026-12-31">2026-12-31</time></a>
+        
+        <a href="#temperature-history">Long-history temperature <span aria-hidden="true">↓</span></a>
+      </section>
+    </div>
+  </div>
+</div>
+
+  <div id="market-evidence" class="max-w-[1280px] mx-auto px-4 sm:px-6 mt-8 space-y-10">
+  <header class="border-b border-black/10 pb-4">
+    <h2 class="text-2xl font-bold">Market data and evidence</h2>
+    <p class="mt-1 text-xs text-ink-soft">
+      Generated 2027-01-02 10:28 BJT · <a href="glossary.en.html" class="underline">How to read the scale</a>
+    </p>
+  </header>
+
+  
+  
+  <section>
+    <details class="glass rounded-2xl">
+      <summary class="px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2 font-semibold">
+          <span class="material-symbols-outlined accent-navy">menu_book</span>
+          Today's note (LLM narrative)
+          <span class="ml-2 text-xs text-ink-muted font-normal">— generated by local LLM/template · numbers sourced from silver</span>
+        </div>
+        <span class="text-xs text-ink-muted uppercase tracking-wider">2026-12-31</span>
+      </summary>
+      <div lang="zh" class="px-6 pb-6 pt-0 prose prose-sm max-w-none text-ink-soft leading-relaxed [&_strong]:text-ink [&_code]:bg-white/60 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded">
+        <p>截至2026-12-31，三市场温度均处于 mid 区间。港股整体温度最高，为65.2；A股居中，为55.6；美股最低，为32.4。</p>
+<p>结构上，港股估值分位99.8，情绪65.2，流动性20.5。A股情绪分位70.9，估值49.8，流动性41.9。美股估值分位92.8，情绪30.2，流动性32.4。</p>
+<p>本周方向：港股整体温度上升24.6个点，情绪项贡献24.6，流动性项贡献2.9；A股整体温度下降0.3个点，流动性项贡献-12.3，估值项贡献1.0；美股整体温度下降9.5个点，估值项贡献12.9，情绪项贡献-11.7。</p>
+<p>风险提示：港股估值分位接近100%，美债收益率与美元指数十年分位分别处于99.5和95.9的极端高位，需关注高估值与高利率环境下的波动风险。</p>
+<p>最近背离：<strong>hsi_southbound</strong>（2026-12-29）— 恒指↑ + 南向5日净买额↓。</p>
+      </div>
+    </details>
+  </section>
+  
+
+  
+  
+  <section id="historical-analogs">
+    <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
+      <h2 class="text-xl font-bold flex items-center gap-2">
+        <span class="material-symbols-outlined">query_stats</span>
+        Historical 1Y Conditional Odds (Current ±10° Band)
+      </h2>
+      <span class="text-xs text-ink-muted">252-session rolling windows · Descriptive history only</span>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      
+      
+      
+      
+      <div class="glass rounded-2xl p-5 text-sm">
+        <div class="flex items-center justify-between mb-2">
+          <strong class="text-base">CN · 55.6°</strong>
+          <span class="text-xs text-ink-muted">45.6°–65.6° · n=574</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-center py-2 border-y border-black/5 tabular-nums">
+          <div>
+            <div class="text-[11px] text-ink-muted">1Y Win Rate</div>
+            <div class="font-bold text-base">65%</div>
+          </div>
+          <div>
+            <div class="text-[11px] text-ink-muted">Median 1Y</div>
+            <div class="font-bold text-base accent-navy">+8.4%</div>
+          </div>
+          <div>
+            <div class="text-[11px] text-ink-muted">Median MaxDD</div>
+            <div class="font-bold text-base accent-coral">-14.8%</div>
+          </div>
+        </div>
+        <div class="mt-2 text-xs text-ink-muted flex justify-between tabular-nums">
+          <span>P25..P75: -4.8% .. +16.3%</span>
+          <span>P90 DD: -26.4%</span>
+        </div>
+      </div>
+      
+      
+      
+      
+      
+      <div class="glass rounded-2xl p-5 text-sm">
+        <div class="flex items-center justify-between mb-2">
+          <strong class="text-base">HK · 65.2°</strong>
+          <span class="text-xs text-ink-muted">55.2°–75.2° · n=542</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-center py-2 border-y border-black/5 tabular-nums">
+          <div>
+            <div class="text-[11px] text-ink-muted">1Y Win Rate</div>
+            <div class="font-bold text-base">59%</div>
+          </div>
+          <div>
+            <div class="text-[11px] text-ink-muted">Median 1Y</div>
+            <div class="font-bold text-base accent-navy">+2.2%</div>
+          </div>
+          <div>
+            <div class="text-[11px] text-ink-muted">Median MaxDD</div>
+            <div class="font-bold text-base accent-coral">-20.1%</div>
+          </div>
+        </div>
+        <div class="mt-2 text-xs text-ink-muted flex justify-between tabular-nums">
+          <span>P25..P75: -9.0% .. +17.1%</span>
+          <span>P90 DD: -32.3%</span>
+        </div>
+      </div>
+      
+      
+      
+      
+      
+      <div class="glass rounded-2xl p-5 text-sm">
+        <div class="flex items-center justify-between mb-2">
+          <strong class="text-base">US · 32.4°</strong>
+          <span class="text-xs text-ink-muted">22.4°–42.4° · n=515</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-center py-2 border-y border-black/5 tabular-nums">
+          <div>
+            <div class="text-[11px] text-ink-muted">1Y Win Rate</div>
+            <div class="font-bold text-base">98%</div>
+          </div>
+          <div>
+            <div class="text-[11px] text-ink-muted">Median 1Y</div>
+            <div class="font-bold text-base accent-navy">+18.0%</div>
+          </div>
+          <div>
+            <div class="text-[11px] text-ink-muted">Median MaxDD</div>
+            <div class="font-bold text-base accent-coral">-10.3%</div>
+          </div>
+        </div>
+        <div class="mt-2 text-xs text-ink-muted flex justify-between tabular-nums">
+          <span>P25..P75: +13.1% .. +25.2%</span>
+          <span>P90 DD: -19.8%</span>
+        </div>
+      </div>
+      
+      
+    </div>
+  </section>
+  
+
+  
+  <section>
+    <h2 class="text-xl font-bold mb-4 flex items-center gap-2">
+      <span class="material-symbols-outlined">thermostat</span>
+      Market temperatures
+    </h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+      
+        
+        <div id="market-cn" class="glass rounded-2xl p-6 relative overflow-hidden flex flex-col gap-5 min-w-0">
+          <!-- top accent stripe -->
+          <div class="absolute top-0 left-0 right-0 h-1 gradient-gold"></div>
+
+          <!-- Header row: market + zone badge + week change -->
+          <div class="flex items-start justify-between">
+            <div>
+              <div class="text-2xl font-bold flex items-center gap-2">🇨🇳 CN</div>
+              <div class="text-xs text-ink-muted mt-0.5">China A-share</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-semibold border border-white/60 bg-white/60 accent-gold">🌤 Neutral</span>
+          </div>
+
+          
+          <div class="flex items-center gap-1.5 text-xs text-ink-muted -mt-3">
+            <span class="material-symbols-outlined text-sm opacity-70">calendar_today</span>
+            Using data 2026-12-31
+            
+            
+          </div>
+          
+
+          <!-- Gauge (Plotly indicator — drawn after page load) -->
+          
+          <div id="gauge_cn" class="-mx-2"></div>
+          
+
+          
+          <!-- Historical percentile widget (links to glossary explainer) -->
+          <a href="glossary.en.html#historical-extremes"
+             title="Across every trading day since data started, today ranks at the 42th percentile. Click for the formula and historical extremes."
+             class="group flex items-center justify-between gap-3 -mt-2 px-3 py-2 rounded-xl bg-white/40 hover:bg-white/70 transition border border-white/50">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="material-symbols-outlined text-base accent-gold">history</span>
+              <span class="text-xs uppercase tracking-wider text-ink-muted">Hist. percentile</span>
+              <span class="text-sm font-semibold tabular-nums">P42</span>
+            </div>
+            <div class="flex items-center gap-1 text-[11px] text-ink-muted group-hover:text-ink-soft truncate">
+              <span class="hidden sm:inline truncate">All-time hot 100° · cold 6°</span>
+              <span class="material-symbols-outlined text-sm opacity-60">arrow_outward</span>
+            </div>
+          </a>
+          
+
+          <!-- Sub-temps with plain-language alias (suggestion B) -->
+          <div class="space-y-2.5">
+            
+            <div>
+              <div class="flex justify-between items-baseline text-sm">
+                <span class="font-medium">Valuation</span>
+                <span class="font-semibold tabular-nums">50°</span>
+              </div>
+              <div class="sub-bar mt-1.5"><span class="bg-accent-gold" style="width: 50%; opacity: .85;"></span></div>
+            </div>
+            
+            <div>
+              <div class="flex justify-between items-baseline text-sm">
+                <span class="font-medium">Sentiment</span>
+                <span class="font-semibold tabular-nums">71°</span>
+              </div>
+              <div class="sub-bar mt-1.5"><span class="bg-accent-gold" style="width: 71%; opacity: .85;"></span></div>
+            </div>
+            
+            <div>
+              <div class="flex justify-between items-baseline text-sm">
+                <span class="font-medium">Liquidity</span>
+                <span class="font-semibold tabular-nums">42°</span>
+              </div>
+              <div class="sub-bar mt-1.5"><span class="bg-accent-gold" style="width: 42%; opacity: .85;"></span></div>
+            </div>
+            
+          </div>
+
+          <!-- Weekly attribution mini-rows -->
+          <div class="pt-4 border-t border-white/50 space-y-1.5">
+            <div class="text-xs uppercase tracking-wider text-ink-muted mb-1">Weekly attribution</div>
+            
+              
+              
+              
+              <div class="attrib-row">
+                <span class="text-ink-soft">Valuation</span>
+                <div class="attrib-bar">
+                  <span class="axis"></span>
+                  
+                    <span class="pos bg-accent-coral" style="left: 50%; width: 8.333333333333314%;"></span>
+                  
+                </div>
+                <span class="text-right font-medium tabular-nums accent-coral">
+                  +1.0°
+                </span>
+              </div>
+            
+              
+              
+              
+              <div class="attrib-row">
+                <span class="text-ink-soft">Sentiment</span>
+                <div class="attrib-bar">
+                  <span class="axis"></span>
+                  
+                    <span class="neg bg-accent-navy" style="right: 50%; width: 2.3915343915343783%;"></span>
+                  
+                </div>
+                <span class="text-right font-medium tabular-nums accent-navy">
+                  -0.3°
+                </span>
+              </div>
+            
+              
+              
+              
+              <div class="attrib-row">
+                <span class="text-ink-soft">Liquidity</span>
+                <div class="attrib-bar">
+                  <span class="axis"></span>
+                  
+                    <span class="neg bg-accent-navy" style="right: 50%; width: 50%;"></span>
+                  
+                </div>
+                <span class="text-right font-medium tabular-nums accent-navy">
+                  -12.3°
+                </span>
+              </div>
+            
+          </div>
+
+          
+        </div>
+        
+      
+        
+        <div id="market-hk" class="glass rounded-2xl p-6 relative overflow-hidden flex flex-col gap-5 min-w-0">
+          <!-- top accent stripe -->
+          <div class="absolute top-0 left-0 right-0 h-1 gradient-gold"></div>
+
+          <!-- Header row: market + zone badge + week change -->
+          <div class="flex items-start justify-between">
+            <div>
+              <div class="text-2xl font-bold flex items-center gap-2">🇭🇰 HK</div>
+              <div class="text-xs text-ink-muted mt-0.5">Hong Kong</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-semibold border border-white/60 bg-white/60 accent-gold">🌤 Neutral</span>
+          </div>
+
+          
+          <div class="flex items-center gap-1.5 text-xs text-ink-muted -mt-3">
+            <span class="material-symbols-outlined text-sm opacity-70">calendar_today</span>
+            Using data 2026-12-31
+            
+            
+          </div>
+          
+
+          <!-- Gauge (Plotly indicator — drawn after page load) -->
+          
+          <div id="gauge_hk" class="-mx-2"></div>
+          
+
+          
+          <!-- Historical percentile widget (links to glossary explainer) -->
+          <a href="glossary.en.html#historical-extremes"
+             title="Across every trading day since data started, today ranks at the 82th percentile. Click for the formula and historical extremes."
+             class="group flex items-center justify-between gap-3 -mt-2 px-3 py-2 rounded-xl bg-white/40 hover:bg-white/70 transition border border-white/50">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="material-symbols-outlined text-base accent-gold">history</span>
+              <span class="text-xs uppercase tracking-wider text-ink-muted">Hist. percentile</span>
+              <span class="text-sm font-semibold tabular-nums">P82</span>
+            </div>
+            <div class="flex items-center gap-1 text-[11px] text-ink-muted group-hover:text-ink-soft truncate">
+              <span class="hidden sm:inline truncate">All-time hot 100° · cold 0°</span>
+              <span class="material-symbols-outlined text-sm opacity-60">arrow_outward</span>
+            </div>
+          </a>
+          
+
+          <!-- Sub-temps with plain-language alias (suggestion B) -->
+          <div class="space-y-2.5">
+            
+            <div>
+              <div class="flex justify-between items-baseline text-sm">
+                <span class="font-medium">Valuation</span>
+                <span class="font-semibold tabular-nums">100°</span>
+              </div>
+              <div class="sub-bar mt-1.5"><span class="bg-accent-gold" style="width: 100%; opacity: .85;"></span></div>
+            </div>
+            
+            <div>
+              <div class="flex justify-between items-baseline text-sm">
+                <span class="font-medium">Sentiment</span>
+                <span class="font-semibold tabular-nums">65°</span>
+              </div>
+              <div class="sub-bar mt-1.5"><span class="bg-accent-gold" style="width: 65%; opacity: .85;"></span></div>
+            </div>
+            
+            <div>
+              <div class="flex justify-between items-baseline text-sm">
+                <span class="font-medium">Liquidity</span>
+                <span class="font-semibold tabular-nums">20°</span>
+              </div>
+              <div class="sub-bar mt-1.5"><span class="bg-accent-gold" style="width: 20%; opacity: .85;"></span></div>
+            </div>
+            
+          </div>
+
+          <!-- Weekly attribution mini-rows -->
+          <div class="pt-4 border-t border-white/50 space-y-1.5">
+            <div class="text-xs uppercase tracking-wider text-ink-muted mb-1">Weekly attribution</div>
+            
+              
+              
+              
+              <div class="attrib-row">
+                <span class="text-ink-soft">Valuation</span>
+                <div class="attrib-bar">
+                  <span class="axis"></span>
+                  
+                    <span class="pos bg-accent-coral" style="left: 50%; width: 0.3174603174602453%;"></span>
+                  
+                </div>
+                <span class="text-right font-medium tabular-nums accent-coral">
+                  +0.0°
+                </span>
+              </div>
+            
+              
+              
+              
+              <div class="attrib-row">
+                <span class="text-ink-soft">Sentiment</span>
+                <div class="attrib-bar">
+                  <span class="axis"></span>
+                  
+                    <span class="pos bg-accent-coral" style="left: 50%; width: 50%;"></span>
+                  
+                </div>
+                <span class="text-right font-medium tabular-nums accent-coral">
+                  +24.6°
+                </span>
+              </div>
+            
+              
+              
+              
+              <div class="attrib-row">
+                <span class="text-ink-soft">Liquidity</span>
+                <div class="attrib-bar">
+                  <span class="axis"></span>
+                  
+                    <span class="pos bg-accent-coral" style="left: 50%; width: 23.126984126984212%;"></span>
+                  
+                </div>
+                <span class="text-right font-medium tabular-nums accent-coral">
+                  +2.9°
+                </span>
+              </div>
+            
+          </div>
+
+          
+        </div>
+        
+      
+        
+        <div id="market-us" class="glass rounded-2xl p-6 relative overflow-hidden flex flex-col gap-5 min-w-0">
+          <!-- top accent stripe -->
+          <div class="absolute top-0 left-0 right-0 h-1 gradient-gold"></div>
+
+          <!-- Header row: market + zone badge + week change -->
+          <div class="flex items-start justify-between">
+            <div>
+              <div class="text-2xl font-bold flex items-center gap-2">🇺🇸 US</div>
+              <div class="text-xs text-ink-muted mt-0.5">United States</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-semibold border border-white/60 bg-white/60 accent-gold">🌤 Neutral</span>
+          </div>
+
+          
+          <div class="flex items-center gap-1.5 text-xs text-ink-muted -mt-3">
+            <span class="material-symbols-outlined text-sm opacity-70">calendar_today</span>
+            Using data 2026-12-31
+            
+            
+          </div>
+          
+
+          <!-- Gauge (Plotly indicator — drawn after page load) -->
+          
+          <div id="gauge_us" class="-mx-2"></div>
+          
+
+          
+          <!-- Historical percentile widget (links to glossary explainer) -->
+          <a href="glossary.en.html#historical-extremes"
+             title="Across every trading day since data started, today ranks at the 9th percentile. Click for the formula and historical extremes."
+             class="group flex items-center justify-between gap-3 -mt-2 px-3 py-2 rounded-xl bg-white/40 hover:bg-white/70 transition border border-white/50">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="material-symbols-outlined text-base accent-gold">history</span>
+              <span class="text-xs uppercase tracking-wider text-ink-muted">Hist. percentile</span>
+              <span class="text-sm font-semibold tabular-nums">P9</span>
+            </div>
+            <div class="flex items-center gap-1 text-[11px] text-ink-muted group-hover:text-ink-soft truncate">
+              <span class="hidden sm:inline truncate">All-time hot 100° · cold 9°</span>
+              <span class="material-symbols-outlined text-sm opacity-60">arrow_outward</span>
+            </div>
+          </a>
+          
+
+          <!-- Sub-temps with plain-language alias (suggestion B) -->
+          <div class="space-y-2.5">
+            
+            <div>
+              <div class="flex justify-between items-baseline text-sm">
+                <span class="font-medium">Valuation</span>
+                <span class="font-semibold tabular-nums">93°</span>
+              </div>
+              <div class="sub-bar mt-1.5"><span class="bg-accent-gold" style="width: 93%; opacity: .85;"></span></div>
+            </div>
+            
+            <div>
+              <div class="flex justify-between items-baseline text-sm">
+                <span class="font-medium">Sentiment</span>
+                <span class="font-semibold tabular-nums">30°</span>
+              </div>
+              <div class="sub-bar mt-1.5"><span class="bg-accent-gold" style="width: 30%; opacity: .85;"></span></div>
+            </div>
+            
+            <div>
+              <div class="flex justify-between items-baseline text-sm">
+                <span class="font-medium">Liquidity</span>
+                <span class="font-semibold tabular-nums">32°</span>
+              </div>
+              <div class="sub-bar mt-1.5"><span class="bg-accent-gold" style="width: 32%; opacity: .85;"></span></div>
+            </div>
+            
+          </div>
+
+          <!-- Weekly attribution mini-rows -->
+          <div class="pt-4 border-t border-white/50 space-y-1.5">
+            <div class="text-xs uppercase tracking-wider text-ink-muted mb-1">Weekly attribution</div>
+            
+              
+              
+              
+              <div class="attrib-row">
+                <span class="text-ink-soft">Valuation</span>
+                <div class="attrib-bar">
+                  <span class="axis"></span>
+                  
+                    <span class="pos bg-accent-coral" style="left: 50%; width: 50%;"></span>
+                  
+                </div>
+                <span class="text-right font-medium tabular-nums accent-coral">
+                  +12.9°
+                </span>
+              </div>
+            
+              
+              
+              
+              <div class="attrib-row">
+                <span class="text-ink-soft">Sentiment</span>
+                <div class="attrib-bar">
+                  <span class="axis"></span>
+                  
+                    <span class="neg bg-accent-navy" style="right: 50%; width: 50%;"></span>
+                  
+                </div>
+                <span class="text-right font-medium tabular-nums accent-navy">
+                  -11.7°
+                </span>
+              </div>
+            
+              
+              
+              
+              <div class="attrib-row">
+                <span class="text-ink-soft">Liquidity</span>
+                <div class="attrib-bar">
+                  <span class="axis"></span>
+                  
+                    <span class="neg bg-accent-navy" style="right: 50%; width: 5.023809523809518%;"></span>
+                  
+                </div>
+                <span class="text-right font-medium tabular-nums accent-navy">
+                  -0.6°
+                </span>
+              </div>
+            
+          </div>
+
+          
+        </div>
+        
+      
+    </div>
+  </section>
+
+  <section id="cn-etf" class="scroll-mt-24" aria-labelledby="cn-etf-title">
+  <h2 id="cn-etf-title" class="text-xl font-bold mb-4 flex items-center gap-2">
+    <span class="material-symbols-outlined accent-navy" aria-hidden="true">monitoring</span>
+    Broad-market ETF activity
+  </h2>
+  
+  <div class="glass rounded-2xl overflow-hidden">
+    <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 p-5 sm:p-6">
+      
+      <div class="rounded-xl bg-white/50 border border-white/60 px-4 py-3">
+        <dt class="text-sm font-semibold text-ink-soft">Sample turnover</dt>
+        <dd class="mt-1 font-bold text-2xl tabular-nums ">
+          484.94
+          <span class="text-xs font-medium text-ink-soft">CNY 100m</span>
+        </dd>
+        <dd class="mt-1 text-xs text-ink-soft">Closing data 2026-12-31 · 6/6</dd>
+      </div>
+      
+      <div class="rounded-xl bg-white/50 border border-white/60 px-4 py-3">
+        <dt class="text-sm font-semibold text-ink-soft">Sample estimated net subscriptions</dt>
+        <dd class="mt-1 font-bold text-2xl tabular-nums accent-coral">
+          +164.95
+          <span class="text-xs font-medium text-ink-soft">CNY 100m</span>
+        </dd>
+        <dd class="mt-1 text-xs text-ink-soft">Share data 2026-12-31 · 6/6</dd>
+      </div>
+      
+    </dl>
+
+    <div class="overflow-x-auto" tabindex="0" role="region" aria-labelledby="cn-etf-title">
+      <table class="w-full text-sm text-right tabular-nums">
+        <thead class="border-y border-white/70 bg-white/40 text-ink-soft text-xs">
+          <tr>
+            <th scope="col" class="px-4 sm:pl-6 py-3 text-left whitespace-nowrap">Tracked index / ETF</th>
+            
+            <th scope="col" class="px-4 py-3 whitespace-nowrap">Daily return</th>
+            
+            <th scope="col" class="px-4 py-3 whitespace-nowrap">Turnover (CNY 100m)</th>
+            
+            <th scope="col" class="px-4 py-3 whitespace-nowrap">vs. prior 20 sessions</th>
+            
+            <th scope="col" class="px-4 py-3 whitespace-nowrap">Shares (100m units)</th>
+            
+            <th scope="col" class="px-4 py-3 whitespace-nowrap">Daily share change (100m units)</th>
+            
+            <th scope="col" class="px-4 py-3 whitespace-nowrap">Est. net subscriptions (CNY 100m)</th>
+            
+          </tr>
+        </thead>
+        
+        <tbody>
+          <tr>
+            <th scope="rowgroup" colspan="7" class="px-4 sm:pl-6 pt-3 pb-1 text-left text-xs font-semibold text-ink-soft">Core broad-market</th>
+          </tr>
+          
+          <tr class="border-b border-white/60 hover:bg-white/40">
+            <th scope="row" class="px-4 sm:pl-6 py-2 text-left whitespace-nowrap">
+              CSI 300 <span class="text-xs text-ink-soft font-normal">510300</span>
+            </th>
+            
+            <td class="px-4 py-2 whitespace-nowrap font-semibold accent-coral">+0.87%</td>
+            
+            <td class="px-4 py-2 whitespace-nowrap ">206.29</td>
+            
+            <td class="px-4 py-2 whitespace-nowrap ">—</td>
+            
+            <td class="px-4 py-2 whitespace-nowrap ">718.50</td>
+            
+            <td class="px-4 py-2 whitespace-nowrap font-semibold accent-coral">+36.09</td>
+            
+            <td class="px-4 py-2 whitespace-nowrap font-semibold accent-coral">+146.78</td>
+            
+          </tr>
+          
+          <tr class="border-b border-white/60 hover:bg-white/40">
+            <th scope="row" class="px-4 sm:pl-6 py-2 text-left whitespace-nowrap">
+              CSI 500 <span class="text-xs text-ink-soft font-normal">510500</span>
+            </th>
+            
+            <td class="px-4 py-2 whitespace-nowrap font-semibold accent-coral">+2.06%</td>
+            
+            <td class="px-4 py-2 whitespace-nowrap ">34.46</td>
+            
+            <td class="px-4 py-2 whitespace-nowrap ">—</td>
+            
+            <td class="px-4 py-2 whitespace-nowrap ">144.83</td>
+            
+            <td class="px-4 py-2 whitespace-nowrap font-semibold accent-coral">+1.09</td>
+            
+            <td class="px-4 py-2 whitespace-nowrap font-semibold accent-coral">+7.06</td>
+            
+          </tr>
+          
+          <tr class="border-b border-white/60 hover:bg-white/40">
+            <th scope="row" class="px-4 sm:pl-6 py-2 text-left whitespace-nowrap">
+              CSI 1000 <span class="text-xs text-ink-soft font-normal">512100</span>
+            </th>
+            
+            <td class="px-4 py-2 whitespace-nowrap font-semibold accent-coral">+2.12%</td>
+            
+            <td class="px-4 py-2 whitespace-nowrap ">32.15</td>
+            
+            <td class="px-4 py-2 whitespace-nowrap ">—</td>
+            
+            <td class="px-4 py-2 whitespace-nowrap ">316.15</td>
+            
+            <td class="px-4 py-2 whitespace-nowrap font-semibold accent-coral">+3.30</td>
+            
+            <td class="px-4 py-2 whitespace-nowrap font-semibold accent-coral">+8.09</td>
+            
+          </tr>
+          
+        </tbody>
+        
+        <tbody>
+          <tr>
+            <th scope="rowgroup" colspan="7" class="px-4 sm:pl-6 pt-3 pb-1 text-left text-xs font-semibold text-ink-soft">A500 sample</th>
+          </tr>
+          
+          <tr class="border-b border-white/60 hover:bg-white/40">
+            <th scope="row" class="px-4 sm:pl-6 py-2 text-left whitespace-nowrap">
+              CSI A500 <span class="text-xs text-ink-soft font-normal">563360</span>
+            </th>
+            
+            <td class="px-4 py-2 whitespace-nowrap font-semibold accent-coral">+1.40%</td>
+            
+            <td class="px-4 py-2 whitespace-nowrap ">63.75</td>
+            
+            <td class="px-4 py-2 whitespace-nowrap ">—</td>
+            
+            <td class="px-4 py-2 whitespace-nowrap ">352.88</td>
+            
+            <td class="px-4 py-2 whitespace-nowrap font-semibold accent-navy">-0.96</td>
+            
+            <td class="px-4 py-2 whitespace-nowrap font-semibold accent-navy">-1.04</td>
+            
+          </tr>
+          
+        </tbody>
+        
+        <tbody>
+          <tr>
+            <th scope="rowgroup" colspan="7" class="px-4 sm:pl-6 pt-3 pb-1 text-left text-xs font-semibold text-ink-soft">Growth segments</th>
+          </tr>
+          
+          <tr class="border-b border-white/60 hover:bg-white/40">
+            <th scope="row" class="px-4 sm:pl-6 py-2 text-left whitespace-nowrap">
+              ChiNext Index <span class="text-xs text-ink-soft font-normal">159915</span>
+            </th>
+            
+            <td class="px-4 py-2 whitespace-nowrap font-semibold accent-coral">+1.40%</td>
+            
+            <td class="px-4 py-2 whitespace-nowrap ">79.95</td>
+            
+            <td class="px-4 py-2 whitespace-nowrap ">—</td>
+            
+            <td class="px-4 py-2 whitespace-nowrap ">692.93</td>
+            
+            <td class="px-4 py-2 whitespace-nowrap font-semibold accent-coral">+6.07</td>
+            
+            <td class="px-4 py-2 whitespace-nowrap font-semibold accent-coral">+13.62</td>
+            
+          </tr>
+          
+          <tr class="border-b border-white/60 hover:bg-white/40">
+            <th scope="row" class="px-4 sm:pl-6 py-2 text-left whitespace-nowrap">
+              STAR 50 <span class="text-xs text-ink-soft font-normal">588000</span>
+            </th>
+            
+            <td class="px-4 py-2 whitespace-nowrap font-semibold accent-coral">+1.63%</td>
+            
+            <td class="px-4 py-2 whitespace-nowrap ">68.33</td>
+            
+            <td class="px-4 py-2 whitespace-nowrap ">—</td>
+            
+            <td class="px-4 py-2 whitespace-nowrap ">1,074.48</td>
+            
+            <td class="px-4 py-2 whitespace-nowrap font-semibold accent-navy">-7.29</td>
+            
+            <td class="px-4 py-2 whitespace-nowrap font-semibold accent-navy">-9.56</td>
+            
+          </tr>
+          
+        </tbody>
+        
+      </table>
+    </div>
+
+    <p class="px-5 sm:px-6 py-4 text-xs text-ink-soft">
+      Sample totals require data for all six ETFs. Estimated net subscriptions use reported share changes × same-day prices.
+      Data source · Tencent quotes and exchange disclosures · <a href="https://dog.etftrack.cc.cd/" class="font-semibold underline underline-offset-2">ETFTrack</a>
+    </p>
+  </div>
+  
+</section>
+
+  
+  <section aria-labelledby="market-observations-title">
+    <h2 id="market-observations-title" class="text-xl font-bold mb-4">Long-term market observations</h2>
+    <div class="glass rounded-2xl overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm tabular-nums">
+          <thead class="border-b border-white/70 bg-white/40 text-xs text-ink-soft">
+            <tr>
+              <th scope="col" class="px-4 py-3 text-left">Indicator</th>
+              <th scope="col" class="px-4 py-3 text-right whitespace-nowrap">Observation period</th>
+              <th scope="col" class="px-4 py-3 text-right whitespace-nowrap">Latest</th>
+              <th scope="col" class="px-4 py-3 text-right whitespace-nowrap">Prior</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+            <tr class="border-b border-white/60">
+              <th scope="row" class="px-4 py-2 text-left font-medium">SSE and SZSE financing balance (CNY 100m)</th>
+              <td class="px-4 py-2 text-right whitespace-nowrap">2026-12-30</td>
+              <td class="px-4 py-2 text-right whitespace-nowrap">21,438.63</td>
+              <td class="px-4 py-2 text-right whitespace-nowrap">21,519.71 (2026-12-29)</td>
+            </tr>
+            
+            <tr class="border-b border-white/60">
+              <th scope="row" class="px-4 py-2 text-left font-medium">Financing / A-share float cap (%)</th>
+              <td class="px-4 py-2 text-right whitespace-nowrap">2026-12-30</td>
+              <td class="px-4 py-2 text-right whitespace-nowrap">2.48</td>
+              <td class="px-4 py-2 text-right whitespace-nowrap">2.50 (2026-12-29)</td>
+            </tr>
+            
+            <tr class="border-b border-white/60">
+              <th scope="row" class="px-4 py-2 text-left font-medium">Financing balance change, 5 sessions (CNY 100m)</th>
+              <td class="px-4 py-2 text-right whitespace-nowrap">2026-12-30</td>
+              <td class="px-4 py-2 text-right whitespace-nowrap">-341.82</td>
+              <td class="px-4 py-2 text-right whitespace-nowrap">-348.86 (2026-12-29)</td>
+            </tr>
+            
+            <tr class="border-b border-white/60">
+              <th scope="row" class="px-4 py-2 text-left font-medium">CSI 300 aggregate TTM P/E (×)</th>
+              <td class="px-4 py-2 text-right whitespace-nowrap">2026-12-31</td>
+              <td class="px-4 py-2 text-right whitespace-nowrap">12.93</td>
+              <td class="px-4 py-2 text-right whitespace-nowrap">12.91 (2026-11-30)</td>
+            </tr>
+            
+            <tr class="border-b border-white/60">
+              <th scope="row" class="px-4 py-2 text-left font-medium">CSI 300 constituent median TTM P/E (×)</th>
+              <td class="px-4 py-2 text-right whitespace-nowrap">2026-12-31</td>
+              <td class="px-4 py-2 text-right whitespace-nowrap">18.57</td>
+              <td class="px-4 py-2 text-right whitespace-nowrap">18.03 (2026-11-30)</td>
+            </tr>
+            
+            <tr class="border-b border-white/60">
+              <th scope="row" class="px-4 py-2 text-left font-medium">US CPI m/m (%, SA)</th>
+              <td class="px-4 py-2 text-right whitespace-nowrap">2026-11</td>
+              <td class="px-4 py-2 text-right whitespace-nowrap">-0.1</td>
+              <td class="px-4 py-2 text-right whitespace-nowrap">0.4 (2026-10)</td>
+            </tr>
+            
+            <tr class="border-b border-white/60">
+              <th scope="row" class="px-4 py-2 text-left font-medium">US nonfarm payrolls m/m (thousands, SA)</th>
+              <td class="px-4 py-2 text-right whitespace-nowrap">2026-11</td>
+              <td class="px-4 py-2 text-right whitespace-nowrap">-6</td>
+              <td class="px-4 py-2 text-right whitespace-nowrap">144 (2026-10)</td>
+            </tr>
+            
+            <tr class="border-b border-white/60">
+              <th scope="row" class="px-4 py-2 text-left font-medium">US CPI m/m first vintage (%)</th>
+              <td class="px-4 py-2 text-right whitespace-nowrap">2026-12-10</td>
+              <td class="px-4 py-2 text-right whitespace-nowrap">-0.1</td>
+              <td class="px-4 py-2 text-right whitespace-nowrap">—</td>
+            </tr>
+            
+            <tr class="border-b border-white/60">
+              <th scope="row" class="px-4 py-2 text-left font-medium">US CPI prior m/m revision (pp)</th>
+              <td class="px-4 py-2 text-right whitespace-nowrap">2026-12-10</td>
+              <td class="px-4 py-2 text-right whitespace-nowrap">0.0</td>
+              <td class="px-4 py-2 text-right whitespace-nowrap">—</td>
+            </tr>
+            
+            <tr class="border-b border-white/60">
+              <th scope="row" class="px-4 py-2 text-left font-medium">US payrolls first vintage (thousands)</th>
+              <td class="px-4 py-2 text-right whitespace-nowrap">2026-12-04</td>
+              <td class="px-4 py-2 text-right whitespace-nowrap">-6</td>
+              <td class="px-4 py-2 text-right whitespace-nowrap">—</td>
+            </tr>
+            
+            <tr class="border-b border-white/60">
+              <th scope="row" class="px-4 py-2 text-left font-medium">US payrolls prior revision (thousands)</th>
+              <td class="px-4 py-2 text-right whitespace-nowrap">2026-12-04</td>
+              <td class="px-4 py-2 text-right whitespace-nowrap">-21</td>
+              <td class="px-4 py-2 text-right whitespace-nowrap">—</td>
+            </tr>
+            
+            <tr class="border-b border-white/60">
+              <th scope="row" class="px-4 py-2 text-left font-medium">Matched window (HSI / CNY vs USD)</th>
+              <td class="px-4 py-2 text-right whitespace-nowrap">2026-12-30 → 2026-12-31</td>
+              <td class="px-4 py-2 text-right whitespace-nowrap">+0.22% / +0.00%</td>
+              <td class="px-4 py-2 text-right whitespace-nowrap">—</td>
+            </tr>
+            
+            <tr class="border-b border-white/60">
+              <th scope="row" class="px-4 py-2 text-left font-medium">Markets on CPI first vintage date</th>
+              <td class="px-4 py-2 text-right whitespace-nowrap">2026-12-10</td>
+              <td class="px-4 py-2 text-right whitespace-nowrap">10Y -0.8 bp · DXY +0.97% · S&P 500 -2.91%</td>
+              <td class="px-4 py-2 text-right whitespace-nowrap">—</td>
+            </tr>
+            
+            <tr class="border-b border-white/60">
+              <th scope="row" class="px-4 py-2 text-left font-medium">Markets on payroll first vintage date</th>
+              <td class="px-4 py-2 text-right whitespace-nowrap">2026-12-04</td>
+              <td class="px-4 py-2 text-right whitespace-nowrap">10Y -5.4 bp · DXY -0.13% · S&P 500 -1.47%</td>
+              <td class="px-4 py-2 text-right whitespace-nowrap">—</td>
+            </tr>
+            
+          </tbody>
+        </table>
+      </div>
+      <p class="p-4 text-xs text-ink-soft">Financing covers eligible instruments on both exchanges and uses same-day A-share float cap. P/E is from Legulegu. US monthly changes use BLS; initial values and revisions use ALFRED. Market changes use shared observation dates.</p>
+    </div>
+  </section>
+  
+
+  <section id="temperature-history">
+    <div class="glass rounded-2xl p-6 relative overflow-hidden min-w-0">
+      <div class="flex items-center justify-between gap-3 flex-wrap">
+        <h3 class="font-bold flex items-center gap-2">
+          <span class="material-symbols-outlined accent-coral">trending_up</span>
+          Long-history temperature
+        </h3>
+        
+      </div>
+      <div id="time_series" class="mt-2"></div>
+    </div>
+  </section>
+
+  
+  <section>
+    <h2 class="text-xl font-bold mb-4 flex items-center gap-2">
+      <span class="material-symbols-outlined">call_split</span>
+      Divergence signals (last 90 days)
+    </h2>
+    
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        
+        <div id="signal-hsi_southbound-2026-12-29" class="glass rounded-2xl p-5 flex gap-4 ring-accent-coral">
+          <div class="shrink-0 flex flex-col items-center gap-2 pt-1">
+            <span class="text-xs uppercase tracking-wider text-ink-muted">Signal strength</span>
+            <div class="stars accent-coral">
+              <span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span>
+              
+            </div>
+            <span class="text-xs font-semibold accent-coral">High</span>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-semibold text-base leading-snug">HSI vs Southbound flow</div>
+                <div class="text-xs text-ink-muted mt-0.5 font-mono">
+                  <code class="px-1.5 py-0.5 rounded bg-white/60 border border-white/60">hsi_southbound</code>
+                  · 2026-12-29
+                </div>
+              </div>
+            </div>
+            <div class="mt-3 text-sm text-ink leading-snug font-medium">HSI ↑ + Southbound net purchases (5D) ↓</div>
+            
+            <div class="mt-1.5 text-sm text-ink-soft leading-relaxed">These indicators usually move together but moved in opposite directions.</div>
+            
+            <div class="mt-3 flex gap-3 text-xs text-ink-muted">
+              <span class="px-2 py-1 rounded bg-white/50 border border-white/60">A +0.50%</span>
+              <span class="px-2 py-1 rounded bg-white/50 border border-white/60">B -219.35%</span>
+            </div>
+          </div>
+        </div>
+        
+        <div id="signal-hsi_southbound-2026-12-11" class="glass rounded-2xl p-5 flex gap-4 ring-accent-coral">
+          <div class="shrink-0 flex flex-col items-center gap-2 pt-1">
+            <span class="text-xs uppercase tracking-wider text-ink-muted">Signal strength</span>
+            <div class="stars accent-coral">
+              <span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span>
+              
+            </div>
+            <span class="text-xs font-semibold accent-coral">High</span>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-semibold text-base leading-snug">HSI vs Southbound flow</div>
+                <div class="text-xs text-ink-muted mt-0.5 font-mono">
+                  <code class="px-1.5 py-0.5 rounded bg-white/60 border border-white/60">hsi_southbound</code>
+                  · 2026-12-11
+                </div>
+              </div>
+            </div>
+            <div class="mt-3 text-sm text-ink leading-snug font-medium">HSI ↓ + Southbound net purchases (5D) ↑</div>
+            
+            <div class="mt-1.5 text-sm text-ink-soft leading-relaxed">These indicators usually move together but moved in opposite directions.</div>
+            
+            <div class="mt-3 flex gap-3 text-xs text-ink-muted">
+              <span class="px-2 py-1 rounded bg-white/50 border border-white/60">A -0.88%</span>
+              <span class="px-2 py-1 rounded bg-white/50 border border-white/60">B +15260.71%</span>
+            </div>
+          </div>
+        </div>
+        
+        <div id="signal-gold_real_rate-2026-11-20" class="glass rounded-2xl p-5 flex gap-4 ring-accent-gold">
+          <div class="shrink-0 flex flex-col items-center gap-2 pt-1">
+            <span class="text-xs uppercase tracking-wider text-ink-muted">Signal strength</span>
+            <div class="stars accent-gold">
+              <span class="on"></span><span class="on"></span><span class="on"></span>
+              <span></span>
+            </div>
+            <span class="text-xs font-semibold accent-gold">Medium</span>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-semibold text-base leading-snug">Gold vs Real yield</div>
+                <div class="text-xs text-ink-muted mt-0.5 font-mono">
+                  <code class="px-1.5 py-0.5 rounded bg-white/60 border border-white/60">gold_real_rate</code>
+                  · 2026-11-20
+                </div>
+              </div>
+            </div>
+            <div class="mt-3 text-sm text-ink leading-snug font-medium">Gold ↓ + Real yield ↓</div>
+            
+            <div class="mt-1.5 text-sm text-ink-soft leading-relaxed">These indicators usually move in opposite directions but moved together.</div>
+            
+            <div class="mt-3 flex gap-3 text-xs text-ink-muted">
+              <span class="px-2 py-1 rounded bg-white/50 border border-white/60">A -4.62%</span>
+              <span class="px-2 py-1 rounded bg-white/50 border border-white/60">B -3.82%</span>
+            </div>
+          </div>
+        </div>
+        
+        <div id="signal-csi300_volume-2026-11-25" class="glass rounded-2xl p-5 flex gap-4 ring-accent-navy">
+          <div class="shrink-0 flex flex-col items-center gap-2 pt-1">
+            <span class="text-xs uppercase tracking-wider text-ink-muted">Signal strength</span>
+            <div class="stars accent-navy">
+              <span class="on"></span><span class="on"></span>
+              <span></span><span></span>
+            </div>
+            <span class="text-xs font-semibold accent-navy">Low</span>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-semibold text-base leading-snug">CSI 300 vs A-share turnover</div>
+                <div class="text-xs text-ink-muted mt-0.5 font-mono">
+                  <code class="px-1.5 py-0.5 rounded bg-white/60 border border-white/60">csi300_volume</code>
+                  · 2026-11-25
+                </div>
+              </div>
+            </div>
+            <div class="mt-3 text-sm text-ink leading-snug font-medium">CSI 300 ↓ + A-share volume (5D mean) ↑</div>
+            
+            <div class="mt-1.5 text-sm text-ink-soft leading-relaxed">These indicators usually move together but moved in opposite directions.</div>
+            
+            <div class="mt-3 flex gap-3 text-xs text-ink-muted">
+              <span class="px-2 py-1 rounded bg-white/50 border border-white/60">A -1.65%</span>
+              <span class="px-2 py-1 rounded bg-white/50 border border-white/60">B +1.94%</span>
+            </div>
+          </div>
+        </div>
+        
+        <div id="signal-sp500_us10y-2026-12-31" class="glass rounded-2xl p-5 flex gap-4 ring-accent-navy">
+          <div class="shrink-0 flex flex-col items-center gap-2 pt-1">
+            <span class="text-xs uppercase tracking-wider text-ink-muted">Signal strength</span>
+            <div class="stars accent-navy">
+              <span class="on"></span><span class="on"></span>
+              <span></span><span></span>
+            </div>
+            <span class="text-xs font-semibold accent-navy">Low</span>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-semibold text-base leading-snug">S&P 500 vs US 10Y</div>
+                <div class="text-xs text-ink-muted mt-0.5 font-mono">
+                  <code class="px-1.5 py-0.5 rounded bg-white/60 border border-white/60">sp500_us10y</code>
+                  · 2026-12-31
+                </div>
+              </div>
+            </div>
+            <div class="mt-3 text-sm text-ink leading-snug font-medium">S&P 500 ↓ + US 10Y yield ↑</div>
+            
+            <div class="mt-1.5 text-sm text-ink-soft leading-relaxed">These indicators usually move together but moved in opposite directions.</div>
+            
+            <div class="mt-3 flex gap-3 text-xs text-ink-muted">
+              <span class="px-2 py-1 rounded bg-white/50 border border-white/60">A -0.90%</span>
+              <span class="px-2 py-1 rounded bg-white/50 border border-white/60">B +2.85%</span>
+            </div>
+          </div>
+        </div>
+        
+        <div id="signal-sp500_vix-2026-10-05" class="glass rounded-2xl p-5 flex gap-4 ring-accent-navy">
+          <div class="shrink-0 flex flex-col items-center gap-2 pt-1">
+            <span class="text-xs uppercase tracking-wider text-ink-muted">Signal strength</span>
+            <div class="stars accent-navy">
+              <span class="on"></span>
+              <span></span><span></span><span></span>
+            </div>
+            <span class="text-xs font-semibold accent-navy">Weak</span>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-semibold text-base leading-snug">S&P 500 vs VIX</div>
+                <div class="text-xs text-ink-muted mt-0.5 font-mono">
+                  <code class="px-1.5 py-0.5 rounded bg-white/60 border border-white/60">sp500_vix</code>
+                  · 2026-10-05
+                </div>
+              </div>
+            </div>
+            <div class="mt-3 text-sm text-ink leading-snug font-medium">S&P 500 ↑ + VIX ↑</div>
+            
+            <div class="mt-1.5 text-sm text-ink-soft leading-relaxed">These indicators usually move in opposite directions but moved together.</div>
+            
+            <div class="mt-3 flex gap-3 text-xs text-ink-muted">
+              <span class="px-2 py-1 rounded bg-white/50 border border-white/60">A +0.66%</span>
+              <span class="px-2 py-1 rounded bg-white/50 border border-white/60">B +1.37%</span>
+            </div>
+          </div>
+        </div>
+        
+        <div id="signal-us10y_dxy-2026-12-17" class="glass rounded-2xl p-5 flex gap-4 ring-accent-navy">
+          <div class="shrink-0 flex flex-col items-center gap-2 pt-1">
+            <span class="text-xs uppercase tracking-wider text-ink-muted">Signal strength</span>
+            <div class="stars accent-navy">
+              <span class="on"></span>
+              <span></span><span></span><span></span>
+            </div>
+            <span class="text-xs font-semibold accent-navy">Weak</span>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-semibold text-base leading-snug">US 10Y yield vs DXY</div>
+                <div class="text-xs text-ink-muted mt-0.5 font-mono">
+                  <code class="px-1.5 py-0.5 rounded bg-white/60 border border-white/60">us10y_dxy</code>
+                  · 2026-12-17
+                </div>
+              </div>
+            </div>
+            <div class="mt-3 text-sm text-ink leading-snug font-medium">US 10Y yield ↑ + DXY ↓</div>
+            
+            <div class="mt-1.5 text-sm text-ink-soft leading-relaxed">These indicators usually move together but moved in opposite directions.</div>
+            
+            <div class="mt-3 flex gap-3 text-xs text-ink-muted">
+              <span class="px-2 py-1 rounded bg-white/50 border border-white/60">A +1.55%</span>
+              <span class="px-2 py-1 rounded bg-white/50 border border-white/60">B -0.53%</span>
+            </div>
+          </div>
+        </div>
+        
+      </div>
+      <details class="mt-5">
+        <summary class="text-sm text-ink-muted hover:text-ink-soft inline-flex items-center gap-1">
+          <span class="material-symbols-outlined text-sm">expand_more</span>
+          Recent divergences (last 90d)
+        </summary>
+        <div class="glass rounded-2xl p-4 mt-3"><div id="divergence"></div></div>
+      </details>
+    
+  </section>
+
+  
+  
+  <section>
+    <details class="glass rounded-2xl">
+      <summary class="px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2 font-semibold">
+          <span class="material-symbols-outlined accent-gold">monitoring</span>
+          Data health
+        </div>
+        <span class="text-xs text-ink-muted">
+          <strong>445</strong> issues
+          (0 fail / 445 warn)
+        </span>
+      </summary>
+      <div class="px-6 pb-6 overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="text-xs uppercase tracking-wider text-ink-muted">
+            <tr>
+              <th class="text-left py-2 pr-4">date</th>
+              <th class="text-left py-2 pr-4">indicator</th>
+              <th class="text-left py-2 pr-4">rule</th>
+              <th class="text-left py-2 pr-4">severity</th>
+              <th class="text-left py-2">detail</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+            <tr class="border-t border-white/40">
+              <td class="py-2 pr-4 text-ink-soft">2026-12-31</td>
+              <td class="py-2 pr-4">us_on_rrp</td>
+              <td class="py-2 pr-4"><code class="text-xs px-1.5 py-0.5 rounded bg-white/60 border border-white/60">jump_5sigma</code></td>
+              <td class="py-2 pr-4">
+                
+                  <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">warn</span>
+                
+              </td>
+              <td class="py-2 text-xs text-ink-muted">pct_change=36.1267 vs roll_std=6.1850</td>
+            </tr>
+            
+            <tr class="border-t border-white/40">
+              <td class="py-2 pr-4 text-ink-soft">2026-12-28</td>
+              <td class="py-2 pr-4">hk_aggregate_balance</td>
+              <td class="py-2 pr-4"><code class="text-xs px-1.5 py-0.5 rounded bg-white/60 border border-white/60">jump_5sigma</code></td>
+              <td class="py-2 pr-4">
+                
+                  <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">warn</span>
+                
+              </td>
+              <td class="py-2 text-xs text-ink-muted">pct_change=0.6513 vs roll_std=0.0877</td>
+            </tr>
+            
+            <tr class="border-t border-white/40">
+              <td class="py-2 pr-4 text-ink-soft">2026-12-17</td>
+              <td class="py-2 pr-4">hk_ewh_yield_ttm</td>
+              <td class="py-2 pr-4"><code class="text-xs px-1.5 py-0.5 rounded bg-white/60 border border-white/60">jump_5sigma</code></td>
+              <td class="py-2 pr-4">
+                
+                  <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">warn</span>
+                
+              </td>
+              <td class="py-2 text-xs text-ink-muted">pct_change=-0.6136 vs roll_std=0.0816</td>
+            </tr>
+            
+            <tr class="border-t border-white/40">
+              <td class="py-2 pr-4 text-ink-soft">2026-12-16</td>
+              <td class="py-2 pr-4">us_on_rrp</td>
+              <td class="py-2 pr-4"><code class="text-xs px-1.5 py-0.5 rounded bg-white/60 border border-white/60">jump_5sigma</code></td>
+              <td class="py-2 pr-4">
+                
+                  <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">warn</span>
+                
+              </td>
+              <td class="py-2 text-xs text-ink-muted">pct_change=28.7319 vs roll_std=4.4451</td>
+            </tr>
+            
+            <tr class="border-t border-white/40">
+              <td class="py-2 pr-4 text-ink-soft">2026-12-15</td>
+              <td class="py-2 pr-4">hk_ewh_yield_ttm</td>
+              <td class="py-2 pr-4"><code class="text-xs px-1.5 py-0.5 rounded bg-white/60 border border-white/60">jump_5sigma</code></td>
+              <td class="py-2 pr-4">
+                
+                  <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">warn</span>
+                
+              </td>
+              <td class="py-2 text-xs text-ink-muted">pct_change=0.1107 vs roll_std=0.0184</td>
+            </tr>
+            
+            <tr class="border-t border-white/40">
+              <td class="py-2 pr-4 text-ink-soft">2026-12-11</td>
+              <td class="py-2 pr-4">cn_south_5d</td>
+              <td class="py-2 pr-4"><code class="text-xs px-1.5 py-0.5 rounded bg-white/60 border border-white/60">jump_5sigma</code></td>
+              <td class="py-2 pr-4">
+                
+                  <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">warn</span>
+                
+              </td>
+              <td class="py-2 text-xs text-ink-muted">pct_change=152.6071 vs roll_std=19.8400</td>
+            </tr>
+            
+            <tr class="border-t border-white/40">
+              <td class="py-2 pr-4 text-ink-soft">2026-12-10</td>
+              <td class="py-2 pr-4">us_sofr</td>
+              <td class="py-2 pr-4"><code class="text-xs px-1.5 py-0.5 rounded bg-white/60 border border-white/60">jump_5sigma</code></td>
+              <td class="py-2 pr-4">
+                
+                  <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">warn</span>
+                
+              </td>
+              <td class="py-2 text-xs text-ink-muted">pct_change=0.0614 vs roll_std=0.0122</td>
+            </tr>
+            
+            <tr class="border-t border-white/40">
+              <td class="py-2 pr-4 text-ink-soft">2026-12-10</td>
+              <td class="py-2 pr-4">us_effr</td>
+              <td class="py-2 pr-4"><code class="text-xs px-1.5 py-0.5 rounded bg-white/60 border border-white/60">jump_5sigma</code></td>
+              <td class="py-2 pr-4">
+                
+                  <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">warn</span>
+                
+              </td>
+              <td class="py-2 text-xs text-ink-muted">pct_change=0.0643 vs roll_std=0.0121</td>
+            </tr>
+            
+            <tr class="border-t border-white/40">
+              <td class="py-2 pr-4 text-ink-soft">2026-11-13</td>
+              <td class="py-2 pr-4">hk_aggregate_balance</td>
+              <td class="py-2 pr-4"><code class="text-xs px-1.5 py-0.5 rounded bg-white/60 border border-white/60">jump_5sigma</code></td>
+              <td class="py-2 pr-4">
+                
+                  <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">warn</span>
+                
+              </td>
+              <td class="py-2 text-xs text-ink-muted">pct_change=-0.1240 vs roll_std=0.0239</td>
+            </tr>
+            
+            <tr class="border-t border-white/40">
+              <td class="py-2 pr-4 text-ink-soft">2026-11-12</td>
+              <td class="py-2 pr-4">hk_aggregate_balance</td>
+              <td class="py-2 pr-4"><code class="text-xs px-1.5 py-0.5 rounded bg-white/60 border border-white/60">jump_5sigma</code></td>
+              <td class="py-2 pr-4">
+                
+                  <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">warn</span>
+                
+              </td>
+              <td class="py-2 text-xs text-ink-muted">pct_change=0.0908 vs roll_std=0.0175</td>
+            </tr>
+            
+            <tr class="border-t border-white/40">
+              <td class="py-2 pr-4 text-ink-soft">2026-11-05</td>
+              <td class="py-2 pr-4">vix</td>
+              <td class="py-2 pr-4"><code class="text-xs px-1.5 py-0.5 rounded bg-white/60 border border-white/60">jump_5sigma</code></td>
+              <td class="py-2 pr-4">
+                
+                  <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">warn</span>
+                
+              </td>
+              <td class="py-2 text-xs text-ink-muted">pct_change=0.6966 vs roll_std=0.1128</td>
+            </tr>
+            
+            <tr class="border-t border-white/40">
+              <td class="py-2 pr-4 text-ink-soft">2026-09-17</td>
+              <td class="py-2 pr-4">us_sofr</td>
+              <td class="py-2 pr-4"><code class="text-xs px-1.5 py-0.5 rounded bg-white/60 border border-white/60">jump_5sigma</code></td>
+              <td class="py-2 pr-4">
+                
+                  <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">warn</span>
+                
+              </td>
+              <td class="py-2 text-xs text-ink-muted">pct_change=0.0635 vs roll_std=0.0101</td>
+            </tr>
+            
+            <tr class="border-t border-white/40">
+              <td class="py-2 pr-4 text-ink-soft">2026-09-17</td>
+              <td class="py-2 pr-4">us_effr</td>
+              <td class="py-2 pr-4"><code class="text-xs px-1.5 py-0.5 rounded bg-white/60 border border-white/60">jump_5sigma</code></td>
+              <td class="py-2 pr-4">
+                
+                  <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">warn</span>
+                
+              </td>
+              <td class="py-2 text-xs text-ink-muted">pct_change=0.0689 vs roll_std=0.0089</td>
+            </tr>
+            
+            <tr class="border-t border-white/40">
+              <td class="py-2 pr-4 text-ink-soft">2026-08-31</td>
+              <td class="py-2 pr-4">us_on_rrp</td>
+              <td class="py-2 pr-4"><code class="text-xs px-1.5 py-0.5 rounded bg-white/60 border border-white/60">jump_5sigma</code></td>
+              <td class="py-2 pr-4">
+                
+                  <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">warn</span>
+                
+              </td>
+              <td class="py-2 text-xs text-ink-muted">pct_change=37.4343 vs roll_std=5.7150</td>
+            </tr>
+            
+            <tr class="border-t border-white/40">
+              <td class="py-2 pr-4 text-ink-soft">2026-07-02</td>
+              <td class="py-2 pr-4">cn_south_5d</td>
+              <td class="py-2 pr-4"><code class="text-xs px-1.5 py-0.5 rounded bg-white/60 border border-white/60">jump_5sigma</code></td>
+              <td class="py-2 pr-4">
+                
+                  <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">warn</span>
+                
+              </td>
+              <td class="py-2 text-xs text-ink-muted">pct_change=249.6109 vs roll_std=32.3618</td>
+            </tr>
+            
+            <tr class="border-t border-white/40">
+              <td class="py-2 pr-4 text-ink-soft">2026-06-15</td>
+              <td class="py-2 pr-4">hk_ewh_yield_ttm</td>
+              <td class="py-2 pr-4"><code class="text-xs px-1.5 py-0.5 rounded bg-white/60 border border-white/60">jump_5sigma</code></td>
+              <td class="py-2 pr-4">
+                
+                  <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">warn</span>
+                
+              </td>
+              <td class="py-2 text-xs text-ink-muted">pct_change=0.3249 vs roll_std=0.0435</td>
+            </tr>
+            
+            <tr class="border-t border-white/40">
+              <td class="py-2 pr-4 text-ink-soft">2026-05-19</td>
+              <td class="py-2 pr-4">us_effr</td>
+              <td class="py-2 pr-4"><code class="text-xs px-1.5 py-0.5 rounded bg-white/60 border border-white/60">jump_5sigma</code></td>
+              <td class="py-2 pr-4">
+                
+                  <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">warn</span>
+                
+              </td>
+              <td class="py-2 text-xs text-ink-muted">pct_change=-0.0028 vs roll_std=0.0005</td>
+            </tr>
+            
+            <tr class="border-t border-white/40">
+              <td class="py-2 pr-4 text-ink-soft">2026-05-07</td>
+              <td class="py-2 pr-4">us_effr</td>
+              <td class="py-2 pr-4"><code class="text-xs px-1.5 py-0.5 rounded bg-white/60 border border-white/60">jump_5sigma</code></td>
+              <td class="py-2 pr-4">
+                
+                  <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">warn</span>
+                
+              </td>
+              <td class="py-2 text-xs text-ink-muted">pct_change=-0.0027 vs roll_std=0.0004</td>
+            </tr>
+            
+            <tr class="border-t border-white/40">
+              <td class="py-2 pr-4 text-ink-soft">2026-04-07</td>
+              <td class="py-2 pr-4">us_on_rrp</td>
+              <td class="py-2 pr-4"><code class="text-xs px-1.5 py-0.5 rounded bg-white/60 border border-white/60">jump_5sigma</code></td>
+              <td class="py-2 pr-4">
+                
+                  <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">warn</span>
+                
+              </td>
+              <td class="py-2 text-xs text-ink-muted">pct_change=66.5991 vs roll_std=8.9437</td>
+            </tr>
+            
+            <tr class="border-t border-white/40">
+              <td class="py-2 pr-4 text-ink-soft">2026-04-01</td>
+              <td class="py-2 pr-4">cn_credit_impulse</td>
+              <td class="py-2 pr-4"><code class="text-xs px-1.5 py-0.5 rounded bg-white/60 border border-white/60">jump_5sigma</code></td>
+              <td class="py-2 pr-4">
+                
+                  <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">warn</span>
+                
+              </td>
+              <td class="py-2 text-xs text-ink-muted">pct_change=11.0902 vs roll_std=1.4401</td>
+            </tr>
+            
+            <tr class="border-t border-white/40">
+              <td class="py-2 pr-4 text-ink-soft">2026-03-31</td>
+              <td class="py-2 pr-4">us_on_rrp</td>
+              <td class="py-2 pr-4"><code class="text-xs px-1.5 py-0.5 rounded bg-white/60 border border-white/60">jump_5sigma</code></td>
+              <td class="py-2 pr-4">
+                
+                  <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">warn</span>
+                
+              </td>
+              <td class="py-2 text-xs text-ink-muted">pct_change=19.9867 vs roll_std=2.6988</td>
+            </tr>
+            
+            <tr class="border-t border-white/40">
+              <td class="py-2 pr-4 text-ink-soft">2026-03-19</td>
+              <td class="py-2 pr-4">cn_credit_impulse</td>
+              <td class="py-2 pr-4"><code class="text-xs px-1.5 py-0.5 rounded bg-white/60 border border-white/60">jump_5sigma</code></td>
+              <td class="py-2 pr-4">
+                
+                  <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">warn</span>
+                
+              </td>
+              <td class="py-2 text-xs text-ink-muted">pct_change=-1.0298 vs roll_std=0.1333</td>
+            </tr>
+            
+            <tr class="border-t border-white/40">
+              <td class="py-2 pr-4 text-ink-soft">2026-02-16</td>
+              <td class="py-2 pr-4">hk_aggregate_balance</td>
+              <td class="py-2 pr-4"><code class="text-xs px-1.5 py-0.5 rounded bg-white/60 border border-white/60">jump_5sigma</code></td>
+              <td class="py-2 pr-4">
+                
+                  <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">warn</span>
+                
+              </td>
+              <td class="py-2 text-xs text-ink-muted">pct_change=0.0878 vs roll_std=0.0158</td>
+            </tr>
+            
+            <tr class="border-t border-white/40">
+              <td class="py-2 pr-4 text-ink-soft">2026-01-30</td>
+              <td class="py-2 pr-4">gold_futures</td>
+              <td class="py-2 pr-4"><code class="text-xs px-1.5 py-0.5 rounded bg-white/60 border border-white/60">jump_5sigma</code></td>
+              <td class="py-2 pr-4">
+                
+                  <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">warn</span>
+                
+              </td>
+              <td class="py-2 text-xs text-ink-muted">pct_change=-0.1078 vs roll_std=0.0201</td>
+            </tr>
+            
+            <tr class="border-t border-white/40">
+              <td class="py-2 pr-4 text-ink-soft">2026-01-04</td>
+              <td class="py-2 pr-4">cn_dr007</td>
+              <td class="py-2 pr-4"><code class="text-xs px-1.5 py-0.5 rounded bg-white/60 border border-white/60">jump_5sigma</code></td>
+              <td class="py-2 pr-4">
+                
+                  <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">warn</span>
+                
+              </td>
+              <td class="py-2 text-xs text-ink-muted">pct_change=-0.2699 vs roll_std=0.0510</td>
+            </tr>
+            
+            <tr class="border-t border-white/40">
+              <td class="py-2 pr-4 text-ink-soft">2025-12-31</td>
+              <td class="py-2 pr-4">cn_dr007</td>
+              <td class="py-2 pr-4"><code class="text-xs px-1.5 py-0.5 rounded bg-white/60 border border-white/60">jump_5sigma</code></td>
+              <td class="py-2 pr-4">
+                
+                  <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">warn</span>
+                
+              </td>
+              <td class="py-2 text-xs text-ink-muted">pct_change=0.2310 vs roll_std=0.0368</td>
+            </tr>
+            
+            <tr class="border-t border-white/40">
+              <td class="py-2 pr-4 text-ink-soft">2025-12-31</td>
+              <td class="py-2 pr-4">hk_aggregate_balance</td>
+              <td class="py-2 pr-4"><code class="text-xs px-1.5 py-0.5 rounded bg-white/60 border border-white/60">jump_5sigma</code></td>
+              <td class="py-2 pr-4">
+                
+                  <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">warn</span>
+                
+              </td>
+              <td class="py-2 text-xs text-ink-muted">pct_change=0.0570 vs roll_std=0.0102</td>
+            </tr>
+            
+            <tr class="border-t border-white/40">
+              <td class="py-2 pr-4 text-ink-soft">2025-12-19</td>
+              <td class="py-2 pr-4">cn_credit_impulse</td>
+              <td class="py-2 pr-4"><code class="text-xs px-1.5 py-0.5 rounded bg-white/60 border border-white/60">jump_5sigma</code></td>
+              <td class="py-2 pr-4">
+                
+                  <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">warn</span>
+                
+              </td>
+              <td class="py-2 text-xs text-ink-muted">pct_change=-0.3799 vs roll_std=0.0526</td>
+            </tr>
+            
+            <tr class="border-t border-white/40">
+              <td class="py-2 pr-4 text-ink-soft">2025-12-17</td>
+              <td class="py-2 pr-4">cn_south_5d</td>
+              <td class="py-2 pr-4"><code class="text-xs px-1.5 py-0.5 rounded bg-white/60 border border-white/60">jump_5sigma</code></td>
+              <td class="py-2 pr-4">
+                
+                  <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">warn</span>
+                
+              </td>
+              <td class="py-2 text-xs text-ink-muted">pct_change=-5.0226 vs roll_std=0.7719</td>
+            </tr>
+            
+            <tr class="border-t border-white/40">
+              <td class="py-2 pr-4 text-ink-soft">2025-12-16</td>
+              <td class="py-2 pr-4">hk_ewh_yield_ttm</td>
+              <td class="py-2 pr-4"><code class="text-xs px-1.5 py-0.5 rounded bg-white/60 border border-white/60">jump_5sigma</code></td>
+              <td class="py-2 pr-4">
+                
+                  <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">warn</span>
+                
+              </td>
+              <td class="py-2 text-xs text-ink-muted">pct_change=0.9755 vs roll_std=0.1265</td>
+            </tr>
+            
+            <tr class="border-t border-white/40">
+              <td class="py-2 pr-4 text-ink-soft">2025-11-20</td>
+              <td class="py-2 pr-4">us_on_rrp</td>
+              <td class="py-2 pr-4"><code class="text-xs px-1.5 py-0.5 rounded bg-white/60 border border-white/60">jump_5sigma</code></td>
+              <td class="py-2 pr-4">
+                
+                  <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">warn</span>
+                
+              </td>
+              <td class="py-2 text-xs text-ink-muted">pct_change=4.7750 vs roll_std=0.9267</td>
+            </tr>
+            
+            <tr class="border-t border-white/40">
+              <td class="py-2 pr-4 text-ink-soft">2025-10-30</td>
+              <td class="py-2 pr-4">us_effr</td>
+              <td class="py-2 pr-4"><code class="text-xs px-1.5 py-0.5 rounded bg-white/60 border border-white/60">jump_5sigma</code></td>
+              <td class="py-2 pr-4">
+                
+                  <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">warn</span>
+                
+              </td>
+              <td class="py-2 text-xs text-ink-muted">pct_change=-0.0607 vs roll_std=0.0108</td>
+            </tr>
+            
+            <tr class="border-t border-white/40">
+              <td class="py-2 pr-4 text-ink-soft">2025-10-27</td>
+              <td class="py-2 pr-4">us_on_rrp</td>
+              <td class="py-2 pr-4"><code class="text-xs px-1.5 py-0.5 rounded bg-white/60 border border-white/60">jump_5sigma</code></td>
+              <td class="py-2 pr-4">
+                
+                  <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">warn</span>
+                
+              </td>
+              <td class="py-2 text-xs text-ink-muted">pct_change=3.3704 vs roll_std=0.6507</td>
+            </tr>
+            
+            <tr class="border-t border-white/40">
+              <td class="py-2 pr-4 text-ink-soft">2025-09-18</td>
+              <td class="py-2 pr-4">us_sofr</td>
+              <td class="py-2 pr-4"><code class="text-xs px-1.5 py-0.5 rounded bg-white/60 border border-white/60">jump_5sigma</code></td>
+              <td class="py-2 pr-4">
+                
+                  <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">warn</span>
+                
+              </td>
+              <td class="py-2 text-xs text-ink-muted">pct_change=-0.0548 vs roll_std=0.0104</td>
+            </tr>
+            
+            <tr class="border-t border-white/40">
+              <td class="py-2 pr-4 text-ink-soft">2025-09-18</td>
+              <td class="py-2 pr-4">us_effr</td>
+              <td class="py-2 pr-4"><code class="text-xs px-1.5 py-0.5 rounded bg-white/60 border border-white/60">jump_5sigma</code></td>
+              <td class="py-2 pr-4">
+                
+                  <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">warn</span>
+                
+              </td>
+              <td class="py-2 text-xs text-ink-muted">pct_change=-0.0577 vs roll_std=0.0075</td>
+            </tr>
+            
+            <tr class="border-t border-white/40">
+              <td class="py-2 pr-4 text-ink-soft">2025-08-15</td>
+              <td class="py-2 pr-4">cn_south_5d</td>
+              <td class="py-2 pr-4"><code class="text-xs px-1.5 py-0.5 rounded bg-white/60 border border-white/60">jump_5sigma</code></td>
+              <td class="py-2 pr-4">
+                
+                  <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">warn</span>
+                
+              </td>
+              <td class="py-2 text-xs text-ink-muted">pct_change=3.4763 vs roll_std=0.5410</td>
+            </tr>
+            
+            <tr class="border-t border-white/40">
+              <td class="py-2 pr-4 text-ink-soft">2025-07-01</td>
+              <td class="py-2 pr-4">cn_credit_impulse</td>
+              <td class="py-2 pr-4"><code class="text-xs px-1.5 py-0.5 rounded bg-white/60 border border-white/60">jump_5sigma</code></td>
+              <td class="py-2 pr-4">
+                
+                  <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">warn</span>
+                
+              </td>
+              <td class="py-2 text-xs text-ink-muted">pct_change=0.3457 vs roll_std=0.0603</td>
+            </tr>
+            
+            <tr class="border-t border-white/40">
+              <td class="py-2 pr-4 text-ink-soft">2025-06-16</td>
+              <td class="py-2 pr-4">hk_ewh_yield_ttm</td>
+              <td class="py-2 pr-4"><code class="text-xs px-1.5 py-0.5 rounded bg-white/60 border border-white/60">jump_5sigma</code></td>
+              <td class="py-2 pr-4">
+                
+                  <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">warn</span>
+                
+              </td>
+              <td class="py-2 text-xs text-ink-muted">pct_change=1.2303 vs roll_std=0.1733</td>
+            </tr>
+            
+            <tr class="border-t border-white/40">
+              <td class="py-2 pr-4 text-ink-soft">2025-06-13</td>
+              <td class="py-2 pr-4">hk_ewh_yield_ttm</td>
+              <td class="py-2 pr-4"><code class="text-xs px-1.5 py-0.5 rounded bg-white/60 border border-white/60">jump_5sigma</code></td>
+              <td class="py-2 pr-4">
+                
+                  <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">warn</span>
+                
+              </td>
+              <td class="py-2 text-xs text-ink-muted">pct_change=-0.4998 vs roll_std=0.0663</td>
+            </tr>
+            
+            <tr class="border-t border-white/40">
+              <td class="py-2 pr-4 text-ink-soft">2025-06-02</td>
+              <td class="py-2 pr-4">hk_hibor_1m</td>
+              <td class="py-2 pr-4"><code class="text-xs px-1.5 py-0.5 rounded bg-white/60 border border-white/60">jump_5sigma</code></td>
+              <td class="py-2 pr-4">
+                
+                  <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">warn</span>
+                
+              </td>
+              <td class="py-2 text-xs text-ink-muted">pct_change=0.5128 vs roll_std=0.0983</td>
+            </tr>
+            
+            <tr class="border-t border-white/40">
+              <td class="py-2 pr-4 text-ink-soft">2025-05-08</td>
+              <td class="py-2 pr-4">hk_hibor_1m</td>
+              <td class="py-2 pr-4"><code class="text-xs px-1.5 py-0.5 rounded bg-white/60 border border-white/60">jump_5sigma</code></td>
+              <td class="py-2 pr-4">
+                
+                  <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">warn</span>
+                
+              </td>
+              <td class="py-2 text-xs text-ink-muted">pct_change=-0.3200 vs roll_std=0.0501</td>
+            </tr>
+            
+            <tr class="border-t border-white/40">
+              <td class="py-2 pr-4 text-ink-soft">2025-05-07</td>
+              <td class="py-2 pr-4">hk_monetary_base</td>
+              <td class="py-2 pr-4"><code class="text-xs px-1.5 py-0.5 rounded bg-white/60 border border-white/60">jump_5sigma</code></td>
+              <td class="py-2 pr-4">
+                
+                  <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">warn</span>
+                
+              </td>
+              <td class="py-2 text-xs text-ink-muted">pct_change=0.0585 vs roll_std=0.0076</td>
+            </tr>
+            
+            <tr class="border-t border-white/40">
+              <td class="py-2 pr-4 text-ink-soft">2025-05-07</td>
+              <td class="py-2 pr-4">hk_aggregate_balance</td>
+              <td class="py-2 pr-4"><code class="text-xs px-1.5 py-0.5 rounded bg-white/60 border border-white/60">jump_5sigma</code></td>
+              <td class="py-2 pr-4">
+                
+                  <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">warn</span>
+                
+              </td>
+              <td class="py-2 text-xs text-ink-muted">pct_change=2.6160 vs roll_std=0.3386</td>
+            </tr>
+            
+            <tr class="border-t border-white/40">
+              <td class="py-2 pr-4 text-ink-soft">2025-05-07</td>
+              <td class="py-2 pr-4">hk_hibor_1m</td>
+              <td class="py-2 pr-4"><code class="text-xs px-1.5 py-0.5 rounded bg-white/60 border border-white/60">jump_5sigma</code></td>
+              <td class="py-2 pr-4">
+                
+                  <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">warn</span>
+                
+              </td>
+              <td class="py-2 text-xs text-ink-muted">pct_change=-0.1573 vs roll_std=0.0291</td>
+            </tr>
+            
+            <tr class="border-t border-white/40">
+              <td class="py-2 pr-4 text-ink-soft">2025-04-29</td>
+              <td class="py-2 pr-4">cn_south_5d</td>
+              <td class="py-2 pr-4"><code class="text-xs px-1.5 py-0.5 rounded bg-white/60 border border-white/60">jump_5sigma</code></td>
+              <td class="py-2 pr-4">
+                
+                  <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">warn</span>
+                
+              </td>
+              <td class="py-2 text-xs text-ink-muted">pct_change=-16.8307 vs roll_std=2.2375</td>
+            </tr>
+            
+            <tr class="border-t border-white/40">
+              <td class="py-2 pr-4 text-ink-soft">2025-04-09</td>
+              <td class="py-2 pr-4">sp500</td>
+              <td class="py-2 pr-4"><code class="text-xs px-1.5 py-0.5 rounded bg-white/60 border border-white/60">jump_5sigma</code></td>
+              <td class="py-2 pr-4">
+                
+                  <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">warn</span>
+                
+              </td>
+              <td class="py-2 text-xs text-ink-muted">pct_change=0.0952 vs roll_std=0.0189</td>
+            </tr>
+            
+            <tr class="border-t border-white/40">
+              <td class="py-2 pr-4 text-ink-soft">2025-04-07</td>
+              <td class="py-2 pr-4">hk_vhsi</td>
+              <td class="py-2 pr-4"><code class="text-xs px-1.5 py-0.5 rounded bg-white/60 border border-white/60">jump_5sigma</code></td>
+              <td class="py-2 pr-4">
+                
+                  <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">warn</span>
+                
+              </td>
+              <td class="py-2 text-xs text-ink-muted">pct_change=0.8967 vs roll_std=0.1220</td>
+            </tr>
+            
+            <tr class="border-t border-white/40">
+              <td class="py-2 pr-4 text-ink-soft">2025-04-07</td>
+              <td class="py-2 pr-4">hsi</td>
+              <td class="py-2 pr-4"><code class="text-xs px-1.5 py-0.5 rounded bg-white/60 border border-white/60">jump_5sigma</code></td>
+              <td class="py-2 pr-4">
+                
+                  <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">warn</span>
+                
+              </td>
+              <td class="py-2 text-xs text-ink-muted">pct_change=-0.1322 vs roll_std=0.0237</td>
+            </tr>
+            
+            <tr class="border-t border-white/40">
+              <td class="py-2 pr-4 text-ink-soft">2025-04-07</td>
+              <td class="py-2 pr-4">csi300</td>
+              <td class="py-2 pr-4"><code class="text-xs px-1.5 py-0.5 rounded bg-white/60 border border-white/60">jump_5sigma</code></td>
+              <td class="py-2 pr-4">
+                
+                  <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">warn</span>
+                
+              </td>
+              <td class="py-2 text-xs text-ink-muted">pct_change=-0.0705 vs roll_std=0.0124</td>
+            </tr>
+            
+            <tr class="border-t border-white/40">
+              <td class="py-2 pr-4 text-ink-soft">2025-04-03</td>
+              <td class="py-2 pr-4">us_hy_oas</td>
+              <td class="py-2 pr-4"><code class="text-xs px-1.5 py-0.5 rounded bg-white/60 border border-white/60">jump_5sigma</code></td>
+              <td class="py-2 pr-4">
+                
+                  <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">warn</span>
+                
+              </td>
+              <td class="py-2 text-xs text-ink-muted">pct_change=0.1725 vs roll_std=0.0318</td>
+            </tr>
+            
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+  
+
+  </div>
+</main>
+
+
+<footer class="max-w-[1280px] mx-auto px-6 mt-16 pt-8 border-t border-black/5 text-xs uppercase tracking-wider text-ink-muted">
+  <div class="flex flex-col sm:flex-row justify-between gap-2">
+    <span>FinSynapse · Plan §11 thermometer</span>
+    <span class="flex items-center gap-1.5">
+      Powered by
+      <a href="https://github.com/chdendi/FinSynapse" target="_blank" rel="noopener"
+         class="inline-flex items-center gap-1 normal-case font-semibold text-ink-soft hover:text-ink transition">
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
+          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+        </svg>
+        FinSynapse
+      </a>
+      <span class="opacity-60">— view on GitHub</span>
+    </span>
+  </div>
+  <div class="text-right mt-1 opacity-60">2027-01-02</div>
+  
+  <div class="text-right mt-1 opacity-60 normal-case tracking-normal">
+    This site uses Microsoft Clarity for anonymous analytics · <a href="https://privacy.microsoft.com/privacystatement" target="_blank" rel="noopener" class="underline hover:text-ink-soft">privacy policy</a>
+  </div>
+  
+</footer>
+
+<script>
+  const PLOT_CFG = { responsive: true, displayModeBar: false };
+  
+  Plotly.newPlot('gauge_cn', {"data": [{"delta": {"decreasing": {"color": "#4A6B7F"}, "increasing": {"color": "#A03A30"}, "reference": 55.914733668474305, "valueformat": ".1f"}, "gauge": {"axis": {"range": [0, 100], "tickcolor": "#8B8578", "tickfont": {"color": "#6D665B"}, "tickwidth": 1}, "bar": {"color": "#B8956A", "thickness": 0.65}, "bgcolor": "rgba(252,250,245,0.6)", "borderwidth": 0, "steps": [{"color": "rgba(91,123,143,0.14)", "range": [0, 30]}, {"color": "rgba(184,149,106,0.13)", "range": [30, 70]}, {"color": "rgba(181,69,58,0.14)", "range": [70, 100]}], "threshold": {"line": {"color": "#1c1b1b", "width": 3}, "thickness": 0.85, "value": 55.634673954175355}}, "mode": "gauge+number+delta", "number": {"font": {"color": "#1c1b1b", "size": 44}, "suffix": "\u00b0"}, "title": {"font": {"color": "#1c1b1b", "size": 18}, "text": "<b>CN</b>"}, "value": 55.634673954175355, "type": "indicator"}], "layout": {"template": {"data": {"histogram2dcontour": [{"type": "histogram2dcontour", "colorbar": {"outlinewidth": 0, "ticks": ""}, "colorscale": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]]}], "choropleth": [{"type": "choropleth", "colorbar": {"outlinewidth": 0, "ticks": ""}}], "histogram2d": [{"type": "histogram2d", "colorbar": {"outlinewidth": 0, "ticks": ""}, "colorscale": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]]}], "heatmap": [{"type": "heatmap", "colorbar": {"outlinewidth": 0, "ticks": ""}, "colorscale": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]]}], "contourcarpet": [{"type": "contourcarpet", "colorbar": {"outlinewidth": 0, "ticks": ""}}], "contour": [{"type": "contour", "colorbar": {"outlinewidth": 0, "ticks": ""}, "colorscale": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]]}], "surface": [{"type": "surface", "colorbar": {"outlinewidth": 0, "ticks": ""}, "colorscale": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]]}], "mesh3d": [{"type": "mesh3d", "colorbar": {"outlinewidth": 0, "ticks": ""}}], "scatter": [{"fillpattern": {"fillmode": "overlay", "size": 10, "solidity": 0.2}, "type": "scatter"}], "parcoords": [{"type": "parcoords", "line": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scatterpolargl": [{"type": "scatterpolargl", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "bar": [{"error_x": {"color": "#2a3f5f"}, "error_y": {"color": "#2a3f5f"}, "marker": {"line": {"color": "#E5ECF6", "width": 0.5}, "pattern": {"fillmode": "overlay", "size": 10, "solidity": 0.2}}, "type": "bar"}], "scattergeo": [{"type": "scattergeo", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scatterpolar": [{"type": "scatterpolar", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "histogram": [{"marker": {"pattern": {"fillmode": "overlay", "size": 10, "solidity": 0.2}}, "type": "histogram"}], "scattergl": [{"type": "scattergl", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scatter3d": [{"type": "scatter3d", "line": {"colorbar": {"outlinewidth": 0, "ticks": ""}}, "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scattermap": [{"type": "scattermap", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scattermapbox": [{"type": "scattermapbox", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scatterternary": [{"type": "scatterternary", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scattercarpet": [{"type": "scattercarpet", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "carpet": [{"aaxis": {"endlinecolor": "#2a3f5f", "gridcolor": "white", "linecolor": "white", "minorgridcolor": "white", "startlinecolor": "#2a3f5f"}, "baxis": {"endlinecolor": "#2a3f5f", "gridcolor": "white", "linecolor": "white", "minorgridcolor": "white", "startlinecolor": "#2a3f5f"}, "type": "carpet"}], "table": [{"cells": {"fill": {"color": "#EBF0F8"}, "line": {"color": "white"}}, "header": {"fill": {"color": "#C8D4E3"}, "line": {"color": "white"}}, "type": "table"}], "barpolar": [{"marker": {"line": {"color": "#E5ECF6", "width": 0.5}, "pattern": {"fillmode": "overlay", "size": 10, "solidity": 0.2}}, "type": "barpolar"}], "pie": [{"automargin": true, "type": "pie"}]}, "layout": {"autotypenumbers": "strict", "colorway": ["#636efa", "#EF553B", "#00cc96", "#ab63fa", "#FFA15A", "#19d3f3", "#FF6692", "#B6E880", "#FF97FF", "#FECB52"], "font": {"color": "#2a3f5f"}, "hovermode": "closest", "hoverlabel": {"align": "left"}, "paper_bgcolor": "white", "plot_bgcolor": "#E5ECF6", "polar": {"bgcolor": "#E5ECF6", "angularaxis": {"gridcolor": "white", "linecolor": "white", "ticks": ""}, "radialaxis": {"gridcolor": "white", "linecolor": "white", "ticks": ""}}, "ternary": {"bgcolor": "#E5ECF6", "aaxis": {"gridcolor": "white", "linecolor": "white", "ticks": ""}, "baxis": {"gridcolor": "white", "linecolor": "white", "ticks": ""}, "caxis": {"gridcolor": "white", "linecolor": "white", "ticks": ""}}, "coloraxis": {"colorbar": {"outlinewidth": 0, "ticks": ""}}, "colorscale": {"sequential": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]], "sequentialminus": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]], "diverging": [[0, "#8e0152"], [0.1, "#c51b7d"], [0.2, "#de77ae"], [0.3, "#f1b6da"], [0.4, "#fde0ef"], [0.5, "#f7f7f7"], [0.6, "#e6f5d0"], [0.7, "#b8e186"], [0.8, "#7fbc41"], [0.9, "#4d9221"], [1, "#276419"]]}, "xaxis": {"gridcolor": "white", "linecolor": "white", "ticks": "", "title": {"standoff": 15}, "zerolinecolor": "white", "automargin": true, "zerolinewidth": 2}, "yaxis": {"gridcolor": "white", "linecolor": "white", "ticks": "", "title": {"standoff": 15}, "zerolinecolor": "white", "automargin": true, "zerolinewidth": 2}, "scene": {"xaxis": {"backgroundcolor": "#E5ECF6", "gridcolor": "white", "linecolor": "white", "showbackground": true, "ticks": "", "zerolinecolor": "white", "gridwidth": 2}, "yaxis": {"backgroundcolor": "#E5ECF6", "gridcolor": "white", "linecolor": "white", "showbackground": true, "ticks": "", "zerolinecolor": "white", "gridwidth": 2}, "zaxis": {"backgroundcolor": "#E5ECF6", "gridcolor": "white", "linecolor": "white", "showbackground": true, "ticks": "", "zerolinecolor": "white", "gridwidth": 2}}, "shapedefaults": {"line": {"color": "#2a3f5f"}}, "annotationdefaults": {"arrowcolor": "#2a3f5f", "arrowhead": 0, "arrowwidth": 1}, "geo": {"bgcolor": "white", "landcolor": "#E5ECF6", "subunitcolor": "white", "showland": true, "showlakes": true, "lakecolor": "white"}, "title": {"x": 0.05}, "mapbox": {"style": "light"}}}, "margin": {"t": 40, "b": 10, "l": 28, "r": 32}, "font": {"family": "Manrope, \"Noto Serif SC\", -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Noto Sans CJK SC\", \"Segoe UI\", Roboto, sans-serif", "color": "#1c1b1b"}, "height": 260, "paper_bgcolor": "rgba(0,0,0,0)"}}.data, {"data": [{"delta": {"decreasing": {"color": "#4A6B7F"}, "increasing": {"color": "#A03A30"}, "reference": 55.914733668474305, "valueformat": ".1f"}, "gauge": {"axis": {"range": [0, 100], "tickcolor": "#8B8578", "tickfont": {"color": "#6D665B"}, "tickwidth": 1}, "bar": {"color": "#B8956A", "thickness": 0.65}, "bgcolor": "rgba(252,250,245,0.6)", "borderwidth": 0, "steps": [{"color": "rgba(91,123,143,0.14)", "range": [0, 30]}, {"color": "rgba(184,149,106,0.13)", "range": [30, 70]}, {"color": "rgba(181,69,58,0.14)", "range": [70, 100]}], "threshold": {"line": {"color": "#1c1b1b", "width": 3}, "thickness": 0.85, "value": 55.634673954175355}}, "mode": "gauge+number+delta", "number": {"font": {"color": "#1c1b1b", "size": 44}, "suffix": "\u00b0"}, "title": {"font": {"color": "#1c1b1b", "size": 18}, "text": "<b>CN</b>"}, "value": 55.634673954175355, "type": "indicator"}], "layout": {"template": {"data": {"histogram2dcontour": [{"type": "histogram2dcontour", "colorbar": {"outlinewidth": 0, "ticks": ""}, "colorscale": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]]}], "choropleth": [{"type": "choropleth", "colorbar": {"outlinewidth": 0, "ticks": ""}}], "histogram2d": [{"type": "histogram2d", "colorbar": {"outlinewidth": 0, "ticks": ""}, "colorscale": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]]}], "heatmap": [{"type": "heatmap", "colorbar": {"outlinewidth": 0, "ticks": ""}, "colorscale": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]]}], "contourcarpet": [{"type": "contourcarpet", "colorbar": {"outlinewidth": 0, "ticks": ""}}], "contour": [{"type": "contour", "colorbar": {"outlinewidth": 0, "ticks": ""}, "colorscale": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]]}], "surface": [{"type": "surface", "colorbar": {"outlinewidth": 0, "ticks": ""}, "colorscale": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]]}], "mesh3d": [{"type": "mesh3d", "colorbar": {"outlinewidth": 0, "ticks": ""}}], "scatter": [{"fillpattern": {"fillmode": "overlay", "size": 10, "solidity": 0.2}, "type": "scatter"}], "parcoords": [{"type": "parcoords", "line": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scatterpolargl": [{"type": "scatterpolargl", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "bar": [{"error_x": {"color": "#2a3f5f"}, "error_y": {"color": "#2a3f5f"}, "marker": {"line": {"color": "#E5ECF6", "width": 0.5}, "pattern": {"fillmode": "overlay", "size": 10, "solidity": 0.2}}, "type": "bar"}], "scattergeo": [{"type": "scattergeo", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scatterpolar": [{"type": "scatterpolar", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "histogram": [{"marker": {"pattern": {"fillmode": "overlay", "size": 10, "solidity": 0.2}}, "type": "histogram"}], "scattergl": [{"type": "scattergl", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scatter3d": [{"type": "scatter3d", "line": {"colorbar": {"outlinewidth": 0, "ticks": ""}}, "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scattermap": [{"type": "scattermap", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scattermapbox": [{"type": "scattermapbox", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scatterternary": [{"type": "scatterternary", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scattercarpet": [{"type": "scattercarpet", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "carpet": [{"aaxis": {"endlinecolor": "#2a3f5f", "gridcolor": "white", "linecolor": "white", "minorgridcolor": "white", "startlinecolor": "#2a3f5f"}, "baxis": {"endlinecolor": "#2a3f5f", "gridcolor": "white", "linecolor": "white", "minorgridcolor": "white", "startlinecolor": "#2a3f5f"}, "type": "carpet"}], "table": [{"cells": {"fill": {"color": "#EBF0F8"}, "line": {"color": "white"}}, "header": {"fill": {"color": "#C8D4E3"}, "line": {"color": "white"}}, "type": "table"}], "barpolar": [{"marker": {"line": {"color": "#E5ECF6", "width": 0.5}, "pattern": {"fillmode": "overlay", "size": 10, "solidity": 0.2}}, "type": "barpolar"}], "pie": [{"automargin": true, "type": "pie"}]}, "layout": {"autotypenumbers": "strict", "colorway": ["#636efa", "#EF553B", "#00cc96", "#ab63fa", "#FFA15A", "#19d3f3", "#FF6692", "#B6E880", "#FF97FF", "#FECB52"], "font": {"color": "#2a3f5f"}, "hovermode": "closest", "hoverlabel": {"align": "left"}, "paper_bgcolor": "white", "plot_bgcolor": "#E5ECF6", "polar": {"bgcolor": "#E5ECF6", "angularaxis": {"gridcolor": "white", "linecolor": "white", "ticks": ""}, "radialaxis": {"gridcolor": "white", "linecolor": "white", "ticks": ""}}, "ternary": {"bgcolor": "#E5ECF6", "aaxis": {"gridcolor": "white", "linecolor": "white", "ticks": ""}, "baxis": {"gridcolor": "white", "linecolor": "white", "ticks": ""}, "caxis": {"gridcolor": "white", "linecolor": "white", "ticks": ""}}, "coloraxis": {"colorbar": {"outlinewidth": 0, "ticks": ""}}, "colorscale": {"sequential": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]], "sequentialminus": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]], "diverging": [[0, "#8e0152"], [0.1, "#c51b7d"], [0.2, "#de77ae"], [0.3, "#f1b6da"], [0.4, "#fde0ef"], [0.5, "#f7f7f7"], [0.6, "#e6f5d0"], [0.7, "#b8e186"], [0.8, "#7fbc41"], [0.9, "#4d9221"], [1, "#276419"]]}, "xaxis": {"gridcolor": "white", "linecolor": "white", "ticks": "", "title": {"standoff": 15}, "zerolinecolor": "white", "automargin": true, "zerolinewidth": 2}, "yaxis": {"gridcolor": "white", "linecolor": "white", "ticks": "", "title": {"standoff": 15}, "zerolinecolor": "white", "automargin": true, "zerolinewidth": 2}, "scene": {"xaxis": {"backgroundcolor": "#E5ECF6", "gridcolor": "white", "linecolor": "white", "showbackground": true, "ticks": "", "zerolinecolor": "white", "gridwidth": 2}, "yaxis": {"backgroundcolor": "#E5ECF6", "gridcolor": "white", "linecolor": "white", "showbackground": true, "ticks": "", "zerolinecolor": "white", "gridwidth": 2}, "zaxis": {"backgroundcolor": "#E5ECF6", "gridcolor": "white", "linecolor": "white", "showbackground": true, "ticks": "", "zerolinecolor": "white", "gridwidth": 2}}, "shapedefaults": {"line": {"color": "#2a3f5f"}}, "annotationdefaults": {"arrowcolor": "#2a3f5f", "arrowhead": 0, "arrowwidth": 1}, "geo": {"bgcolor": "white", "landcolor": "#E5ECF6", "subunitcolor": "white", "showland": true, "showlakes": true, "lakecolor": "white"}, "title": {"x": 0.05}, "mapbox": {"style": "light"}}}, "margin": {"t": 40, "b": 10, "l": 28, "r": 32}, "font": {"family": "Manrope, \"Noto Serif SC\", -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Noto Sans CJK SC\", \"Segoe UI\", Roboto, sans-serif", "color": "#1c1b1b"}, "height": 260, "paper_bgcolor": "rgba(0,0,0,0)"}}.layout, PLOT_CFG);
+  
+  Plotly.newPlot('gauge_hk', {"data": [{"delta": {"decreasing": {"color": "#4A6B7F"}, "increasing": {"color": "#A03A30"}, "reference": 40.58730158730158, "valueformat": ".1f"}, "gauge": {"axis": {"range": [0, 100], "tickcolor": "#8B8578", "tickfont": {"color": "#6D665B"}, "tickwidth": 1}, "bar": {"color": "#B8956A", "thickness": 0.65}, "bgcolor": "rgba(252,250,245,0.6)", "borderwidth": 0, "steps": [{"color": "rgba(91,123,143,0.14)", "range": [0, 30]}, {"color": "rgba(184,149,106,0.13)", "range": [30, 70]}, {"color": "rgba(181,69,58,0.14)", "range": [70, 100]}], "threshold": {"line": {"color": "#1c1b1b", "width": 3}, "thickness": 0.85, "value": 65.1904761904762}}, "mode": "gauge+number+delta", "number": {"font": {"color": "#1c1b1b", "size": 44}, "suffix": "\u00b0"}, "title": {"font": {"color": "#1c1b1b", "size": 18}, "text": "<b>HK</b>"}, "value": 65.1904761904762, "type": "indicator"}], "layout": {"template": {"data": {"histogram2dcontour": [{"type": "histogram2dcontour", "colorbar": {"outlinewidth": 0, "ticks": ""}, "colorscale": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]]}], "choropleth": [{"type": "choropleth", "colorbar": {"outlinewidth": 0, "ticks": ""}}], "histogram2d": [{"type": "histogram2d", "colorbar": {"outlinewidth": 0, "ticks": ""}, "colorscale": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]]}], "heatmap": [{"type": "heatmap", "colorbar": {"outlinewidth": 0, "ticks": ""}, "colorscale": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]]}], "contourcarpet": [{"type": "contourcarpet", "colorbar": {"outlinewidth": 0, "ticks": ""}}], "contour": [{"type": "contour", "colorbar": {"outlinewidth": 0, "ticks": ""}, "colorscale": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]]}], "surface": [{"type": "surface", "colorbar": {"outlinewidth": 0, "ticks": ""}, "colorscale": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]]}], "mesh3d": [{"type": "mesh3d", "colorbar": {"outlinewidth": 0, "ticks": ""}}], "scatter": [{"fillpattern": {"fillmode": "overlay", "size": 10, "solidity": 0.2}, "type": "scatter"}], "parcoords": [{"type": "parcoords", "line": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scatterpolargl": [{"type": "scatterpolargl", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "bar": [{"error_x": {"color": "#2a3f5f"}, "error_y": {"color": "#2a3f5f"}, "marker": {"line": {"color": "#E5ECF6", "width": 0.5}, "pattern": {"fillmode": "overlay", "size": 10, "solidity": 0.2}}, "type": "bar"}], "scattergeo": [{"type": "scattergeo", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scatterpolar": [{"type": "scatterpolar", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "histogram": [{"marker": {"pattern": {"fillmode": "overlay", "size": 10, "solidity": 0.2}}, "type": "histogram"}], "scattergl": [{"type": "scattergl", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scatter3d": [{"type": "scatter3d", "line": {"colorbar": {"outlinewidth": 0, "ticks": ""}}, "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scattermap": [{"type": "scattermap", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scattermapbox": [{"type": "scattermapbox", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scatterternary": [{"type": "scatterternary", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scattercarpet": [{"type": "scattercarpet", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "carpet": [{"aaxis": {"endlinecolor": "#2a3f5f", "gridcolor": "white", "linecolor": "white", "minorgridcolor": "white", "startlinecolor": "#2a3f5f"}, "baxis": {"endlinecolor": "#2a3f5f", "gridcolor": "white", "linecolor": "white", "minorgridcolor": "white", "startlinecolor": "#2a3f5f"}, "type": "carpet"}], "table": [{"cells": {"fill": {"color": "#EBF0F8"}, "line": {"color": "white"}}, "header": {"fill": {"color": "#C8D4E3"}, "line": {"color": "white"}}, "type": "table"}], "barpolar": [{"marker": {"line": {"color": "#E5ECF6", "width": 0.5}, "pattern": {"fillmode": "overlay", "size": 10, "solidity": 0.2}}, "type": "barpolar"}], "pie": [{"automargin": true, "type": "pie"}]}, "layout": {"autotypenumbers": "strict", "colorway": ["#636efa", "#EF553B", "#00cc96", "#ab63fa", "#FFA15A", "#19d3f3", "#FF6692", "#B6E880", "#FF97FF", "#FECB52"], "font": {"color": "#2a3f5f"}, "hovermode": "closest", "hoverlabel": {"align": "left"}, "paper_bgcolor": "white", "plot_bgcolor": "#E5ECF6", "polar": {"bgcolor": "#E5ECF6", "angularaxis": {"gridcolor": "white", "linecolor": "white", "ticks": ""}, "radialaxis": {"gridcolor": "white", "linecolor": "white", "ticks": ""}}, "ternary": {"bgcolor": "#E5ECF6", "aaxis": {"gridcolor": "white", "linecolor": "white", "ticks": ""}, "baxis": {"gridcolor": "white", "linecolor": "white", "ticks": ""}, "caxis": {"gridcolor": "white", "linecolor": "white", "ticks": ""}}, "coloraxis": {"colorbar": {"outlinewidth": 0, "ticks": ""}}, "colorscale": {"sequential": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]], "sequentialminus": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]], "diverging": [[0, "#8e0152"], [0.1, "#c51b7d"], [0.2, "#de77ae"], [0.3, "#f1b6da"], [0.4, "#fde0ef"], [0.5, "#f7f7f7"], [0.6, "#e6f5d0"], [0.7, "#b8e186"], [0.8, "#7fbc41"], [0.9, "#4d9221"], [1, "#276419"]]}, "xaxis": {"gridcolor": "white", "linecolor": "white", "ticks": "", "title": {"standoff": 15}, "zerolinecolor": "white", "automargin": true, "zerolinewidth": 2}, "yaxis": {"gridcolor": "white", "linecolor": "white", "ticks": "", "title": {"standoff": 15}, "zerolinecolor": "white", "automargin": true, "zerolinewidth": 2}, "scene": {"xaxis": {"backgroundcolor": "#E5ECF6", "gridcolor": "white", "linecolor": "white", "showbackground": true, "ticks": "", "zerolinecolor": "white", "gridwidth": 2}, "yaxis": {"backgroundcolor": "#E5ECF6", "gridcolor": "white", "linecolor": "white", "showbackground": true, "ticks": "", "zerolinecolor": "white", "gridwidth": 2}, "zaxis": {"backgroundcolor": "#E5ECF6", "gridcolor": "white", "linecolor": "white", "showbackground": true, "ticks": "", "zerolinecolor": "white", "gridwidth": 2}}, "shapedefaults": {"line": {"color": "#2a3f5f"}}, "annotationdefaults": {"arrowcolor": "#2a3f5f", "arrowhead": 0, "arrowwidth": 1}, "geo": {"bgcolor": "white", "landcolor": "#E5ECF6", "subunitcolor": "white", "showland": true, "showlakes": true, "lakecolor": "white"}, "title": {"x": 0.05}, "mapbox": {"style": "light"}}}, "margin": {"t": 40, "b": 10, "l": 28, "r": 32}, "font": {"family": "Manrope, \"Noto Serif SC\", -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Noto Sans CJK SC\", \"Segoe UI\", Roboto, sans-serif", "color": "#1c1b1b"}, "height": 260, "paper_bgcolor": "rgba(0,0,0,0)"}}.data, {"data": [{"delta": {"decreasing": {"color": "#4A6B7F"}, "increasing": {"color": "#A03A30"}, "reference": 40.58730158730158, "valueformat": ".1f"}, "gauge": {"axis": {"range": [0, 100], "tickcolor": "#8B8578", "tickfont": {"color": "#6D665B"}, "tickwidth": 1}, "bar": {"color": "#B8956A", "thickness": 0.65}, "bgcolor": "rgba(252,250,245,0.6)", "borderwidth": 0, "steps": [{"color": "rgba(91,123,143,0.14)", "range": [0, 30]}, {"color": "rgba(184,149,106,0.13)", "range": [30, 70]}, {"color": "rgba(181,69,58,0.14)", "range": [70, 100]}], "threshold": {"line": {"color": "#1c1b1b", "width": 3}, "thickness": 0.85, "value": 65.1904761904762}}, "mode": "gauge+number+delta", "number": {"font": {"color": "#1c1b1b", "size": 44}, "suffix": "\u00b0"}, "title": {"font": {"color": "#1c1b1b", "size": 18}, "text": "<b>HK</b>"}, "value": 65.1904761904762, "type": "indicator"}], "layout": {"template": {"data": {"histogram2dcontour": [{"type": "histogram2dcontour", "colorbar": {"outlinewidth": 0, "ticks": ""}, "colorscale": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]]}], "choropleth": [{"type": "choropleth", "colorbar": {"outlinewidth": 0, "ticks": ""}}], "histogram2d": [{"type": "histogram2d", "colorbar": {"outlinewidth": 0, "ticks": ""}, "colorscale": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]]}], "heatmap": [{"type": "heatmap", "colorbar": {"outlinewidth": 0, "ticks": ""}, "colorscale": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]]}], "contourcarpet": [{"type": "contourcarpet", "colorbar": {"outlinewidth": 0, "ticks": ""}}], "contour": [{"type": "contour", "colorbar": {"outlinewidth": 0, "ticks": ""}, "colorscale": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]]}], "surface": [{"type": "surface", "colorbar": {"outlinewidth": 0, "ticks": ""}, "colorscale": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]]}], "mesh3d": [{"type": "mesh3d", "colorbar": {"outlinewidth": 0, "ticks": ""}}], "scatter": [{"fillpattern": {"fillmode": "overlay", "size": 10, "solidity": 0.2}, "type": "scatter"}], "parcoords": [{"type": "parcoords", "line": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scatterpolargl": [{"type": "scatterpolargl", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "bar": [{"error_x": {"color": "#2a3f5f"}, "error_y": {"color": "#2a3f5f"}, "marker": {"line": {"color": "#E5ECF6", "width": 0.5}, "pattern": {"fillmode": "overlay", "size": 10, "solidity": 0.2}}, "type": "bar"}], "scattergeo": [{"type": "scattergeo", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scatterpolar": [{"type": "scatterpolar", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "histogram": [{"marker": {"pattern": {"fillmode": "overlay", "size": 10, "solidity": 0.2}}, "type": "histogram"}], "scattergl": [{"type": "scattergl", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scatter3d": [{"type": "scatter3d", "line": {"colorbar": {"outlinewidth": 0, "ticks": ""}}, "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scattermap": [{"type": "scattermap", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scattermapbox": [{"type": "scattermapbox", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scatterternary": [{"type": "scatterternary", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scattercarpet": [{"type": "scattercarpet", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "carpet": [{"aaxis": {"endlinecolor": "#2a3f5f", "gridcolor": "white", "linecolor": "white", "minorgridcolor": "white", "startlinecolor": "#2a3f5f"}, "baxis": {"endlinecolor": "#2a3f5f", "gridcolor": "white", "linecolor": "white", "minorgridcolor": "white", "startlinecolor": "#2a3f5f"}, "type": "carpet"}], "table": [{"cells": {"fill": {"color": "#EBF0F8"}, "line": {"color": "white"}}, "header": {"fill": {"color": "#C8D4E3"}, "line": {"color": "white"}}, "type": "table"}], "barpolar": [{"marker": {"line": {"color": "#E5ECF6", "width": 0.5}, "pattern": {"fillmode": "overlay", "size": 10, "solidity": 0.2}}, "type": "barpolar"}], "pie": [{"automargin": true, "type": "pie"}]}, "layout": {"autotypenumbers": "strict", "colorway": ["#636efa", "#EF553B", "#00cc96", "#ab63fa", "#FFA15A", "#19d3f3", "#FF6692", "#B6E880", "#FF97FF", "#FECB52"], "font": {"color": "#2a3f5f"}, "hovermode": "closest", "hoverlabel": {"align": "left"}, "paper_bgcolor": "white", "plot_bgcolor": "#E5ECF6", "polar": {"bgcolor": "#E5ECF6", "angularaxis": {"gridcolor": "white", "linecolor": "white", "ticks": ""}, "radialaxis": {"gridcolor": "white", "linecolor": "white", "ticks": ""}}, "ternary": {"bgcolor": "#E5ECF6", "aaxis": {"gridcolor": "white", "linecolor": "white", "ticks": ""}, "baxis": {"gridcolor": "white", "linecolor": "white", "ticks": ""}, "caxis": {"gridcolor": "white", "linecolor": "white", "ticks": ""}}, "coloraxis": {"colorbar": {"outlinewidth": 0, "ticks": ""}}, "colorscale": {"sequential": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]], "sequentialminus": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]], "diverging": [[0, "#8e0152"], [0.1, "#c51b7d"], [0.2, "#de77ae"], [0.3, "#f1b6da"], [0.4, "#fde0ef"], [0.5, "#f7f7f7"], [0.6, "#e6f5d0"], [0.7, "#b8e186"], [0.8, "#7fbc41"], [0.9, "#4d9221"], [1, "#276419"]]}, "xaxis": {"gridcolor": "white", "linecolor": "white", "ticks": "", "title": {"standoff": 15}, "zerolinecolor": "white", "automargin": true, "zerolinewidth": 2}, "yaxis": {"gridcolor": "white", "linecolor": "white", "ticks": "", "title": {"standoff": 15}, "zerolinecolor": "white", "automargin": true, "zerolinewidth": 2}, "scene": {"xaxis": {"backgroundcolor": "#E5ECF6", "gridcolor": "white", "linecolor": "white", "showbackground": true, "ticks": "", "zerolinecolor": "white", "gridwidth": 2}, "yaxis": {"backgroundcolor": "#E5ECF6", "gridcolor": "white", "linecolor": "white", "showbackground": true, "ticks": "", "zerolinecolor": "white", "gridwidth": 2}, "zaxis": {"backgroundcolor": "#E5ECF6", "gridcolor": "white", "linecolor": "white", "showbackground": true, "ticks": "", "zerolinecolor": "white", "gridwidth": 2}}, "shapedefaults": {"line": {"color": "#2a3f5f"}}, "annotationdefaults": {"arrowcolor": "#2a3f5f", "arrowhead": 0, "arrowwidth": 1}, "geo": {"bgcolor": "white", "landcolor": "#E5ECF6", "subunitcolor": "white", "showland": true, "showlakes": true, "lakecolor": "white"}, "title": {"x": 0.05}, "mapbox": {"style": "light"}}}, "margin": {"t": 40, "b": 10, "l": 28, "r": 32}, "font": {"family": "Manrope, \"Noto Serif SC\", -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Noto Sans CJK SC\", \"Segoe UI\", Roboto, sans-serif", "color": "#1c1b1b"}, "height": 260, "paper_bgcolor": "rgba(0,0,0,0)"}}.layout, PLOT_CFG);
+  
+  Plotly.newPlot('gauge_us', {"data": [{"delta": {"decreasing": {"color": "#4A6B7F"}, "increasing": {"color": "#A03A30"}, "reference": 41.84098530577403, "valueformat": ".1f"}, "gauge": {"axis": {"range": [0, 100], "tickcolor": "#8B8578", "tickfont": {"color": "#6D665B"}, "tickwidth": 1}, "bar": {"color": "#B8956A", "thickness": 0.65}, "bgcolor": "rgba(252,250,245,0.6)", "borderwidth": 0, "steps": [{"color": "rgba(91,123,143,0.14)", "range": [0, 30]}, {"color": "rgba(184,149,106,0.13)", "range": [30, 70]}, {"color": "rgba(181,69,58,0.14)", "range": [70, 100]}], "threshold": {"line": {"color": "#1c1b1b", "width": 3}, "thickness": 0.85, "value": 32.37103174603175}}, "mode": "gauge+number+delta", "number": {"font": {"color": "#1c1b1b", "size": 44}, "suffix": "\u00b0"}, "title": {"font": {"color": "#1c1b1b", "size": 18}, "text": "<b>US</b>"}, "value": 32.37103174603175, "type": "indicator"}], "layout": {"template": {"data": {"histogram2dcontour": [{"type": "histogram2dcontour", "colorbar": {"outlinewidth": 0, "ticks": ""}, "colorscale": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]]}], "choropleth": [{"type": "choropleth", "colorbar": {"outlinewidth": 0, "ticks": ""}}], "histogram2d": [{"type": "histogram2d", "colorbar": {"outlinewidth": 0, "ticks": ""}, "colorscale": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]]}], "heatmap": [{"type": "heatmap", "colorbar": {"outlinewidth": 0, "ticks": ""}, "colorscale": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]]}], "contourcarpet": [{"type": "contourcarpet", "colorbar": {"outlinewidth": 0, "ticks": ""}}], "contour": [{"type": "contour", "colorbar": {"outlinewidth": 0, "ticks": ""}, "colorscale": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]]}], "surface": [{"type": "surface", "colorbar": {"outlinewidth": 0, "ticks": ""}, "colorscale": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]]}], "mesh3d": [{"type": "mesh3d", "colorbar": {"outlinewidth": 0, "ticks": ""}}], "scatter": [{"fillpattern": {"fillmode": "overlay", "size": 10, "solidity": 0.2}, "type": "scatter"}], "parcoords": [{"type": "parcoords", "line": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scatterpolargl": [{"type": "scatterpolargl", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "bar": [{"error_x": {"color": "#2a3f5f"}, "error_y": {"color": "#2a3f5f"}, "marker": {"line": {"color": "#E5ECF6", "width": 0.5}, "pattern": {"fillmode": "overlay", "size": 10, "solidity": 0.2}}, "type": "bar"}], "scattergeo": [{"type": "scattergeo", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scatterpolar": [{"type": "scatterpolar", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "histogram": [{"marker": {"pattern": {"fillmode": "overlay", "size": 10, "solidity": 0.2}}, "type": "histogram"}], "scattergl": [{"type": "scattergl", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scatter3d": [{"type": "scatter3d", "line": {"colorbar": {"outlinewidth": 0, "ticks": ""}}, "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scattermap": [{"type": "scattermap", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scattermapbox": [{"type": "scattermapbox", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scatterternary": [{"type": "scatterternary", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scattercarpet": [{"type": "scattercarpet", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "carpet": [{"aaxis": {"endlinecolor": "#2a3f5f", "gridcolor": "white", "linecolor": "white", "minorgridcolor": "white", "startlinecolor": "#2a3f5f"}, "baxis": {"endlinecolor": "#2a3f5f", "gridcolor": "white", "linecolor": "white", "minorgridcolor": "white", "startlinecolor": "#2a3f5f"}, "type": "carpet"}], "table": [{"cells": {"fill": {"color": "#EBF0F8"}, "line": {"color": "white"}}, "header": {"fill": {"color": "#C8D4E3"}, "line": {"color": "white"}}, "type": "table"}], "barpolar": [{"marker": {"line": {"color": "#E5ECF6", "width": 0.5}, "pattern": {"fillmode": "overlay", "size": 10, "solidity": 0.2}}, "type": "barpolar"}], "pie": [{"automargin": true, "type": "pie"}]}, "layout": {"autotypenumbers": "strict", "colorway": ["#636efa", "#EF553B", "#00cc96", "#ab63fa", "#FFA15A", "#19d3f3", "#FF6692", "#B6E880", "#FF97FF", "#FECB52"], "font": {"color": "#2a3f5f"}, "hovermode": "closest", "hoverlabel": {"align": "left"}, "paper_bgcolor": "white", "plot_bgcolor": "#E5ECF6", "polar": {"bgcolor": "#E5ECF6", "angularaxis": {"gridcolor": "white", "linecolor": "white", "ticks": ""}, "radialaxis": {"gridcolor": "white", "linecolor": "white", "ticks": ""}}, "ternary": {"bgcolor": "#E5ECF6", "aaxis": {"gridcolor": "white", "linecolor": "white", "ticks": ""}, "baxis": {"gridcolor": "white", "linecolor": "white", "ticks": ""}, "caxis": {"gridcolor": "white", "linecolor": "white", "ticks": ""}}, "coloraxis": {"colorbar": {"outlinewidth": 0, "ticks": ""}}, "colorscale": {"sequential": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]], "sequentialminus": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]], "diverging": [[0, "#8e0152"], [0.1, "#c51b7d"], [0.2, "#de77ae"], [0.3, "#f1b6da"], [0.4, "#fde0ef"], [0.5, "#f7f7f7"], [0.6, "#e6f5d0"], [0.7, "#b8e186"], [0.8, "#7fbc41"], [0.9, "#4d9221"], [1, "#276419"]]}, "xaxis": {"gridcolor": "white", "linecolor": "white", "ticks": "", "title": {"standoff": 15}, "zerolinecolor": "white", "automargin": true, "zerolinewidth": 2}, "yaxis": {"gridcolor": "white", "linecolor": "white", "ticks": "", "title": {"standoff": 15}, "zerolinecolor": "white", "automargin": true, "zerolinewidth": 2}, "scene": {"xaxis": {"backgroundcolor": "#E5ECF6", "gridcolor": "white", "linecolor": "white", "showbackground": true, "ticks": "", "zerolinecolor": "white", "gridwidth": 2}, "yaxis": {"backgroundcolor": "#E5ECF6", "gridcolor": "white", "linecolor": "white", "showbackground": true, "ticks": "", "zerolinecolor": "white", "gridwidth": 2}, "zaxis": {"backgroundcolor": "#E5ECF6", "gridcolor": "white", "linecolor": "white", "showbackground": true, "ticks": "", "zerolinecolor": "white", "gridwidth": 2}}, "shapedefaults": {"line": {"color": "#2a3f5f"}}, "annotationdefaults": {"arrowcolor": "#2a3f5f", "arrowhead": 0, "arrowwidth": 1}, "geo": {"bgcolor": "white", "landcolor": "#E5ECF6", "subunitcolor": "white", "showland": true, "showlakes": true, "lakecolor": "white"}, "title": {"x": 0.05}, "mapbox": {"style": "light"}}}, "margin": {"t": 40, "b": 10, "l": 28, "r": 32}, "font": {"family": "Manrope, \"Noto Serif SC\", -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Noto Sans CJK SC\", \"Segoe UI\", Roboto, sans-serif", "color": "#1c1b1b"}, "height": 260, "paper_bgcolor": "rgba(0,0,0,0)"}}.data, {"data": [{"delta": {"decreasing": {"color": "#4A6B7F"}, "increasing": {"color": "#A03A30"}, "reference": 41.84098530577403, "valueformat": ".1f"}, "gauge": {"axis": {"range": [0, 100], "tickcolor": "#8B8578", "tickfont": {"color": "#6D665B"}, "tickwidth": 1}, "bar": {"color": "#B8956A", "thickness": 0.65}, "bgcolor": "rgba(252,250,245,0.6)", "borderwidth": 0, "steps": [{"color": "rgba(91,123,143,0.14)", "range": [0, 30]}, {"color": "rgba(184,149,106,0.13)", "range": [30, 70]}, {"color": "rgba(181,69,58,0.14)", "range": [70, 100]}], "threshold": {"line": {"color": "#1c1b1b", "width": 3}, "thickness": 0.85, "value": 32.37103174603175}}, "mode": "gauge+number+delta", "number": {"font": {"color": "#1c1b1b", "size": 44}, "suffix": "\u00b0"}, "title": {"font": {"color": "#1c1b1b", "size": 18}, "text": "<b>US</b>"}, "value": 32.37103174603175, "type": "indicator"}], "layout": {"template": {"data": {"histogram2dcontour": [{"type": "histogram2dcontour", "colorbar": {"outlinewidth": 0, "ticks": ""}, "colorscale": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]]}], "choropleth": [{"type": "choropleth", "colorbar": {"outlinewidth": 0, "ticks": ""}}], "histogram2d": [{"type": "histogram2d", "colorbar": {"outlinewidth": 0, "ticks": ""}, "colorscale": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]]}], "heatmap": [{"type": "heatmap", "colorbar": {"outlinewidth": 0, "ticks": ""}, "colorscale": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]]}], "contourcarpet": [{"type": "contourcarpet", "colorbar": {"outlinewidth": 0, "ticks": ""}}], "contour": [{"type": "contour", "colorbar": {"outlinewidth": 0, "ticks": ""}, "colorscale": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]]}], "surface": [{"type": "surface", "colorbar": {"outlinewidth": 0, "ticks": ""}, "colorscale": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]]}], "mesh3d": [{"type": "mesh3d", "colorbar": {"outlinewidth": 0, "ticks": ""}}], "scatter": [{"fillpattern": {"fillmode": "overlay", "size": 10, "solidity": 0.2}, "type": "scatter"}], "parcoords": [{"type": "parcoords", "line": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scatterpolargl": [{"type": "scatterpolargl", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "bar": [{"error_x": {"color": "#2a3f5f"}, "error_y": {"color": "#2a3f5f"}, "marker": {"line": {"color": "#E5ECF6", "width": 0.5}, "pattern": {"fillmode": "overlay", "size": 10, "solidity": 0.2}}, "type": "bar"}], "scattergeo": [{"type": "scattergeo", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scatterpolar": [{"type": "scatterpolar", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "histogram": [{"marker": {"pattern": {"fillmode": "overlay", "size": 10, "solidity": 0.2}}, "type": "histogram"}], "scattergl": [{"type": "scattergl", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scatter3d": [{"type": "scatter3d", "line": {"colorbar": {"outlinewidth": 0, "ticks": ""}}, "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scattermap": [{"type": "scattermap", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scattermapbox": [{"type": "scattermapbox", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scatterternary": [{"type": "scatterternary", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scattercarpet": [{"type": "scattercarpet", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "carpet": [{"aaxis": {"endlinecolor": "#2a3f5f", "gridcolor": "white", "linecolor": "white", "minorgridcolor": "white", "startlinecolor": "#2a3f5f"}, "baxis": {"endlinecolor": "#2a3f5f", "gridcolor": "white", "linecolor": "white", "minorgridcolor": "white", "startlinecolor": "#2a3f5f"}, "type": "carpet"}], "table": [{"cells": {"fill": {"color": "#EBF0F8"}, "line": {"color": "white"}}, "header": {"fill": {"color": "#C8D4E3"}, "line": {"color": "white"}}, "type": "table"}], "barpolar": [{"marker": {"line": {"color": "#E5ECF6", "width": 0.5}, "pattern": {"fillmode": "overlay", "size": 10, "solidity": 0.2}}, "type": "barpolar"}], "pie": [{"automargin": true, "type": "pie"}]}, "layout": {"autotypenumbers": "strict", "colorway": ["#636efa", "#EF553B", "#00cc96", "#ab63fa", "#FFA15A", "#19d3f3", "#FF6692", "#B6E880", "#FF97FF", "#FECB52"], "font": {"color": "#2a3f5f"}, "hovermode": "closest", "hoverlabel": {"align": "left"}, "paper_bgcolor": "white", "plot_bgcolor": "#E5ECF6", "polar": {"bgcolor": "#E5ECF6", "angularaxis": {"gridcolor": "white", "linecolor": "white", "ticks": ""}, "radialaxis": {"gridcolor": "white", "linecolor": "white", "ticks": ""}}, "ternary": {"bgcolor": "#E5ECF6", "aaxis": {"gridcolor": "white", "linecolor": "white", "ticks": ""}, "baxis": {"gridcolor": "white", "linecolor": "white", "ticks": ""}, "caxis": {"gridcolor": "white", "linecolor": "white", "ticks": ""}}, "coloraxis": {"colorbar": {"outlinewidth": 0, "ticks": ""}}, "colorscale": {"sequential": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]], "sequentialminus": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]], "diverging": [[0, "#8e0152"], [0.1, "#c51b7d"], [0.2, "#de77ae"], [0.3, "#f1b6da"], [0.4, "#fde0ef"], [0.5, "#f7f7f7"], [0.6, "#e6f5d0"], [0.7, "#b8e186"], [0.8, "#7fbc41"], [0.9, "#4d9221"], [1, "#276419"]]}, "xaxis": {"gridcolor": "white", "linecolor": "white", "ticks": "", "title": {"standoff": 15}, "zerolinecolor": "white", "automargin": true, "zerolinewidth": 2}, "yaxis": {"gridcolor": "white", "linecolor": "white", "ticks": "", "title": {"standoff": 15}, "zerolinecolor": "white", "automargin": true, "zerolinewidth": 2}, "scene": {"xaxis": {"backgroundcolor": "#E5ECF6", "gridcolor": "white", "linecolor": "white", "showbackground": true, "ticks": "", "zerolinecolor": "white", "gridwidth": 2}, "yaxis": {"backgroundcolor": "#E5ECF6", "gridcolor": "white", "linecolor": "white", "showbackground": true, "ticks": "", "zerolinecolor": "white", "gridwidth": 2}, "zaxis": {"backgroundcolor": "#E5ECF6", "gridcolor": "white", "linecolor": "white", "showbackground": true, "ticks": "", "zerolinecolor": "white", "gridwidth": 2}}, "shapedefaults": {"line": {"color": "#2a3f5f"}}, "annotationdefaults": {"arrowcolor": "#2a3f5f", "arrowhead": 0, "arrowwidth": 1}, "geo": {"bgcolor": "white", "landcolor": "#E5ECF6", "subunitcolor": "white", "showland": true, "showlakes": true, "lakecolor": "white"}, "title": {"x": 0.05}, "mapbox": {"style": "light"}}}, "margin": {"t": 40, "b": 10, "l": 28, "r": 32}, "font": {"family": "Manrope, \"Noto Serif SC\", -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Noto Sans CJK SC\", \"Segoe UI\", Roboto, sans-serif", "color": "#1c1b1b"}, "height": 260, "paper_bgcolor": "rgba(0,0,0,0)"}}.layout, PLOT_CFG);
+  
+  // Long-history time-series loaded asynchronously from external JSON so index.html stays lightweight (<200KB).
+  const TS_INIT = 'cn';
+  let TIME_SERIES_FIGS = null;
+  function renderTimeSeries(market) {
+    if (!TIME_SERIES_FIGS || !TIME_SERIES_FIGS[market]) return;
+    const fig = TIME_SERIES_FIGS[market];
+    Plotly.react('time_series', fig.data, fig.layout, PLOT_CFG);
+  }
+  fetch('assets/time_series.en.json')
+    .then(r => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
+    .then(figs => {
+      TIME_SERIES_FIGS = figs;
+      renderTimeSeries(TS_INIT);
+    })
+    .catch(() => {
+      const el = document.getElementById('time_series');
+      if (el) el.innerHTML = '<p class="text-xs text-ink-muted p-4">Unable to load time-series JSON; serve via HTTP or inspect API endpoints.</p>';
+    });
+  document.querySelectorAll('#time_series_tabs .ts-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const m = btn.dataset.market;
+      renderTimeSeries(m);
+      document.querySelectorAll('#time_series_tabs .ts-tab').forEach(b => {
+        const active = b.dataset.market === m;
+        b.classList.toggle('bg-white', active);
+        b.classList.toggle('text-ink', active);
+        b.classList.toggle('shadow-sm', active);
+        b.classList.toggle('text-ink-muted', !active);
+        b.classList.toggle('hover:text-ink-soft', !active);
+      });
+    });
+  });
+  // Detail-on-demand divergence scatter (collapsed)
+  const divEl = document.getElementById('divergence');
+  if (divEl) {
+    Plotly.newPlot(divEl, {"data": [{"customdata": ["CSI 300 \u2193 + A-share volume (5D mean) \u2191", "CSI 300 \u2191 + A-share volume (5D mean) \u2193", "CSI 300 \u2193 + A-share volume (5D mean) \u2191", "CSI 300 \u2193 + A-share volume (5D mean) \u2191", "CSI 300 \u2191 + A-share volume (5D mean) \u2193", "CSI 300 \u2193 + A-share volume (5D mean) \u2191", "CSI 300 \u2193 + A-share volume (5D mean) \u2191"], "hovertemplate": "%{x|%Y-%m-%d}<br>csi300_volume<br>strength=%{y:.4f}<br>%{customdata}<extra></extra>", "marker": {"color": "#06B6D4", "line": {"color": "#374151", "width": 0.5}, "size": 8}, "mode": "markers", "name": "csi300_volume", "x": ["2026-11-25T00:00:00", "2026-11-11T00:00:00", "2026-10-27T00:00:00", "2026-12-01T00:00:00", "2026-12-08T00:00:00", "2026-10-15T00:00:00", "2026-10-13T00:00:00"], "y": {"dtype": "f8", "bdata": "/ynL+G1toD/4rwNM53OVP20QuUs3rpA/YtjCq1JYkD/EAL4gy9uMP5DpsTgGcYY/huWB9+A/gz8="}, "type": "scatter"}, {"customdata": ["Gold \u2193 + Real yield \u2193", "Gold \u2193 + Real yield \u2193", "Gold \u2191 + Real yield \u2191", "Gold \u2193 + Real yield \u2193", "Gold \u2191 + Real yield \u2191", "Gold \u2191 + Real yield \u2191", "Gold \u2193 + Real yield \u2193", "Gold \u2191 + Real yield \u2191", "Gold \u2193 + Real yield \u2193", "Gold \u2191 + Real yield \u2191", "Gold \u2191 + Real yield \u2191", "Gold \u2193 + Real yield \u2193", "Gold \u2193 + Real yield \u2193"], "hovertemplate": "%{x|%Y-%m-%d}<br>gold_real_rate<br>strength=%{y:.4f}<br>%{customdata}<extra></extra>", "marker": {"color": "#B8956A", "line": {"color": "#374151", "width": 0.5}, "size": 8}, "mode": "markers", "name": "gold_real_rate", "x": ["2026-11-20T00:00:00", "2026-10-22T00:00:00", "2026-12-17T00:00:00", "2026-10-30T00:00:00", "2026-12-03T00:00:00", "2026-11-23T00:00:00", "2026-10-14T00:00:00", "2026-10-09T00:00:00", "2026-11-25T00:00:00", "2026-12-02T00:00:00", "2026-11-09T00:00:00", "2026-11-18T00:00:00", "2026-12-18T00:00:00"], "y": {"dtype": "f8", "bdata": "Ya/m32mQxj9Mqa0N8ge4P2yIoT8u/Kc/Dz/rzQAyoz8p4haqa3uhP8m7Fylqmpw/FmWT19Gglz8RjwqY11uUP1XbtBrjIpA/2SPbkEF2jj+rxcbC2rOGP74RT4WubYY/1RW0Ima+hT8="}, "type": "scatter"}, {"customdata": ["HSI \u2193 + Southbound net purchases (5D) \u2191", "HSI \u2191 + Southbound net purchases (5D) \u2193", "HSI \u2193 + Southbound net purchases (5D) \u2191", "HSI \u2191 + Southbound net purchases (5D) \u2193", "HSI \u2191 + Southbound net purchases (5D) \u2193", "HSI \u2193 + Southbound net purchases (5D) \u2191", "HSI \u2191 + Southbound net purchases (5D) \u2193", "HSI \u2193 + Southbound net purchases (5D) \u2191", "HSI \u2191 + Southbound net purchases (5D) \u2193", "HSI \u2191 + Southbound net purchases (5D) \u2193", "HSI \u2193 + Southbound net purchases (5D) \u2191", "HSI \u2193 + Southbound net purchases (5D) \u2191", "HSI \u2191 + Southbound net purchases (5D) \u2193", "HSI \u2191 + Southbound net purchases (5D) \u2193", "HSI \u2191 + Southbound net purchases (5D) \u2193", "HSI \u2191 + Southbound net purchases (5D) \u2193", "HSI \u2193 + Southbound net purchases (5D) \u2191", "HSI \u2191 + Southbound net purchases (5D) \u2193", "HSI \u2191 + Southbound net purchases (5D) \u2193", "HSI \u2191 + Southbound net purchases (5D) \u2193", "HSI \u2193 + Southbound net purchases (5D) \u2191", "HSI \u2193 + Southbound net purchases (5D) \u2191", "HSI \u2193 + Southbound net purchases (5D) \u2191", "HSI \u2191 + Southbound net purchases (5D) \u2193", "HSI \u2193 + Southbound net purchases (5D) \u2191", "HSI \u2193 + Southbound net purchases (5D) \u2191", "HSI \u2193 + Southbound net purchases (5D) \u2191", "HSI \u2191 + Southbound net purchases (5D) \u2193", "HSI \u2193 + Southbound net purchases (5D) \u2191", "HSI \u2191 + Southbound net purchases (5D) \u2193", "HSI \u2193 + Southbound net purchases (5D) \u2191", "HSI \u2193 + Southbound net purchases (5D) \u2191", "HSI \u2191 + Southbound net purchases (5D) \u2193"], "hovertemplate": "%{x|%Y-%m-%d}<br>hsi_southbound<br>strength=%{y:.4f}<br>%{customdata}<extra></extra>", "marker": {"color": "#EC4899", "line": {"color": "#374151", "width": 0.5}, "size": 8}, "mode": "markers", "name": "hsi_southbound", "x": ["2026-12-11T00:00:00", "2026-11-05T00:00:00", "2026-12-03T00:00:00", "2026-11-10T00:00:00", "2026-12-23T00:00:00", "2026-11-20T00:00:00", "2026-11-27T00:00:00", "2026-11-12T00:00:00", "2026-11-26T00:00:00", "2026-12-29T00:00:00", "2026-11-17T00:00:00", "2026-11-06T00:00:00", "2026-10-16T00:00:00", "2026-10-09T00:00:00", "2026-12-18T00:00:00", "2026-11-04T00:00:00", "2026-11-11T00:00:00", "2026-12-21T00:00:00", "2026-10-30T00:00:00", "2026-12-07T00:00:00", "2026-11-25T00:00:00", "2026-11-24T00:00:00", "2026-11-09T00:00:00", "2026-11-16T00:00:00", "2026-10-29T00:00:00", "2026-12-02T00:00:00", "2026-12-17T00:00:00", "2026-12-22T00:00:00", "2026-12-16T00:00:00", "2026-12-24T00:00:00", "2026-12-15T00:00:00", "2026-10-27T00:00:00", "2026-10-13T00:00:00"], "y": {"dtype": "f8", "bdata": "sK98xYvCYEC6cHnk6xweQIy84A7P7RJA2bHHPgP4DUAjjlR0T8QLQAAb6RluXwRAY8GhS6qiAkB9B3nq5wwCQFhKstCQm/k/RFc0tUel8T8pGoslckbsP1fvevnHX+o/fmbVPJ7t5j+Jh3CwVMveP4V9vo+jktk/I2JYHzKU1z+3z//T1mDVPwnYqXWLrNM/ZrdAMqJV0z8L+LGqZ9TRP5FXRcaX09E/Q4bC0PXo0D/yusNovc7QP4BbWYEiIdA/YUYXlJB4zT/sq+PyVhLGP0thfjs3BcU/nVcPDh+xuz+Enfkn51G7PyT2PpEf3K0/H8dj0E1OlT9rKug7VhaTP2rxRu4QHYI/"}, "type": "scatter"}, {"customdata": ["S&P 500 \u2193 + US 10Y yield \u2191", "S&P 500 \u2191 + US 10Y yield \u2193", "S&P 500 \u2193 + US 10Y yield \u2191"], "hovertemplate": "%{x|%Y-%m-%d}<br>sp500_us10y<br>strength=%{y:.4f}<br>%{customdata}<extra></extra>", "marker": {"color": "#7B8FA1", "line": {"color": "#374151", "width": 0.5}, "size": 8}, "mode": "markers", "name": "sp500_us10y", "x": ["2026-12-31T00:00:00", "2026-11-04T00:00:00", "2026-11-10T00:00:00"], "y": {"dtype": "f8", "bdata": "Tu/Dxuwvmj8USeWvqveSP2uBmoqaQIM/"}, "type": "scatter"}, {"customdata": ["S&P 500 \u2191 + VIX \u2191", "S&P 500 \u2193 + VIX \u2193", "S&P 500 \u2193 + VIX \u2193"], "hovertemplate": "%{x|%Y-%m-%d}<br>sp500_vix<br>strength=%{y:.4f}<br>%{customdata}<extra></extra>", "marker": {"color": "#B5453A", "line": {"color": "#374151", "width": 0.5}, "size": 8}, "mode": "markers", "name": "sp500_vix", "x": ["2026-10-05T00:00:00", "2026-11-10T00:00:00", "2026-11-18T00:00:00"], "y": {"dtype": "f8", "bdata": "Botnd4uigj9kVa0BASyCP4vDVdXhqoA/"}, "type": "scatter"}, {"customdata": ["US 10Y yield \u2191 + DXY \u2193"], "hovertemplate": "%{x|%Y-%m-%d}<br>us10y_dxy<br>strength=%{y:.4f}<br>%{customdata}<extra></extra>", "marker": {"color": "#F59E0B", "line": {"color": "#374151", "width": 0.5}, "size": 8}, "mode": "markers", "name": "us10y_dxy", "x": ["2026-12-17T00:00:00"], "y": {"dtype": "f8", "bdata": "sG3BV8r/gD8="}, "type": "scatter"}], "layout": {"template": {"data": {"histogram2dcontour": [{"type": "histogram2dcontour", "colorbar": {"outlinewidth": 0, "ticks": ""}, "colorscale": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]]}], "choropleth": [{"type": "choropleth", "colorbar": {"outlinewidth": 0, "ticks": ""}}], "histogram2d": [{"type": "histogram2d", "colorbar": {"outlinewidth": 0, "ticks": ""}, "colorscale": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]]}], "heatmap": [{"type": "heatmap", "colorbar": {"outlinewidth": 0, "ticks": ""}, "colorscale": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]]}], "contourcarpet": [{"type": "contourcarpet", "colorbar": {"outlinewidth": 0, "ticks": ""}}], "contour": [{"type": "contour", "colorbar": {"outlinewidth": 0, "ticks": ""}, "colorscale": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]]}], "surface": [{"type": "surface", "colorbar": {"outlinewidth": 0, "ticks": ""}, "colorscale": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]]}], "mesh3d": [{"type": "mesh3d", "colorbar": {"outlinewidth": 0, "ticks": ""}}], "scatter": [{"fillpattern": {"fillmode": "overlay", "size": 10, "solidity": 0.2}, "type": "scatter"}], "parcoords": [{"type": "parcoords", "line": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scatterpolargl": [{"type": "scatterpolargl", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "bar": [{"error_x": {"color": "#2a3f5f"}, "error_y": {"color": "#2a3f5f"}, "marker": {"line": {"color": "#E5ECF6", "width": 0.5}, "pattern": {"fillmode": "overlay", "size": 10, "solidity": 0.2}}, "type": "bar"}], "scattergeo": [{"type": "scattergeo", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scatterpolar": [{"type": "scatterpolar", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "histogram": [{"marker": {"pattern": {"fillmode": "overlay", "size": 10, "solidity": 0.2}}, "type": "histogram"}], "scattergl": [{"type": "scattergl", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scatter3d": [{"type": "scatter3d", "line": {"colorbar": {"outlinewidth": 0, "ticks": ""}}, "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scattermap": [{"type": "scattermap", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scattermapbox": [{"type": "scattermapbox", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scatterternary": [{"type": "scatterternary", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scattercarpet": [{"type": "scattercarpet", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "carpet": [{"aaxis": {"endlinecolor": "#2a3f5f", "gridcolor": "white", "linecolor": "white", "minorgridcolor": "white", "startlinecolor": "#2a3f5f"}, "baxis": {"endlinecolor": "#2a3f5f", "gridcolor": "white", "linecolor": "white", "minorgridcolor": "white", "startlinecolor": "#2a3f5f"}, "type": "carpet"}], "table": [{"cells": {"fill": {"color": "#EBF0F8"}, "line": {"color": "white"}}, "header": {"fill": {"color": "#C8D4E3"}, "line": {"color": "white"}}, "type": "table"}], "barpolar": [{"marker": {"line": {"color": "#E5ECF6", "width": 0.5}, "pattern": {"fillmode": "overlay", "size": 10, "solidity": 0.2}}, "type": "barpolar"}], "pie": [{"automargin": true, "type": "pie"}]}, "layout": {"autotypenumbers": "strict", "colorway": ["#636efa", "#EF553B", "#00cc96", "#ab63fa", "#FFA15A", "#19d3f3", "#FF6692", "#B6E880", "#FF97FF", "#FECB52"], "font": {"color": "#2a3f5f"}, "hovermode": "closest", "hoverlabel": {"align": "left"}, "paper_bgcolor": "white", "plot_bgcolor": "#E5ECF6", "polar": {"bgcolor": "#E5ECF6", "angularaxis": {"gridcolor": "white", "linecolor": "white", "ticks": ""}, "radialaxis": {"gridcolor": "white", "linecolor": "white", "ticks": ""}}, "ternary": {"bgcolor": "#E5ECF6", "aaxis": {"gridcolor": "white", "linecolor": "white", "ticks": ""}, "baxis": {"gridcolor": "white", "linecolor": "white", "ticks": ""}, "caxis": {"gridcolor": "white", "linecolor": "white", "ticks": ""}}, "coloraxis": {"colorbar": {"outlinewidth": 0, "ticks": ""}}, "colorscale": {"sequential": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]], "sequentialminus": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]], "diverging": [[0, "#8e0152"], [0.1, "#c51b7d"], [0.2, "#de77ae"], [0.3, "#f1b6da"], [0.4, "#fde0ef"], [0.5, "#f7f7f7"], [0.6, "#e6f5d0"], [0.7, "#b8e186"], [0.8, "#7fbc41"], [0.9, "#4d9221"], [1, "#276419"]]}, "xaxis": {"gridcolor": "white", "linecolor": "white", "ticks": "", "title": {"standoff": 15}, "zerolinecolor": "white", "automargin": true, "zerolinewidth": 2}, "yaxis": {"gridcolor": "white", "linecolor": "white", "ticks": "", "title": {"standoff": 15}, "zerolinecolor": "white", "automargin": true, "zerolinewidth": 2}, "scene": {"xaxis": {"backgroundcolor": "#E5ECF6", "gridcolor": "white", "linecolor": "white", "showbackground": true, "ticks": "", "zerolinecolor": "white", "gridwidth": 2}, "yaxis": {"backgroundcolor": "#E5ECF6", "gridcolor": "white", "linecolor": "white", "showbackground": true, "ticks": "", "zerolinecolor": "white", "gridwidth": 2}, "zaxis": {"backgroundcolor": "#E5ECF6", "gridcolor": "white", "linecolor": "white", "showbackground": true, "ticks": "", "zerolinecolor": "white", "gridwidth": 2}}, "shapedefaults": {"line": {"color": "#2a3f5f"}}, "annotationdefaults": {"arrowcolor": "#2a3f5f", "arrowhead": 0, "arrowwidth": 1}, "geo": {"bgcolor": "white", "landcolor": "#E5ECF6", "subunitcolor": "white", "showland": true, "showlakes": true, "lakecolor": "white"}, "title": {"x": 0.05}, "mapbox": {"style": "light"}}}, "title": {"font": {"size": 13, "color": "#1c1b1b"}, "text": "<b>Recent divergences (last 90d)</b>"}, "margin": {"t": 44, "b": 30, "l": 50, "r": 20}, "xaxis": {"title": {}, "gridcolor": "rgba(0,0,0,0.04)", "linecolor": "rgba(0,0,0,0.08)"}, "yaxis": {"title": {"text": "strength"}, "gridcolor": "rgba(0,0,0,0.06)", "linecolor": "rgba(0,0,0,0.08)"}, "legend": {"font": {"size": 11}, "orientation": "h", "yanchor": "bottom", "y": 1.02, "xanchor": "right", "x": 1}, "font": {"family": "Manrope, \"Noto Serif SC\", -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Noto Sans CJK SC\", \"Segoe UI\", Roboto, sans-serif", "color": "#1c1b1b"}, "height": 280, "paper_bgcolor": "rgba(0,0,0,0)", "plot_bgcolor": "rgba(255,255,255,0.0)"}}.data, {"data": [{"customdata": ["CSI 300 \u2193 + A-share volume (5D mean) \u2191", "CSI 300 \u2191 + A-share volume (5D mean) \u2193", "CSI 300 \u2193 + A-share volume (5D mean) \u2191", "CSI 300 \u2193 + A-share volume (5D mean) \u2191", "CSI 300 \u2191 + A-share volume (5D mean) \u2193", "CSI 300 \u2193 + A-share volume (5D mean) \u2191", "CSI 300 \u2193 + A-share volume (5D mean) \u2191"], "hovertemplate": "%{x|%Y-%m-%d}<br>csi300_volume<br>strength=%{y:.4f}<br>%{customdata}<extra></extra>", "marker": {"color": "#06B6D4", "line": {"color": "#374151", "width": 0.5}, "size": 8}, "mode": "markers", "name": "csi300_volume", "x": ["2026-11-25T00:00:00", "2026-11-11T00:00:00", "2026-10-27T00:00:00", "2026-12-01T00:00:00", "2026-12-08T00:00:00", "2026-10-15T00:00:00", "2026-10-13T00:00:00"], "y": {"dtype": "f8", "bdata": "/ynL+G1toD/4rwNM53OVP20QuUs3rpA/YtjCq1JYkD/EAL4gy9uMP5DpsTgGcYY/huWB9+A/gz8="}, "type": "scatter"}, {"customdata": ["Gold \u2193 + Real yield \u2193", "Gold \u2193 + Real yield \u2193", "Gold \u2191 + Real yield \u2191", "Gold \u2193 + Real yield \u2193", "Gold \u2191 + Real yield \u2191", "Gold \u2191 + Real yield \u2191", "Gold \u2193 + Real yield \u2193", "Gold \u2191 + Real yield \u2191", "Gold \u2193 + Real yield \u2193", "Gold \u2191 + Real yield \u2191", "Gold \u2191 + Real yield \u2191", "Gold \u2193 + Real yield \u2193", "Gold \u2193 + Real yield \u2193"], "hovertemplate": "%{x|%Y-%m-%d}<br>gold_real_rate<br>strength=%{y:.4f}<br>%{customdata}<extra></extra>", "marker": {"color": "#B8956A", "line": {"color": "#374151", "width": 0.5}, "size": 8}, "mode": "markers", "name": "gold_real_rate", "x": ["2026-11-20T00:00:00", "2026-10-22T00:00:00", "2026-12-17T00:00:00", "2026-10-30T00:00:00", "2026-12-03T00:00:00", "2026-11-23T00:00:00", "2026-10-14T00:00:00", "2026-10-09T00:00:00", "2026-11-25T00:00:00", "2026-12-02T00:00:00", "2026-11-09T00:00:00", "2026-11-18T00:00:00", "2026-12-18T00:00:00"], "y": {"dtype": "f8", "bdata": "Ya/m32mQxj9Mqa0N8ge4P2yIoT8u/Kc/Dz/rzQAyoz8p4haqa3uhP8m7Fylqmpw/FmWT19Gglz8RjwqY11uUP1XbtBrjIpA/2SPbkEF2jj+rxcbC2rOGP74RT4WubYY/1RW0Ima+hT8="}, "type": "scatter"}, {"customdata": ["HSI \u2193 + Southbound net purchases (5D) \u2191", "HSI \u2191 + Southbound net purchases (5D) \u2193", "HSI \u2193 + Southbound net purchases (5D) \u2191", "HSI \u2191 + Southbound net purchases (5D) \u2193", "HSI \u2191 + Southbound net purchases (5D) \u2193", "HSI \u2193 + Southbound net purchases (5D) \u2191", "HSI \u2191 + Southbound net purchases (5D) \u2193", "HSI \u2193 + Southbound net purchases (5D) \u2191", "HSI \u2191 + Southbound net purchases (5D) \u2193", "HSI \u2191 + Southbound net purchases (5D) \u2193", "HSI \u2193 + Southbound net purchases (5D) \u2191", "HSI \u2193 + Southbound net purchases (5D) \u2191", "HSI \u2191 + Southbound net purchases (5D) \u2193", "HSI \u2191 + Southbound net purchases (5D) \u2193", "HSI \u2191 + Southbound net purchases (5D) \u2193", "HSI \u2191 + Southbound net purchases (5D) \u2193", "HSI \u2193 + Southbound net purchases (5D) \u2191", "HSI \u2191 + Southbound net purchases (5D) \u2193", "HSI \u2191 + Southbound net purchases (5D) \u2193", "HSI \u2191 + Southbound net purchases (5D) \u2193", "HSI \u2193 + Southbound net purchases (5D) \u2191", "HSI \u2193 + Southbound net purchases (5D) \u2191", "HSI \u2193 + Southbound net purchases (5D) \u2191", "HSI \u2191 + Southbound net purchases (5D) \u2193", "HSI \u2193 + Southbound net purchases (5D) \u2191", "HSI \u2193 + Southbound net purchases (5D) \u2191", "HSI \u2193 + Southbound net purchases (5D) \u2191", "HSI \u2191 + Southbound net purchases (5D) \u2193", "HSI \u2193 + Southbound net purchases (5D) \u2191", "HSI \u2191 + Southbound net purchases (5D) \u2193", "HSI \u2193 + Southbound net purchases (5D) \u2191", "HSI \u2193 + Southbound net purchases (5D) \u2191", "HSI \u2191 + Southbound net purchases (5D) \u2193"], "hovertemplate": "%{x|%Y-%m-%d}<br>hsi_southbound<br>strength=%{y:.4f}<br>%{customdata}<extra></extra>", "marker": {"color": "#EC4899", "line": {"color": "#374151", "width": 0.5}, "size": 8}, "mode": "markers", "name": "hsi_southbound", "x": ["2026-12-11T00:00:00", "2026-11-05T00:00:00", "2026-12-03T00:00:00", "2026-11-10T00:00:00", "2026-12-23T00:00:00", "2026-11-20T00:00:00", "2026-11-27T00:00:00", "2026-11-12T00:00:00", "2026-11-26T00:00:00", "2026-12-29T00:00:00", "2026-11-17T00:00:00", "2026-11-06T00:00:00", "2026-10-16T00:00:00", "2026-10-09T00:00:00", "2026-12-18T00:00:00", "2026-11-04T00:00:00", "2026-11-11T00:00:00", "2026-12-21T00:00:00", "2026-10-30T00:00:00", "2026-12-07T00:00:00", "2026-11-25T00:00:00", "2026-11-24T00:00:00", "2026-11-09T00:00:00", "2026-11-16T00:00:00", "2026-10-29T00:00:00", "2026-12-02T00:00:00", "2026-12-17T00:00:00", "2026-12-22T00:00:00", "2026-12-16T00:00:00", "2026-12-24T00:00:00", "2026-12-15T00:00:00", "2026-10-27T00:00:00", "2026-10-13T00:00:00"], "y": {"dtype": "f8", "bdata": "sK98xYvCYEC6cHnk6xweQIy84A7P7RJA2bHHPgP4DUAjjlR0T8QLQAAb6RluXwRAY8GhS6qiAkB9B3nq5wwCQFhKstCQm/k/RFc0tUel8T8pGoslckbsP1fvevnHX+o/fmbVPJ7t5j+Jh3CwVMveP4V9vo+jktk/I2JYHzKU1z+3z//T1mDVPwnYqXWLrNM/ZrdAMqJV0z8L+LGqZ9TRP5FXRcaX09E/Q4bC0PXo0D/yusNovc7QP4BbWYEiIdA/YUYXlJB4zT/sq+PyVhLGP0thfjs3BcU/nVcPDh+xuz+Enfkn51G7PyT2PpEf3K0/H8dj0E1OlT9rKug7VhaTP2rxRu4QHYI/"}, "type": "scatter"}, {"customdata": ["S&P 500 \u2193 + US 10Y yield \u2191", "S&P 500 \u2191 + US 10Y yield \u2193", "S&P 500 \u2193 + US 10Y yield \u2191"], "hovertemplate": "%{x|%Y-%m-%d}<br>sp500_us10y<br>strength=%{y:.4f}<br>%{customdata}<extra></extra>", "marker": {"color": "#7B8FA1", "line": {"color": "#374151", "width": 0.5}, "size": 8}, "mode": "markers", "name": "sp500_us10y", "x": ["2026-12-31T00:00:00", "2026-11-04T00:00:00", "2026-11-10T00:00:00"], "y": {"dtype": "f8", "bdata": "Tu/Dxuwvmj8USeWvqveSP2uBmoqaQIM/"}, "type": "scatter"}, {"customdata": ["S&P 500 \u2191 + VIX \u2191", "S&P 500 \u2193 + VIX \u2193", "S&P 500 \u2193 + VIX \u2193"], "hovertemplate": "%{x|%Y-%m-%d}<br>sp500_vix<br>strength=%{y:.4f}<br>%{customdata}<extra></extra>", "marker": {"color": "#B5453A", "line": {"color": "#374151", "width": 0.5}, "size": 8}, "mode": "markers", "name": "sp500_vix", "x": ["2026-10-05T00:00:00", "2026-11-10T00:00:00", "2026-11-18T00:00:00"], "y": {"dtype": "f8", "bdata": "Botnd4uigj9kVa0BASyCP4vDVdXhqoA/"}, "type": "scatter"}, {"customdata": ["US 10Y yield \u2191 + DXY \u2193"], "hovertemplate": "%{x|%Y-%m-%d}<br>us10y_dxy<br>strength=%{y:.4f}<br>%{customdata}<extra></extra>", "marker": {"color": "#F59E0B", "line": {"color": "#374151", "width": 0.5}, "size": 8}, "mode": "markers", "name": "us10y_dxy", "x": ["2026-12-17T00:00:00"], "y": {"dtype": "f8", "bdata": "sG3BV8r/gD8="}, "type": "scatter"}], "layout": {"template": {"data": {"histogram2dcontour": [{"type": "histogram2dcontour", "colorbar": {"outlinewidth": 0, "ticks": ""}, "colorscale": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]]}], "choropleth": [{"type": "choropleth", "colorbar": {"outlinewidth": 0, "ticks": ""}}], "histogram2d": [{"type": "histogram2d", "colorbar": {"outlinewidth": 0, "ticks": ""}, "colorscale": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]]}], "heatmap": [{"type": "heatmap", "colorbar": {"outlinewidth": 0, "ticks": ""}, "colorscale": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]]}], "contourcarpet": [{"type": "contourcarpet", "colorbar": {"outlinewidth": 0, "ticks": ""}}], "contour": [{"type": "contour", "colorbar": {"outlinewidth": 0, "ticks": ""}, "colorscale": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]]}], "surface": [{"type": "surface", "colorbar": {"outlinewidth": 0, "ticks": ""}, "colorscale": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]]}], "mesh3d": [{"type": "mesh3d", "colorbar": {"outlinewidth": 0, "ticks": ""}}], "scatter": [{"fillpattern": {"fillmode": "overlay", "size": 10, "solidity": 0.2}, "type": "scatter"}], "parcoords": [{"type": "parcoords", "line": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scatterpolargl": [{"type": "scatterpolargl", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "bar": [{"error_x": {"color": "#2a3f5f"}, "error_y": {"color": "#2a3f5f"}, "marker": {"line": {"color": "#E5ECF6", "width": 0.5}, "pattern": {"fillmode": "overlay", "size": 10, "solidity": 0.2}}, "type": "bar"}], "scattergeo": [{"type": "scattergeo", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scatterpolar": [{"type": "scatterpolar", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "histogram": [{"marker": {"pattern": {"fillmode": "overlay", "size": 10, "solidity": 0.2}}, "type": "histogram"}], "scattergl": [{"type": "scattergl", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scatter3d": [{"type": "scatter3d", "line": {"colorbar": {"outlinewidth": 0, "ticks": ""}}, "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scattermap": [{"type": "scattermap", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scattermapbox": [{"type": "scattermapbox", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scatterternary": [{"type": "scatterternary", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "scattercarpet": [{"type": "scattercarpet", "marker": {"colorbar": {"outlinewidth": 0, "ticks": ""}}}], "carpet": [{"aaxis": {"endlinecolor": "#2a3f5f", "gridcolor": "white", "linecolor": "white", "minorgridcolor": "white", "startlinecolor": "#2a3f5f"}, "baxis": {"endlinecolor": "#2a3f5f", "gridcolor": "white", "linecolor": "white", "minorgridcolor": "white", "startlinecolor": "#2a3f5f"}, "type": "carpet"}], "table": [{"cells": {"fill": {"color": "#EBF0F8"}, "line": {"color": "white"}}, "header": {"fill": {"color": "#C8D4E3"}, "line": {"color": "white"}}, "type": "table"}], "barpolar": [{"marker": {"line": {"color": "#E5ECF6", "width": 0.5}, "pattern": {"fillmode": "overlay", "size": 10, "solidity": 0.2}}, "type": "barpolar"}], "pie": [{"automargin": true, "type": "pie"}]}, "layout": {"autotypenumbers": "strict", "colorway": ["#636efa", "#EF553B", "#00cc96", "#ab63fa", "#FFA15A", "#19d3f3", "#FF6692", "#B6E880", "#FF97FF", "#FECB52"], "font": {"color": "#2a3f5f"}, "hovermode": "closest", "hoverlabel": {"align": "left"}, "paper_bgcolor": "white", "plot_bgcolor": "#E5ECF6", "polar": {"bgcolor": "#E5ECF6", "angularaxis": {"gridcolor": "white", "linecolor": "white", "ticks": ""}, "radialaxis": {"gridcolor": "white", "linecolor": "white", "ticks": ""}}, "ternary": {"bgcolor": "#E5ECF6", "aaxis": {"gridcolor": "white", "linecolor": "white", "ticks": ""}, "baxis": {"gridcolor": "white", "linecolor": "white", "ticks": ""}, "caxis": {"gridcolor": "white", "linecolor": "white", "ticks": ""}}, "coloraxis": {"colorbar": {"outlinewidth": 0, "ticks": ""}}, "colorscale": {"sequential": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]], "sequentialminus": [[0.0, "#0d0887"], [0.1111111111111111, "#46039f"], [0.2222222222222222, "#7201a8"], [0.3333333333333333, "#9c179e"], [0.4444444444444444, "#bd3786"], [0.5555555555555556, "#d8576b"], [0.6666666666666666, "#ed7953"], [0.7777777777777778, "#fb9f3a"], [0.8888888888888888, "#fdca26"], [1.0, "#f0f921"]], "diverging": [[0, "#8e0152"], [0.1, "#c51b7d"], [0.2, "#de77ae"], [0.3, "#f1b6da"], [0.4, "#fde0ef"], [0.5, "#f7f7f7"], [0.6, "#e6f5d0"], [0.7, "#b8e186"], [0.8, "#7fbc41"], [0.9, "#4d9221"], [1, "#276419"]]}, "xaxis": {"gridcolor": "white", "linecolor": "white", "ticks": "", "title": {"standoff": 15}, "zerolinecolor": "white", "automargin": true, "zerolinewidth": 2}, "yaxis": {"gridcolor": "white", "linecolor": "white", "ticks": "", "title": {"standoff": 15}, "zerolinecolor": "white", "automargin": true, "zerolinewidth": 2}, "scene": {"xaxis": {"backgroundcolor": "#E5ECF6", "gridcolor": "white", "linecolor": "white", "showbackground": true, "ticks": "", "zerolinecolor": "white", "gridwidth": 2}, "yaxis": {"backgroundcolor": "#E5ECF6", "gridcolor": "white", "linecolor": "white", "showbackground": true, "ticks": "", "zerolinecolor": "white", "gridwidth": 2}, "zaxis": {"backgroundcolor": "#E5ECF6", "gridcolor": "white", "linecolor": "white", "showbackground": true, "ticks": "", "zerolinecolor": "white", "gridwidth": 2}}, "shapedefaults": {"line": {"color": "#2a3f5f"}}, "annotationdefaults": {"arrowcolor": "#2a3f5f", "arrowhead": 0, "arrowwidth": 1}, "geo": {"bgcolor": "white", "landcolor": "#E5ECF6", "subunitcolor": "white", "showland": true, "showlakes": true, "lakecolor": "white"}, "title": {"x": 0.05}, "mapbox": {"style": "light"}}}, "title": {"font": {"size": 13, "color": "#1c1b1b"}, "text": "<b>Recent divergences (last 90d)</b>"}, "margin": {"t": 44, "b": 30, "l": 50, "r": 20}, "xaxis": {"title": {}, "gridcolor": "rgba(0,0,0,0.04)", "linecolor": "rgba(0,0,0,0.08)"}, "yaxis": {"title": {"text": "strength"}, "gridcolor": "rgba(0,0,0,0.06)", "linecolor": "rgba(0,0,0,0.08)"}, "legend": {"font": {"size": 11}, "orientation": "h", "yanchor": "bottom", "y": 1.02, "xanchor": "right", "x": 1}, "font": {"family": "Manrope, \"Noto Serif SC\", -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Noto Sans CJK SC\", \"Segoe UI\", Roboto, sans-serif", "color": "#1c1b1b"}, "height": 280, "paper_bgcolor": "rgba(0,0,0,0)", "plot_bgcolor": "rgba(255,255,255,0.0)"}}.layout, PLOT_CFG);
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research & Review Radar · FinSynapse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif&family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet">
+
+
+<script type="text/javascript">
+  (function(c,l,a,r,i,t,y){
+    c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+    t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+    y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+  })(window, document, "clarity", "script", "wjndzfxjqa");
+  clarity("set", "page_type", "research");
+  clarity("set", "lang", "en");
+</script>
+
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f4f3ed;
+    --paper: #fcfbf6;
+    --ink: #1e2d2a;
+    --muted: #54645e;
+    --line: #d7ddd1;
+    --focus: #256054;
+    --hot: #b5453a;
+    --hot-bg: rgba(181, 69, 58, 0.1);
+    --gold: #9b7a50;
+    --gold-bg: rgba(184, 149, 106, 0.14);
+    --good-bg: rgba(37, 96, 84, 0.1);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 "DM Sans", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }
+  a { color: var(--focus); text-underline-offset: .2em; }
+  nav { min-height: 62px; border-bottom: 1px solid var(--line); background: var(--paper); position: sticky; top: 0; z-index: 20; }
+  nav > div, main { width: min(1220px, calc(100% - 36px)); margin: auto; }
+  nav > div { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 62px; flex-wrap: wrap; padding: 8px 0; }
+  nav a.brand { text-decoration: none; color: var(--ink); font-size: 1.08rem; font-weight: 700; }
+  .nav-links { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; font-size: .92rem; }
+  .nav-links a[aria-current="page"] { font-weight: 700; color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; }
+  header.hero { padding: 34px 0 22px; border-bottom: 1px solid var(--line); }
+  h1, p { margin: 0; }
+  h1 { font-family: "Instrument Serif", "Noto Serif SC", Georgia, serif; font-weight: 600; font-size: clamp(2.05rem, 5vw, 3.2rem); line-height: 1.1; }
+  .subtitle { margin-top: 10px; color: var(--muted); font-size: .94rem; }
+  .meta-line { margin-top: 8px; color: var(--muted); font-size: .82rem; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 20px 0; }
+  .stat { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--focus); border-radius: 9px; padding: 13px 15px; }
+  .stat.warn { border-top-color: var(--hot); }
+  .stat.gold { border-top-color: var(--gold); }
+  .stat span { display: block; font-size: .78rem; color: var(--muted); }
+  .stat strong { font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .f-btn { border: 1px solid var(--line); background: var(--paper); color: var(--ink); padding: 7px 14px; border-radius: 999px; font: 600 .86rem/1 "DM Sans", "PingFang SC", sans-serif; cursor: pointer; }
+  .f-btn.active { background: var(--focus); color: #fff; border-color: var(--focus); }
+  .pane { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-bottom: 36px; }
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { width: 100%; border-collapse: collapse; font-size: .88rem; font-variant-numeric: tabular-nums; }
+  th { text-align: left; font-size: .78rem; color: var(--muted); padding: 10px 8px; border-bottom: 1.5px solid var(--line); white-space: nowrap; }
+  td { padding: 10px 8px; border-bottom: 1px solid rgba(215, 221, 209, 0.7); vertical-align: middle; }
+  tr[hidden] { display: none; }
+  .pill { display: inline-flex; padding: 3px 9px; border-radius: 999px; font-size: .76rem; font-weight: 600; white-space: nowrap; }
+  .pill.fresh { background: var(--good-bg); color: var(--focus); }
+  .pill.overdue { background: var(--hot-bg); color: var(--hot); }
+  .pill.due_soon { background: var(--gold-bg); color: var(--gold); }
+  .pill.unscheduled { background: rgba(84, 100, 94, 0.1); color: var(--muted); }
+  .foot { margin-top: 14px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: .82rem; color: var(--muted); }
+  @media (max-width: 560px) { nav > div, main { width: calc(100% - 22px); } }
+</style>
+</head>
+<body>
+<nav aria-label="Site navigation">
+  <div>
+    <a class="brand" href="../en.html">FinSynapse</a>
+    <div class="nav-links">
+      <a href="../en.html">Overview</a>
+      <a href="../sectors/en.html">Sectors</a>
+      <a href="en.html" aria-current="page">Research</a>
+      <a href="../us-economy.en.html">US Economy</a>
+      <a href="../briefs.en.html">Briefs</a>
+      <a href="../glossary.en.html">Methodology</a>
+      <a href="./" lang="zh">中文</a>
+    </div>
+  </div>
+</nav>
+<main>
+  <header class="hero">
+    <h1>Research & Review Radar</h1>
+    <p class="subtitle">Read-only index of stock and supply-chain reports under research/, tracking thesis staleness and review deadlines</p>
+    <p class="meta-line">Scanned on 2027-01-02 · 2027-01-02 10:28 BJT</p>
+  </header>
+
+  <section class="stats">
+    <div class="stat"><span>Total Reports</span><strong>15</strong></div>
+    <div class="stat"><span>Company Reports</span><strong>9</strong></div>
+    <div class="stat"><span>Industry / Chain</span><strong>6</strong></div>
+    <div class="stat warn"><span>Review Overdue</span><strong>7</strong></div>
+    <div class="stat gold"><span>Due in 14d</span><strong>0</strong></div>
+  </section>
+
+  
+  <div class="filters" role="group" aria-label="Filter reports">
+    <button type="button" class="f-btn active" data-filter="all">All (15)</button>
+    <button type="button" class="f-btn" data-filter="stock">Stocks (9)</button>
+    <button type="button" class="f-btn" data-filter="industry">Industry (6)</button>
+    <button type="button" class="f-btn" data-filter="overdue">Overdue only (7)</button>
+  </div>
+
+  <section class="pane">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Report Title</th>
+            <th>Type</th>
+            <th>Markets / Tickers</th>
+            <th>Industry</th>
+            <th>Rating</th>
+            <th>As Of</th>
+            <th>Review / Status</th>
+            <th>Template</th>
+          </tr>
+        </thead>
+        <tbody id="radar-tbody">
+          
+          <tr data-kind="industry" data-status="overdue">
+            <td><a href="https://github.com/chdendi/FinSynapse/blob/main/research/industry/semiconductor/A股-AI半导体产业链深度调研-20260609.md" target="_blank" rel="noopener"><strong>A股 AI 半导体产业链深度调研报告</strong></a></td>
+            <td>Industry</td>
+            <td>CN · 688012.SH, 688256.SH, 300308.SZ +2</td>
+            <td>semiconductor</td>
+            <td>—</td>
+            <td>2026-06-09</td>
+            <td>
+              <span class="pill overdue">Overdue</span>
+               <small style="color:var(--muted);">2026-12-09</small>
+            </td>
+            <td>0.1</td>
+          </tr>
+          
+          <tr data-kind="industry" data-status="unscheduled">
+            <td><a href="https://github.com/chdendi/FinSynapse/blob/main/research/industry/ai/NVIDIA-路线图与供应链全景分析-20260530.md" target="_blank" rel="noopener"><strong>NVIDIA 技术路线与供应链全景分析</strong></a></td>
+            <td>Industry</td>
+            <td>—</td>
+            <td>ai</td>
+            <td>—</td>
+            <td>2026-05-30</td>
+            <td>
+              <span class="pill unscheduled">Unscheduled</span>
+              
+            </td>
+            <td>legacy</td>
+          </tr>
+          
+          <tr data-kind="stock" data-status="overdue">
+            <td><a href="https://github.com/chdendi/FinSynapse/blob/main/research/stocks/us/PDD-pinduoduo-20260528.md" target="_blank" rel="noopener"><strong>拼多多 / PDD Holdings (PDD) 分析报告</strong></a></td>
+            <td>Stock</td>
+            <td>US · PDD</td>
+            <td>consumer</td>
+            <td>中性</td>
+            <td>2026-05-28</td>
+            <td>
+              <span class="pill overdue">Overdue</span>
+               <small style="color:var(--muted);">2026-08-31</small>
+            </td>
+            <td>0.3</td>
+          </tr>
+          
+          <tr data-kind="stock" data-status="overdue">
+            <td><a href="https://github.com/chdendi/FinSynapse/blob/main/research/stocks/kr/005930-samsung-electronics-20260509.md" target="_blank" rel="noopener"><strong>Samsung Electronics / 三星电子 (005930) 分析报告</strong></a></td>
+            <td>Stock</td>
+            <td>KR · 005930.KS, 005935.KS</td>
+            <td>semiconductor</td>
+            <td>中性</td>
+            <td>2026-05-08</td>
+            <td>
+              <span class="pill overdue">Overdue</span>
+               <small style="color:var(--muted);">2026-12-31</small>
+            </td>
+            <td>0.3</td>
+          </tr>
+          
+          <tr data-kind="stock" data-status="overdue">
+            <td><a href="https://github.com/chdendi/FinSynapse/blob/main/research/stocks/kr/000660-sk-hynix-20260509.md" target="_blank" rel="noopener"><strong>SK hynix / SK 海力士 (000660) 分析报告</strong></a></td>
+            <td>Stock</td>
+            <td>KR · 000660.KS</td>
+            <td>semiconductor</td>
+            <td>积极</td>
+            <td>2026-05-08</td>
+            <td>
+              <span class="pill overdue">Overdue</span>
+               <small style="color:var(--muted);">2026-12-31</small>
+            </td>
+            <td>0.3</td>
+          </tr>
+          
+          <tr data-kind="industry" data-status="unscheduled">
+            <td><a href="https://github.com/chdendi/FinSynapse/blob/main/research/industry/semiconductor/芯片制造核心概念解读-20260504.md" target="_blank" rel="noopener"><strong>芯片制造核心概念解读</strong></a></td>
+            <td>Industry</td>
+            <td>—</td>
+            <td>semiconductor</td>
+            <td>—</td>
+            <td>2026-05-04</td>
+            <td>
+              <span class="pill unscheduled">Unscheduled</span>
+              
+            </td>
+            <td>legacy</td>
+          </tr>
+          
+          <tr data-kind="industry" data-status="unscheduled">
+            <td><a href="https://github.com/chdendi/FinSynapse/blob/main/research/industry/semiconductor/半导体行业周期性分析-20260504.md" target="_blank" rel="noopener"><strong>半导体行业周期性分析 & AI 的影响</strong></a></td>
+            <td>Industry</td>
+            <td>—</td>
+            <td>semiconductor</td>
+            <td>—</td>
+            <td>2026-05-04</td>
+            <td>
+              <span class="pill unscheduled">Unscheduled</span>
+              
+            </td>
+            <td>legacy</td>
+          </tr>
+          
+          <tr data-kind="stock" data-status="unscheduled">
+            <td><a href="https://github.com/chdendi/FinSynapse/blob/main/research/stocks/cn/中芯国际SMIC深度分析-20260504.md" target="_blank" rel="noopener"><strong>中芯国际 (SMIC) 深度分析报告</strong></a></td>
+            <td>Stock</td>
+            <td>CN</td>
+            <td>—</td>
+            <td>—</td>
+            <td>2026-05-04</td>
+            <td>
+              <span class="pill unscheduled">Unscheduled</span>
+              
+            </td>
+            <td>legacy</td>
+          </tr>
+          
+          <tr data-kind="stock" data-status="unscheduled">
+            <td><a href="https://github.com/chdendi/FinSynapse/blob/main/research/stocks/cn/中芯国际港股优劣势综合分析-20260504.md" target="_blank" rel="noopener"><strong>中芯国际 (00981.HK) 优劣势综合分析</strong></a></td>
+            <td>Stock</td>
+            <td>CN</td>
+            <td>—</td>
+            <td>—</td>
+            <td>2026-05-04</td>
+            <td>
+              <span class="pill unscheduled">Unscheduled</span>
+              
+            </td>
+            <td>legacy</td>
+          </tr>
+          
+          <tr data-kind="stock" data-status="unscheduled">
+            <td><a href="https://github.com/chdendi/FinSynapse/blob/main/research/stocks/hk/中芯国际港股优劣势综合分析-20260504.md" target="_blank" rel="noopener"><strong>中芯国际 (00981.HK) 优劣势综合分析</strong></a></td>
+            <td>Stock</td>
+            <td>HK</td>
+            <td>—</td>
+            <td>—</td>
+            <td>2026-05-04</td>
+            <td>
+              <span class="pill unscheduled">Unscheduled</span>
+              
+            </td>
+            <td>legacy</td>
+          </tr>
+          
+          <tr data-kind="industry" data-status="unscheduled">
+            <td><a href="https://github.com/chdendi/FinSynapse/blob/main/research/industry/semiconductor/中国AI芯片自主化全景图-20260504.md" target="_blank" rel="noopener"><strong>中国 AI 芯片自主化全景图</strong></a></td>
+            <td>Industry</td>
+            <td>—</td>
+            <td>semiconductor</td>
+            <td>—</td>
+            <td>2026-05-04</td>
+            <td>
+              <span class="pill unscheduled">Unscheduled</span>
+              
+            </td>
+            <td>legacy</td>
+          </tr>
+          
+          <tr data-kind="industry" data-status="unscheduled">
+            <td><a href="https://github.com/chdendi/FinSynapse/blob/main/research/industry/ai/DeepSeek-V4-产业链分析-20260503.md" target="_blank" rel="noopener"><strong>DeepSeek V4 产业链与工业链全景分析</strong></a></td>
+            <td>Industry</td>
+            <td>—</td>
+            <td>ai</td>
+            <td>—</td>
+            <td>2026-05-03</td>
+            <td>
+              <span class="pill unscheduled">Unscheduled</span>
+              
+            </td>
+            <td>legacy</td>
+          </tr>
+          
+          <tr data-kind="stock" data-status="overdue">
+            <td><a href="https://github.com/chdendi/FinSynapse/blob/main/research/stocks/hk/9992-HK-popmart-20260505.md" target="_blank" rel="noopener"><strong>泡泡玛特 (9992.HK) 公司分析</strong></a></td>
+            <td>Stock</td>
+            <td>HK · 9992.HK</td>
+            <td>consumer</td>
+            <td>中性</td>
+            <td>2026-04-30</td>
+            <td>
+              <span class="pill overdue">Overdue</span>
+               <small style="color:var(--muted);">2026-08-31</small>
+            </td>
+            <td>0.2</td>
+          </tr>
+          
+          <tr data-kind="stock" data-status="overdue">
+            <td><a href="https://github.com/chdendi/FinSynapse/blob/main/research/stocks/cn/688981-smic-20260505.md" target="_blank" rel="noopener"><strong>中芯国际 (688981) 公司分析</strong></a></td>
+            <td>Stock</td>
+            <td>CN/HK · 688981, 00981.HK</td>
+            <td>semiconductor</td>
+            <td>中性</td>
+            <td>2026-04-30</td>
+            <td>
+              <span class="pill overdue">Overdue</span>
+               <small style="color:var(--muted);">2026-08-31</small>
+            </td>
+            <td>0.1</td>
+          </tr>
+          
+          <tr data-kind="stock" data-status="overdue">
+            <td><a href="https://github.com/chdendi/FinSynapse/blob/main/research/stocks/hk/00981-HK-smic-20260505.md" target="_blank" rel="noopener"><strong>中芯国际 (00981.HK) 公司分析</strong></a></td>
+            <td>Stock</td>
+            <td>HK/CN · 00981.HK, 688981</td>
+            <td>semiconductor</td>
+            <td>中性</td>
+            <td>2026-04-30</td>
+            <td>
+              <span class="pill overdue">Overdue</span>
+               <small style="color:var(--muted);">2026-08-31</small>
+            </td>
+            <td>0.1</td>
+          </tr>
+          
+        </tbody>
+      </table>
+    </div>
+    <div class="foot">
+      <a href="../api/research_radar.json">JSON API (research_radar.json)</a>
+      <a href="https://github.com/chdendi/FinSynapse/tree/main/research" target="_blank" rel="noopener">research/ on GitHub</a>
+    </div>
+  </section>
+  <script>
+  document.querySelectorAll('.f-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const mode = btn.dataset.filter;
+      document.querySelectorAll('.f-btn').forEach(b => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('#radar-tbody tr').forEach(tr => {
+        const show = mode === 'all' || (mode === 'overdue' ? tr.dataset.status === 'overdue' : tr.dataset.kind === mode);
+        tr.hidden = !show;
+      });
+    });
+  });
+  </script>
+  
+</main>
+</body>
+</html>

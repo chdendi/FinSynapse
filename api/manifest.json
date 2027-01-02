@@ -1,0 +1,59 @@
+{
+  "schema_version": "2.1.0",
+  "asof": "2026-12-31",
+  "market_asof": {
+    "cn": "2026-12-31",
+    "hk": "2026-12-31",
+    "us": "2026-12-31"
+  },
+  "target_sessions": {
+    "cn": "2026-12-31",
+    "hk": "2026-12-31",
+    "us": "2026-12-31"
+  },
+  "latest_complete_date": {
+    "cn": "2026-12-31",
+    "hk": "2026-12-31",
+    "us": "2026-12-31"
+  },
+  "raw_temperature_asof": "2026-12-31",
+  "generated_at_utc": "2027-01-02T02:28:50Z",
+  "endpoints": {
+    "temperature_latest.json": {
+      "path": "api/temperature_latest.json",
+      "description": "Per-market latest temperature: overall + valuation/sentiment/liquidity sub-temps + 1-week change attribution."
+    },
+    "indicators_latest.json": {
+      "path": "api/indicators_latest.json",
+      "description": "Latest available value for each factor, with rolling percentiles (5y/10y), source, and staleness."
+    },
+    "divergence_latest.json": {
+      "path": "api/divergence_latest.json",
+      "description": "Active divergence signals from the last 90 days, sorted by product strength."
+    },
+    "temperature_history.json.gz": {
+      "path": "api/temperature_history.json.gz",
+      "description": "Per-market full daily history of overall + sub-temps. Gzipped JSON."
+    },
+    "sectors_latest.json": {
+      "path": "api/sectors_latest.json",
+      "description": "CN/HK/US sector & theme ETF weekly RRG rotation coordinates, 6-week trails, and 3Y composite crowding scores."
+    },
+    "analogs_latest.json": {
+      "path": "api/analogs_latest.json",
+      "description": "Historical 1-year conditional forward-return and max-drawdown distributions for current market temperature bands."
+    },
+    "research_radar.json": {
+      "path": "api/research_radar.json",
+      "description": "Read-only index of company and supply-chain research reports under research/ with review staleness."
+    },
+    "investment_index_shadow.json": {
+      "path": "api/investment_index_shadow.json",
+      "description": "Shadow Mode Investment Index v2.1 (zero-tuned equal-weight) vs v1 side-by-side readings and component attribution."
+    },
+    "manifest.json": {
+      "path": "api/manifest.json",
+      "description": "Schema version, per-market as-of dates, build time, and endpoint inventory."
+    }
+  }
+}
